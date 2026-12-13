@@ -41,9 +41,12 @@ describe('POST turnos de BenjaBot', () => {
       const fragmentos = eventos.filter(({ evento }) => evento.tipo === 'texto');
       expect(fragmentos.at(-1)!.tiempo).toBeGreaterThan(duracion * 500);
       const texto = fragmentos.flatMap(({ evento }) => evento.tipo === 'texto' ? [evento.fragmento] : []).join('');
-      const fuentes = eventos.flatMap(({ evento }) => evento.tipo === 'fuente' ? [evento.fuenteId] : []);
+      const fuentes = eventos.flatMap(({ evento }) => evento.tipo === 'fuente' ? [evento.fuente] : []);
       expect(texto).toContain(pregunta());
-      expect(fuentes).toContain(IDS.fuenteHallazgo);
+      expect(fuentes).toContainEqual({
+        id: IDS.fuenteHallazgo, tipo: 'video', titulo: pregunta(),
+        autorNombre: 'María José Valenzuela de la Fuente', duracionMin: 34,
+      });
       expect(ultimo.evento).toMatchObject({ turno: { id: turnoId, rol: 'benjabot', texto, fuentes } });
     },
   );

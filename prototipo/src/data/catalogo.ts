@@ -1,10 +1,10 @@
 /** Catálogo ficticio de la demo. Los nombres exportados forman parte del contrato de las pantallas. */
 import type { Beneficio, Conversacion, Hallazgo, Id, Nota, Resumen, Sesion, Turno } from '../domain/contratos';
 import { IDS, rutas } from '../domain/manifiesto';
-import { fuentes } from './fuentes';
+import { citarFuente, fuente, fuentes } from './fuentes';
 
 export { miembro, miembros, otraIdentidad, ranking, yo } from './miembros';
-export { fuente, fuentes } from './fuentes';
+export { citarFuente, fuente, fuentes } from './fuentes';
 export { plan } from './roadmap';
 
 const conRespuesta = (
@@ -14,7 +14,11 @@ const conRespuesta = (
   id, titulo, actualizada, fijada,
   turnos: [
     { id: `${id}-1`, rol: 'persona', texto: pregunta, fuentes: [], fecha: fechaPregunta },
-    { id: `${id}-2`, rol: 'benjabot', texto: respuesta, fuentes: citas, fecha: actualizada },
+    { id: `${id}-2`, rol: 'benjabot', texto: respuesta, fuentes: citas.map((idFuente) => {
+      const citada = fuente(idFuente);
+      if (!citada) throw new Error(`La conversación ${id} cita una fuente inexistente.`);
+      return citarFuente(citada);
+    }), fecha: actualizada },
   ] satisfies Turno[],
 });
 

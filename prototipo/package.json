@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev --port 4331",
-    "build": "astro build",
+    "build": "astro build && node scripts/cabeceras-vercel.mjs",
     "check": "astro check",
     "test": "vitest run",
     "test:watch": "vitest",

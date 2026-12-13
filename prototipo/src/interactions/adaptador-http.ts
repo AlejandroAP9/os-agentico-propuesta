@@ -1,5 +1,5 @@
 import type { Escenario, EstadoGuardado, Fallo, Resultado } from '../domain/contratos';
-import { esBusqueda, esEventoIA, esFallo, esGuardado, esPaginaMiembros, esRanking, objeto } from '../domain/validacion';
+import { esBusqueda, esDetalleHallazgo, esEventoIA, esFallo, esGuardado, esPaginaMiembros, esRanking, objeto } from '../domain/validacion';
 import type { DatosOS, EventoConversacion } from '../domain/datos';
 import { escenarioActual, escenarioParaOperacion } from '../domain/escenario';
 import { IDS } from '../domain/manifiesto';
@@ -100,6 +100,12 @@ export const adaptadorHttp: DatosHttp = {
     resultado(url('/api/contenidos/', { q, tipo, cursor }), esBusqueda, { signal: signal ?? null }),
   miembros: (q, cursor, signal) =>
     resultado(url('/api/miembros/', { q, cursor }), esPaginaMiembros, { signal: signal ?? null }),
+  hallazgo() {
+    const escenario = escenarioParaOperacion('hallazgo', 'error-region');
+    return resultado(url('/api/yo/hallazgo/', {}, escenario), esDetalleHallazgo, {
+      signal: AbortSignal.timeout(10_000),
+    });
+  },
   ranking(periodo, signal) {
     const miembro = identidadActual() === IDS.otraIdentidad ? IDS.otraIdentidad : null;
     return resultado(url('/api/ranking/', { periodo, miembro }), esRanking, { signal: signal ?? null });
@@ -153,8 +159,8 @@ export const adaptadorHttp: DatosHttp = {
               textoParcial += evento.fragmento;
               if (evento.fragmento) progreso();
             }
-            if (evento.tipo === 'fuente' && !fuentes.has(evento.fuenteId)) {
-              fuentes.add(evento.fuenteId);
+            if (evento.tipo === 'fuente' && !fuentes.has(evento.fuente.id)) {
+              fuentes.add(evento.fuente.id);
               progreso();
             }
             if (evento.tipo === 'en_curso' && !enCurso) {

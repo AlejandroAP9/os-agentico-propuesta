@@ -14,14 +14,13 @@ import FilaFuente from '../../../components/buscar/FilaFuente.astro';
 import { conversaciones, fuentes } from '../../../data/catalogo';
 import { rutas } from '../../../domain/manifiesto';
 import { duracion, fechaCorta, miles } from '../../../domain/formato';
-import { autorDe, ICONO_TIPO, NOMBRE_TIPO, PLURAL_TIPO } from '../../../components/buscar/fuentes';
+import { ICONO_TIPO, NOMBRE_TIPO, PLURAL_TIPO } from '../../../components/buscar/fuentes';
 
 export function getStaticPaths() {
   return fuentes.map((f) => ({ params: { id: f.id }, props: { fuente: f } }));
 }
 
 const { fuente: f } = Astro.props as { fuente: Fuente };
-const autor = autorDe(f);
 const relacionadas = fuentes
   .filter((o) => o.id !== f.id && (o.tipo === f.tipo || (f.curso && o.curso === f.curso)))
   .slice(0, 3);
@@ -82,9 +81,9 @@ const idsConversacion = [...conversaciones.map((c) => c.id), 'nueva'];
       </p>
       <h1 class="fuente__titulo">{f.titulo}</h1>
       <div class="fuente__autoria">
-        {autor && <Avatar nombre={autor.nombre} iniciales={autor.iniciales} tamano={40} />}
+        <Avatar nombre={f.autorNombre} iniciales={f.autorIniciales} tamano={40} />
         <div class="fuente__autoria-textos">
-          {autor ? <a class="fuente__autor" href={rutas.miembro(autor.id)}>{autor.nombre}</a> : <span>Autor desconocido</span>}
+          <a class="fuente__autor" href={rutas.miembro(f.autorId)}>{f.autorNombre}</a>
           <p class="fuente__datos">
             <time datetime={f.fecha}>{fechaCorta(f.fecha)}</time>
             {f.duracionMin && <span>, {duracion(f.duracionMin)}</span>}

@@ -46,12 +46,12 @@ describe('catálogo ficticio', () => {
     const hilo = conversacion(IDS.conversacion)!;
     expect(hilo.turnos.map(({ rol }) => rol)).toEqual(['persona', 'benjabot']);
     expect(hilo.turnos[1]?.fuentes).toHaveLength(3);
-    expect(hilo.turnos[1]?.fuentes).toContain(hallazgo.fuenteId);
+    expect(hilo.turnos[1]?.fuentes).toContainEqual(expect.objectContaining({ id: hallazgo.fuenteId }));
     expect(hallazgo.fecha).toBe(hilo.actualizada);
     for (const { turnos } of conversaciones) {
       for (const turno of turnos) {
-        for (const id of turno.fuentes) {
-          const citada = fuente(id)!;
+        for (const cita of turno.fuentes) {
+          const citada = fuente(cita.id)!;
           expect(Date.parse(citada.fecha)).toBeLessThanOrEqual(Date.parse(turno.fecha));
         }
       }

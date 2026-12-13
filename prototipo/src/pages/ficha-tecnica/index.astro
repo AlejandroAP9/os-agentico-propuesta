@@ -24,17 +24,17 @@ const causas = [
 
 const api = [
   { metodo: 'GET', ruta: '/api/contenidos?q=&tipo=&cursor=', que: 'Búsqueda con los cuatro tipos (post, comentario, clase, video) y facetas del mismo índice. El extracto llega como texto plano.', demo: '/api/contenidos/?q=reunión' },
-  { metodo: 'GET', ruta: '/api/miembros?q=&cursor=', que: 'Directorio por cursor, 25 por página, orden estable.', demo: '/api/miembros/?cursor=p20' },
+  { metodo: 'GET', ruta: '/api/miembros?q=&cursor=', que: 'Directorio de 25 por página con orden estable. La demo usa p<N>; la API de destino admite cursores opacos.', demo: '/api/miembros/?cursor=p20' },
   { metodo: 'GET', ruta: '/api/ranking?periodo=', que: 'El top y, aparte, siempre tu fila. El periodo vuelve en la respuesta.', demo: '/api/ranking/?periodo=30d' },
   { metodo: 'PUT', ruta: '/api/yo/guardados/:id', que: 'Recibe el estado deseado ({ activo }) y devuelve el confirmado. Idempotente.', demo: null },
-  { metodo: 'POST', ruta: '/api/conversaciones/:id/turnos', que: 'Respuesta por eventos numerados (SSE) por intento, con clave de idempotencia y cancelación explícita.', demo: null },
+  { metodo: 'POST', ruta: '/api/conversaciones/:id/turnos', que: 'La demo transmite eventos numerados (SSE), permite detener el turno y repite el mismo turno por intentoId mientras el intento siga en la memoria de esa instancia (hasta 5 minutos y 512 intentos). Valida JSON y puede responder 400, 413 o 415. El cliente limita el flujo a 60 s en total y 22 s sin progreso. En el OS real, la idempotencia requiere persistencia compartida entre instancias.', demo: null },
   { metodo: 'POST', ruta: '/api/forja', que: 'Devuelve un ID de trabajo que se puede consultar después de navegar (estado, inicio, duración típica).', demo: null },
 ];
 
 const modelo = [
   { nombre: 'Cuenta y Membresía externa', detalle: 'El vínculo con Skool tiene estado propio: pendiente, verificado o en revisión. La identidad no se resuelve por nombre.' },
   { nombre: 'Contenido y permisos', detalle: 'Post, comentario, clase y video con un ID estable; el permiso se evalúa por recurso y por membresía verificada.' },
-  { nombre: 'Conversación, Turno y Fuente citada', detalle: 'Cada turno guarda las fuentes que cita por ID; la fuente se abre dentro del OS.' },
+  { nombre: 'Conversación, Turno y Fuente citada', detalle: 'Cada turno trae el ID, el título, el tipo y el autor de sus citas. Cada fuente se abre dentro del OS.' },
   { nombre: 'Plan, Semana, Misión, Jefe, Golpe y Evidencia', detalle: 'La evidencia es una nota corta sin datos de terceros. «Terminó el plazo» y «Completaste» son campos independientes.' },
   { nombre: 'Sesión y Asistencia', detalle: 'Inicio y fin con zona horaria; el acceso es un campo aparte, nunca parte del título.' },
   { nombre: 'Puntos', detalle: 'Se derivan de acciones acreditadas una sola vez: un segundo toque no duplica XP.' },
@@ -107,7 +107,7 @@ const preguntas = [
     <ul class="doc-prosa">
       <li><strong>Tipos:</strong> <code>npm run check</code>, con TypeScript en modo estricto.</li>
       <li><strong>Contratos:</strong> <code>npm test</code>. Pruebas de Vitest sobre datos, API, streaming, estado e islas.</li>
-      <li><strong>Recorridos y accesibilidad:</strong> <code>npm run test:e2e</code>. Playwright en Chromium y WebKit, celular y escritorio, más axe sobre 22 pantallas.</li>
+      <li><strong>Recorridos y accesibilidad:</strong> <code>npm run test:e2e</code>. Playwright en Chromium y WebKit, celular y escritorio, más axe sobre 23 pantallas.</li>
       <li><strong>Integración continua:</strong> lo anterior corre en cada push (GitHub Actions).</li>
     </ul>
     <p class="doc-prosa doc-secundario">
@@ -159,8 +159,8 @@ const preguntas = [
   <section class="doc-seccion" id="api" aria-labelledby="t-api">
     <h2 id="t-api">API de destino</h2>
     <p class="doc-prosa doc-secundario">
-      Las tres primeras, el guardado y la conversación corren en la demo con datos ficticios: puedes abrir su JSON.
-      Distinguen ausencia, falta de permiso y fallo recuperable, sin exponer diagnósticos internos.
+      Los GET enlazados devuelven JSON con datos ficticios. Guardar y conversar también funcionan desde sus pantallas.
+      La Forja queda como contrato de destino. Los fallos devuelven mensajes para la persona sin exponer diagnósticos internos.
     </p>
     <table class="doc-tabla doc-tabla--apilada">
       <thead>

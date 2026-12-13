@@ -1,5 +1,6 @@
-import type { Fuente, Id, TipoFuente } from '../domain/contratos';
+import type { Fuente, FuenteCitada, Id, TipoFuente } from '../domain/contratos';
 import { IDS } from '../domain/manifiesto';
+import { miembro } from './miembros';
 
 type FichaFuente = [id: Id, tipo: TipoFuente, titulo: string, resumen: string, metodo: string, prueba: string];
 
@@ -166,15 +167,23 @@ const fichas: FichaFuente[] = [
     'Compara las primeras dos pruebas con el piloto inicial. Ajusta el alcance antes de prometer el mismo resultado.'],
 ];
 
-export const fuentes: Fuente[] = fichas.map(([id, tipo, titulo, extracto, metodo, prueba], indice) => ({
-  id, tipo, titulo, extracto,
-  autorId: indice === 0 ? IDS.miembroDestacado : `m-${String(indice + 1).padStart(3, '0')}`,
-  fecha: `${new Date(Date.UTC(2026, 11, 11 - Math.round(indice * 18 / (fichas.length - 1)))).toISOString().slice(0, 10)}T18:00:00-03:00`,
-  ...(tipo === 'video' && { duracionMin: indice === 0 ? 34 : 8 + indice % 11 }),
-  ...(tipo === 'clase' && { duracionMin: 22 + indice % 19, curso: 'Laboratorio de automatización' }),
-  ...(tipo === 'post' && { votos: 12 + indice % 13, comentarios: 2 + indice % 7 }),
-  cuerpo: [extracto, metodo, prueba],
-  urlOriginal: tipo === 'video' ? 'https://www.youtube.com/' : 'https://www.skool.com/',
-}));
+export const fuentes: Fuente[] = fichas.map(([id, tipo, titulo, extracto, metodo, prueba], indice) => {
+  const autorId = indice === 0 ? IDS.miembroDestacado : `m-${String(indice + 1).padStart(3, '0')}`;
+  const autor = miembro(autorId);
+  if (!autor) throw new Error(`La fuente ${id} tiene un autor de demo inexistente.`);
+  return {
+    id, tipo, titulo, extracto, autorId, autorNombre: autor.nombre, autorIniciales: autor.iniciales,
+    fecha: `${new Date(Date.UTC(2026, 11, 11 - Math.round(indice * 18 / (fichas.length - 1)))).toISOString().slice(0, 10)}T18:00:00-03:00`,
+    ...(tipo === 'video' && { duracionMin: indice === 0 ? 34 : 8 + indice % 11 }),
+    ...(tipo === 'clase' && { duracionMin: 22 + indice % 19, curso: 'Laboratorio de automatización' }),
+    ...(tipo === 'post' && { votos: 12 + indice % 13, comentarios: 2 + indice % 7 }),
+    cuerpo: [extracto, metodo, prueba],
+    urlOriginal: tipo === 'video' ? 'https://www.youtube.com/' : 'https://www.skool.com/',
+  };
+});
 
 export const fuente = (id: Id) => fuentes.find((f) => f.id === id);
+
+export function citarFuente({ id, tipo, titulo, autorNombre, duracionMin }: Fuente): FuenteCitada {
+  return { id, tipo, titulo, autorNombre, ...(duracionMin !== undefined && { duracionMin }) };
+}

@@ -1,4 +1,5 @@
 import type { Escenario, EventoIA, Fuente, Turno } from '../domain/contratos';
+import { citarFuente } from '../data/fuentes';
 import { AHORA_DEMO } from '../domain/manifiesto';
 import { fuentesQueCoinciden, palabras } from './catalogo';
 import { esperar } from './espera';
@@ -95,8 +96,9 @@ export async function* eventosTurno(
   const turno: Turno = { id: turnoId, rol: 'benjabot', texto, fuentes: [], fecha: AHORA_DEMO };
   for (const fuente of fuentes) {
     if (signal.aborted) return;
-    turno.fuentes.push(fuente.id);
-    yield { seq: seq++, tipo: 'fuente', fuenteId: fuente.id };
+    const citada = citarFuente(fuente);
+    turno.fuentes.push(citada);
+    yield { seq: seq++, tipo: 'fuente', fuente: citada };
   }
   if (!signal.aborted) yield { seq, tipo: 'fin', turno };
 }

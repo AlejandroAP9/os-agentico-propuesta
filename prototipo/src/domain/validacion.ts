@@ -1,5 +1,5 @@
 import type {
-  EstadoGuardado, EventoIA, Fallo, FilaRanking, Fuente, Miembro, Pagina, Ranking, ResultadoBusqueda, TipoFuente, Turno,
+  DetalleHallazgo, EstadoGuardado, EventoIA, Fallo, FilaRanking, Fuente, FuenteCitada, Miembro, Pagina, Ranking, ResultadoBusqueda, TipoFuente, Turno,
 } from './contratos';
 
 export const objeto = (v: unknown): v is Record<string, unknown> =>
@@ -23,9 +23,17 @@ export function esFallo(v: unknown): v is Fallo {
     identificador(v['mensaje']) && typeof v['reintentable'] === 'boolean';
 }
 
+export const esFuenteCitada = (v: unknown): v is FuenteCitada => objeto(v) &&
+  identificador(v['id']) && tipoFuente(v['tipo']) && identificador(v['titulo']) &&
+  identificador(v['autorNombre']) && (v['duracionMin'] === undefined || numeroNoNegativo(v['duracionMin']));
+
+export const esDetalleHallazgo = (v: unknown): v is DetalleHallazgo => objeto(v) &&
+  esFuenteCitada(v['fuente']) && identificador(v['conversacionId']) &&
+  identificador(v['motivo']) && cadena(v['fecha']);
+
 function esTurno(v: unknown): v is Turno {
   return objeto(v) && identificador(v['id']) && (v['rol'] === 'persona' || v['rol'] === 'benjabot') &&
-    cadena(v['texto']) && listaDe(v['fuentes'], identificador) && cadena(v['fecha']) &&
+    cadena(v['texto']) && listaDe(v['fuentes'], esFuenteCitada) && cadena(v['fecha']) &&
     (v['modelo'] === undefined || cadena(v['modelo']));
 }
 
@@ -35,7 +43,7 @@ export function esEventoIA(v: unknown): v is EventoIA {
     case 'en_cola': return positivo(v['posicion']);
     case 'en_curso': return positivo(v['duracionTipicaSeg']);
     case 'texto': return cadena(v['fragmento']);
-    case 'fuente': return identificador(v['fuenteId']);
+    case 'fuente': return esFuenteCitada(v['fuente']);
     case 'fin': return esTurno(v['turno']) && v['turno'].rol === 'benjabot';
     case 'detenido': return cadena(v['textoParcial']);
     case 'fallo': return cadena(v['textoParcial']) && esFallo(v['fallo']);
@@ -49,10 +57,9 @@ function esPagina<T>(v: unknown, validar: (dato: unknown) => dato is T): v is Pa
     (v['total'] === undefined || entero(v['total']));
 }
 
-const esFuente = (v: unknown): v is Fuente => objeto(v) && identificador(v['id']) &&
-  tipoFuente(v['tipo']) && cadena(v['titulo']) && cadena(v['extracto']) && identificador(v['autorId']) &&
+const esFuente = (v: unknown): v is Fuente => objeto(v) && esFuenteCitada(v) &&
+  cadena(v['extracto']) && identificador(v['autorId']) && identificador(v['autorIniciales']) &&
   cadena(v['fecha']) && listaDe(v['cuerpo'], cadena) && cadena(v['urlOriginal']) &&
-  (v['duracionMin'] === undefined || numeroNoNegativo(v['duracionMin'])) &&
   (v['curso'] === undefined || cadena(v['curso'])) &&
   (v['votos'] === undefined || entero(v['votos'])) &&
   (v['comentarios'] === undefined || entero(v['comentarios']));
@@ -74,7 +81,8 @@ const esMiembro = (v: unknown): v is Miembro => objeto(v) && identificador(v['id
 export const esPaginaMiembros = (v: unknown): v is Pagina<Miembro> => esPagina(v, esMiembro);
 
 const esFila = (v: unknown): v is FilaRanking => objeto(v) &&
-  positivo(v['puesto']) && identificador(v['miembroId']) && entero(v['puntos']);
+  positivo(v['puesto']) && identificador(v['miembroId']) && identificador(v['nombre']) &&
+  identificador(v['iniciales']) && entero(v['puntos']);
 
 export const esRanking = (v: unknown): v is Ranking => objeto(v) &&
   (v['periodo'] === '7d' || v['periodo'] === '30d' || v['periodo'] === 'historico') &&

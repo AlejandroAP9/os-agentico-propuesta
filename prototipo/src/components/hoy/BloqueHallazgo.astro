@@ -2,53 +2,49 @@
 /**
  * Hoy, bloque 3: lo que BenjaBot encontró ayer, con el título real de la fuente, el motivo y «Abrir fuente».
  * Region.astro contiene los cuatro estados. El escenario error-region afecta a esta tarjeta (P24).
- * `hallazgo.ts` activa el estado de error al montar la isla y maneja «Reintentar».
+ * El HTML inicial incluye la tarjeta. La isla consulta el hallazgo y maneja «Reintentar».
  */
 import Tarjeta from '../ui/Tarjeta.astro';
 import Region from '../ui/Region.astro';
 import Boton from '../ui/Boton.astro';
 import Icono from '../ui/Icono.astro';
-import { fuente, hallazgo, miembro } from '../../data/catalogo';
 import { rutas } from '../../domain/manifiesto';
-import { duracion } from '../../domain/formato';
-import type { TipoFuente } from '../../domain/contratos';
+import { consultarHallazgo } from '../../servidor/catalogo';
+import { TIPOS, tipoYDuracion } from '../buscar/fuentes';
 
-const f = fuente(hallazgo.fuenteId);
-const autor = f ? miembro(f.autorId) : undefined;
-const TIPO: Record<TipoFuente, string> = { video: 'Video', clase: 'Clase', post: 'Post', comentario: 'Comentario' };
-const meta = f
-  ? [TIPO[f.tipo] + (f.duracionMin ? ` de ${duracion(f.duracionMin)}` : ''), autor ? `de ${autor.nombre}` : null]
-      .filter(Boolean)
-      .join(' ')
-  : '';
+const inicial = consultarHallazgo('normal');
+if (!inicial.ok) throw new Error(inicial.fallo.mensaje);
+const { fuente: f, conversacionId, motivo } = inicial.dato;
 ---
-{f && (
-  <Tarjeta class="hallazgo" titulo="Lo que BenjaBot encontró ayer">
-    <Region estado="lleno" data-region="hallazgo" data-hoy-hallazgo data-isla="hallazgo">
-      <div class="hallazgo__cuerpo">
-        <div class="hallazgo__fuente">
-          <span class="hallazgo__icono"><Icono nombre={f.tipo} tamano={20} /></span>
-          <div class="hallazgo__textos">
-            <h3 class="hallazgo__titulo">{f.titulo}</h3>
-            <p class="hallazgo__meta">{meta}</p>
-          </div>
-        </div>
-        <p class="hallazgo__motivo">{hallazgo.motivo}</p>
-        <div class="hallazgo__acciones">
-          <Boton variante="secundario" href={rutas.fuente(f.id, { conversacion: hallazgo.conversacionId })}>
-            Abrir fuente
-          </Boton>
-          <Boton variante="fantasma" href={rutas.conversacion(hallazgo.conversacionId)} icono="comentario">
-            Ver la conversación
-          </Boton>
+<Tarjeta class="hallazgo" titulo="Lo que BenjaBot encontró ayer">
+  <Region estado="lleno" data-region="hallazgo" data-hoy-hallazgo data-isla="hallazgo">
+    <div class="hallazgo__cuerpo">
+      <div class="hallazgo__fuente">
+        <span class="hallazgo__icono">
+          {TIPOS.map((tipo) => (
+            <span data-icono-fuente={tipo} hidden={tipo !== f.tipo}><Icono nombre={tipo} tamano={20} /></span>
+          ))}
+        </span>
+        <div class="hallazgo__textos">
+          <h3 class="hallazgo__titulo" data-region="titulo" tabindex="-1">{f.titulo}</h3>
+          <p class="hallazgo__meta" data-region="meta">{tipoYDuracion(f)} de {f.autorNombre}</p>
         </div>
       </div>
-      <p slot="error" data-region="mensaje-error">
-        No pudimos traer lo que encontró BenjaBot. Tu misión y tus sesiones siguen funcionando.
-      </p>
-    </Region>
-  </Tarjeta>
-)}
+      <p class="hallazgo__motivo" data-region="motivo">{motivo}</p>
+      <div class="hallazgo__acciones">
+        <Boton variante="secundario" href={rutas.fuente(f.id, { conversacion: conversacionId })} data-region="fuente">
+          Abrir fuente
+        </Boton>
+        <Boton variante="fantasma" href={rutas.conversacion(conversacionId)} icono="comentario" data-region="conversacion">
+          Ver la conversación
+        </Boton>
+      </div>
+    </div>
+    <p slot="error" data-region="mensaje-error">
+      No pudimos traer lo que encontró BenjaBot. Tu misión y tus sesiones siguen funcionando.
+    </p>
+  </Region>
+</Tarjeta>
 
 <style>
   .hallazgo__cuerpo {

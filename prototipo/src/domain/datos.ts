@@ -1,6 +1,6 @@
 /** Operaciones que consumen las islas a través del adaptador de datos. */
 import type {
-  EstadoGuardado, EventoIA, Id, Miembro, Pagina, Periodo, Ranking, Resultado, ResultadoBusqueda, TipoFuente,
+  DetalleHallazgo, EstadoGuardado, EventoIA, Id, Miembro, Pagina, Periodo, Ranking, Resultado, ResultadoBusqueda, TipoFuente,
 } from './contratos';
 
 /** El adaptador puede conservar el intento al perder la confirmación remota. */
@@ -12,6 +12,8 @@ export interface DatosOS {
   buscar(q: string, tipo: TipoFuente | 'todos', cursor: string | null, signal?: AbortSignal): Promise<Resultado<ResultadoBusqueda>>;
   /** GET /api/miembros/?q=&cursor=&escenario= (25 por página, cursor `p<N>`) */
   miembros(q: string, cursor: string | null, signal?: AbortSignal): Promise<Resultado<Pagina<Miembro>>>;
+  /** GET /api/yo/hallazgo/?escenario= */
+  hallazgo(): Promise<Resultado<DetalleHallazgo>>;
   /** GET /api/ranking/?periodo=&escenario= (siempre trae tuFila) */
   ranking(periodo: Periodo, signal?: AbortSignal): Promise<Resultado<Ranking>>;
   /** POST /api/conversaciones/:id/turnos/ (SSE). Abortar la señal = «Detener»: emite `detenido` y termina. */

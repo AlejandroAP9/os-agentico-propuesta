@@ -52,7 +52,9 @@ it('propaga el escenario, los parámetros, la señal y el estado confirmado', as
 });
 
 it('reconstruye eventos SSE aunque UTF-8 y el separador lleguen en fragmentos distintos', async () => {
-  const fuente = { tipo: 'fuente', fuenteId: 'v-101', seq: 2 } as const;
+  const fuente = { tipo: 'fuente', seq: 2, fuente: {
+    id: 'ajena-al-catalogo', tipo: 'clase', titulo: 'Título remoto', autorNombre: 'Autora remota',
+  } } as const;
   const bytes = encoder.encode(`: un comentario\r\n\r\n${trama(fragmento)}${trama(fuente)}`);
   const trozos = Array.from(bytes, (byte) => Uint8Array.of(byte));
   expect(await recolectar(leerSSE(stream(trozos), new AbortController().signal))).toEqual([fragmento, fuente]);
@@ -184,7 +186,10 @@ it('termina a los 60 s aunque haya progreso continuo', async () => {
   expect(cancelar).toHaveBeenCalledOnce();
 });
 
-it.each(['{', '{"tipo":"fin","seq":2,"turno":{"texto":"incompleto"}}', '{"tipo":"texto","seq":2,"fragmento":42}', '{"tipo":"desconocido","seq":2}', ''])(
+it.each([
+  '{', '{"tipo":"fin","seq":2,"turno":{"texto":"incompleto"}}', '{"tipo":"texto","seq":2,"fragmento":42}',
+  '{"tipo":"desconocido","seq":2}', '{"tipo":"fuente","seq":2,"fuenteId":"v-101"}', '',
+])(
   'convierte una trama malformada en fallo reintentable conservando el parcial: %s', async (invalida) => {
     const flujo = stream([encoder.encode(`${trama(fragmento)}data: ${invalida}\n\n`)]);
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(flujo, { headers: { 'Content-Type': 'text/event-stream' } })));
@@ -198,7 +203,10 @@ it.each(['{', '{"tipo":"fin","seq":2,"turno":{"texto":"incompleto"}}', '{"tipo":
 it('rechaza estructuras HTTP incompletas y confirmaciones de otra fuente', async () => {
   const fetch = vi.fn().mockResolvedValueOnce(Response.json({ ok: true, dato: { elementos: [], siguiente: null } }))
     .mockResolvedValueOnce(Response.json({ ok: true, dato: { elementos: [null], siguiente: null } }))
-    .mockResolvedValueOnce(Response.json({ ok: true, dato: { periodo: '7d', top: [] } }))
+    .mockResolvedValueOnce(Response.json({ ok: true, dato: { periodo: '7d', top: [],
+      tuFila: { miembroId: 'remoto', puesto: 1, puntos: 90 },
+    } }))
+    .mockResolvedValueOnce(Response.json({ ok: true, dato: { fuente: { id: 'v-101' } } }))
     .mockResolvedValueOnce(Response.json({ ok: true, dato: { fuenteId: 'otra', activo: true } }))
     .mockResolvedValueOnce(Response.json({ ok: false }, { status: 503 }))
     .mockResolvedValueOnce(Response.json({ ok: true, dato: { elementos: [], siguiente: null } }));
@@ -207,6 +215,7 @@ it('rechaza estructuras HTTP incompletas y confirmaciones de otra fuente', async
     await adaptadorHttp.buscar('reunión', 'todos', null),
     await adaptadorHttp.miembros('agencia', null),
     await adaptadorHttp.ranking('7d'),
+    await adaptadorHttp.hallazgo(),
     await adaptadorHttp.guardar('v-101', true),
     await adaptadorHttp.ranking('7d'),
   ]) {

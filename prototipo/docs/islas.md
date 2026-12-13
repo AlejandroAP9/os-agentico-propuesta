@@ -6,13 +6,32 @@ cada isla sobre su raíz `[data-isla]`. Las islas que consultan o escriben datos
 módulos, que conservan las clases y actualizan texto, enlaces y atributos. Los botones que no envían
 formularios usan `type="button"`. La raíz queda marcada con `data-montado="true"` tras inicializarse.
 
+## Datos de la demo en el cliente
+
+Buscar, Radar, Ranking, conversación, guardados y el hallazgo de Hoy leen o escriben mediante `DatosOS`.
+Ranking recibe la identidad visible de cada fila, incluidas las iniciales. Las citas incluyen título, tipo, autor
+y, si existe, duración. El servidor obtiene esos datos de los catálogos de muestra. El HTML inicial de páginas
+prerenderizadas puede usar el mismo contenido de muestra desde el frontmatter de Astro.
+
+Importaciones directas de `src/data` en los módulos TypeScript de las islas y componentes:
+
+| Módulo | Importa | Uso en la demo |
+|---|---|---|
+| `interactions/estado-demo.ts` | `data/progreso-demo` | Inicializa y migra las partidas ficticias de `localStorage`. |
+| `interactions/jefe.ts` | `data/roadmap` | Aplica las reglas del jefe de muestra a la partida local. |
+| `interactions/progreso-marco.ts` | `data/miembros`, `data/roadmap` | Actualiza el progreso local y alterna las dos identidades de muestra precompiladas en el marco. |
+| `components/hoy/hoy.ts` | `data/roadmap` | Proyecta la próxima acción del plan de muestra según los pasos guardados localmente. |
+
+En el OS real, la identidad autenticada y el plan de cada cuenta se cargarían desde el servidor. Aquí el plan
+de muestra es fijo y las islas pueden actualizar el progreso de inmediato con el estado local compartido.
+
 ## Buscar, Radar y Ranking
 
 Las tres raíces llevan `data-region="resultados" aria-busy="false" data-estado="lleno"` **en un descendiente**. Dentro van `data-region="cargando" hidden` (esqueleto), `data-region="vacio" hidden` (mensaje y acciones), `data-region="error" hidden` (incluye `data-region="mensaje-error"` y botón `data-action="reintentar"`), `data-region="lleno"` y `data-region="aviso" role="status"`. Al cargar, la isla reserva la altura anterior. Las plantillas usan `<template data-region="fila">` con un único elemento raíz.
 
 - **buscar** (`montarBuscar`). `data-isla="buscar"`, `<form data-action="buscar">`, `<input data-action="consulta" name="q" type="search"` con etiqueta, y controles `data-action="tipo" data-tipo="todos|post|comentario|clase|video" aria-pressed="true|false"`. Antes de los resultados va `<a data-action="preguntar" hidden>`. En «vacío» incluye botón `data-action="quitar-filtro"` y `data-region="mensaje-vacio"`. En «lleno», `data-region="lista"` y, después de la lista, `<button type="button" data-action="ver-mas" hidden>Ver más</button>`. La plantilla de fila contiene `<a data-region="enlace">` (nombre del resultado), `data-region="extracto"` y opcionalmente `data-region="tipo-fuente"`. Los contadores opcionales llevan `data-faceta="<tipo>"`. La fila clonada recibe `data-tipo`. Escribir reemplaza la URL, Enter y los filtros crean una entrada en el historial. «Preguntarle a BenjaBot» abre un hilo local nuevo y deja la pregunta pendiente en `sessionStorage` por identidad e hilo. El aviso anuncia la cantidad cargada y el total, por ejemplo «10 de 33 resultados». «Ver más» agrega la página siguiente al final de la lista.
 - **radar** (`montarRadar`). `data-isla="radar"`, `<form data-action="filtrar">` con `<input data-action="consulta" name="q" type="search"` etiquetado. `data-region="lista"` dentro de «lleno». La plantilla contiene `<a data-region="enlace">` (nombre) y opcionalmente `data-region="rol"`, `data-region="ofrece"`, `data-region="busca"`. Botones `data-action="anterior"` (inicialmente disabled) y `data-action="siguiente"`, `<form data-action="ir-pagina">` con `<input data-action="pagina" type="number" min="1" required` etiquetado y botón de envío «Ir a la página». `data-region="paginacion" role="status"`. Actualiza página, filtro, lista y posición al volver.
-- **ranking** (`montarRanking`). `data-isla="ranking"`, `role="tablist" aria-label="Periodo"` con botones `role="tab" data-action="periodo" data-periodo="7d|30d|historico"`, `aria-selected="true"` y `tabindex="0"` en 30d, los otros en false y -1. Cada tab tiene ID y `aria-controls` del panel común (`role="tabpanel"` con `aria-labelledby` de la pestaña activa). En «lleno», `<tbody data-region="lista">` y fila propia `data-region="tu-fila"`. La plantilla `<tr>` trae `data-region="puesto"`, `<a data-region="enlace">` y `data-region="puntos"`. La fila propia tiene las mismas regiones. La respuesta aporta los identificadores de miembros. La isla resuelve los nombres con el catálogo de la demo y los enlaces con el manifiesto. La isla admite flechas, Inicio y Fin. Para Tomás el adaptador solicita `miembro=m-otra` en Ranking.
+- **ranking** (`montarRanking`). `data-isla="ranking"`, `role="tablist" aria-label="Periodo"` con botones `role="tab" data-action="periodo" data-periodo="7d|30d|historico"`, `aria-selected="true"` y `tabindex="0"` en 30d, los otros en false y -1. Cada tab tiene ID y `aria-controls` del panel común (`role="tabpanel"` con `aria-labelledby` de la pestaña activa). En «lleno», `<tbody data-region="lista">` y fila propia `data-region="tu-fila"`. La plantilla `<tr>` trae `data-region="puesto"`, `<a data-region="enlace">` y `data-region="puntos"`. La fila propia tiene las mismas regiones. La respuesta aporta los identificadores, nombres e iniciales. La isla muestra el nombre recibido y construye los enlaces con el manifiesto. La isla admite flechas, Inicio y Fin. Para Tomás el adaptador solicita `miembro=m-otra` en Ranking.
 
 ## Conversación
 
@@ -27,7 +46,9 @@ Las tres raíces llevan `data-region="resultados" aria-busy="false" data-estado=
 Los comentarios SSE mantienen abierta la conexión sin reiniciar el plazo de inactividad. Ante un fallo,
 la isla conserva el parcial y ofrece «Reintentar» si el fallo lo permite. El reintento mantiene el texto
 hasta recibir un fragmento nuevo. La isla anuncia el fin, guarda el turno al salir y restaura la posición al
-volver de Fuente. Las citas estáticas incluyen la conversación de origen en la ruta de la fuente.
+volver de Fuente. Tanto el evento `fuente` como el turno final traen las citas listas para presentar. Para
+sesiones anteriores que sólo guardaron IDs, la isla conserva sus enlaces con el texto «Fuente N». Las citas
+estáticas incluyen la conversación de origen en la ruta de la fuente.
 
 ## Progreso, guardados y sesión
 
@@ -179,7 +200,7 @@ cada identidad. El XP de las misiones se acredita al completar todos los pasos y
 ### Escenarios, paginación y regreso a la fuente
 
 - `/evaluar/` monta `montarReiniciar` sobre `[data-isla="reiniciar"]`. «Reiniciar demostración» limpia las claves `osa:*` de ambos almacenamientos y recarga. Los enlaces de evaluación llevan `?escenario=` explícito, incluso para `normal`. La navegación interna hereda el escenario de la pestaña.
-- Hoy monta `montarHallazgo` sobre `[data-hoy-hallazgo]`. El escenario `error-region` falla una vez por entrada explícita al escenario. La tarjeta se recupera con `data-action="reintentar"`. Los fallos de guardado y BenjaBot se consumen en el primer intento de la operación correspondiente.
+- Hoy monta `montarHallazgo` sobre `[data-hoy-hallazgo]` y lee `GET /api/yo/hallazgo/`. Un fallo de red activa sólo esa región. El escenario `error-region` falla una vez por entrada explícita al escenario. `data-action="reintentar"` repite la petición. Los fallos de guardado y BenjaBot se consumen en el primer intento de la operación correspondiente.
 - Buscar ofrece «Ver más resultados» en el estado lleno si existe una página siguiente. «Nueva conversación» abre `rutas.conversacion('nueva')` sin `hilo`. El primer envío o «Preguntarle a BenjaBot» asignan `?hilo=h-…`. Los hilos se guardan en la pestaña y los ejemplos c1 a c4 mantienen sus rutas.
 - En Fuente, `montarRegresoFuente` resuelve el destino del enlace `[data-regreso]`. Conserva `q` y `tipo` al volver a Buscar y `hilo` al volver a una conversación. `data-conversaciones` contiene los identificadores de conversación admitidos.
 - En Mis cosas, `montarOrigenGuardados` actualiza el primer enlace de cada fila `[data-guardado="<id>"]` para conservar el hilo desde el que se guardó la fuente.

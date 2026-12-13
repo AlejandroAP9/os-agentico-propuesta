@@ -1,9 +1,8 @@
 /** [data-isla="conversacion"], formulario, turno, espera y avisos. Ver docs/islas.md. */
 import { tipoYDuracion } from '../components/buscar/fuentes';
-import { esIntentoId, identificador, listaDe, numeroNoNegativo, objeto } from '../domain/validacion';
-import { fuente } from '../data/catalogo';
+import { esFuenteCitada, esIntentoId, identificador, listaDe, numeroNoNegativo, objeto } from '../domain/validacion';
 import type { DatosOS, EventoConversacion } from '../domain/datos';
-import type { Id } from '../domain/contratos';
+import type { FuenteCitada, Id } from '../domain/contratos';
 import { demoReiniciando } from '../domain/escenario';
 import { IDS, rutas } from '../domain/manifiesto';
 import { clavePregunta } from './buscar';
@@ -17,16 +16,20 @@ const sesion = almacenSeguro('sessionStorage');
 interface TurnoLocal {
   pregunta: string;
   respuesta: string;
-  fuentes: Id[];
+  fuentes: (FuenteCitada | Id)[];
   estado: 'en-curso' | 'fin' | 'detenido' | 'fallo';
   aviso?: string;
   reintentable?: boolean;
   repetirIntento?: Id;
 }
 
+// Las sesiones anteriores guardaban sólo el ID. Se conservan sus enlaces al reabrirlas.
+const esCitaLocal = (v: unknown): v is FuenteCitada | Id => esFuenteCitada(v) || identificador(v);
+const idCita = (cita: FuenteCitada | Id): Id => typeof cita === 'string' ? cita : cita.id;
+
 function esTurnoLocal(v: unknown): v is TurnoLocal {
   return objeto(v) && identificador(v['pregunta']) && typeof v['respuesta'] === 'string' &&
-    listaDe(v['fuentes'], identificador) &&
+    listaDe(v['fuentes'], esCitaLocal) &&
     (v['estado'] === 'en-curso' || v['estado'] === 'fin' || v['estado'] === 'detenido' || v['estado'] === 'fallo') &&
     (v['aviso'] === undefined || typeof v['aviso'] === 'string') &&
     (v['reintentable'] === undefined || typeof v['reintentable'] === 'boolean') &&
@@ -44,7 +47,8 @@ export function estaAlFinal(altura: number, visible: number, posicion: number) {
 export function conEvento(turno: TurnoLocal, evento: EventoConversacion): TurnoLocal {
   switch (evento.tipo) {
     case 'texto': return { ...turno, respuesta: turno.respuesta + evento.fragmento };
-    case 'fuente': return turno.fuentes.includes(evento.fuenteId) ? turno : { ...turno, fuentes: [...turno.fuentes, evento.fuenteId] };
+    case 'fuente': return turno.fuentes.some((cita) => idCita(cita) === evento.fuente.id)
+      ? turno : { ...turno, fuentes: [...turno.fuentes, evento.fuente] };
     case 'fin': return { ...turno, estado: 'fin', respuesta: evento.turno.texto, fuentes: evento.turno.fuentes };
     case 'detenido': return { ...turno, estado: 'detenido', respuesta: evento.textoParcial || turno.respuesta };
     case 'fallo': return { ...turno, estado: 'fallo', respuesta: evento.textoParcial || turno.respuesta, aviso: evento.fallo.mensaje,
@@ -124,16 +128,15 @@ export function montarConversacion(raiz: HTMLElement, datos: Pick<DatosOS, 'resp
     if (lista.dataset['fuentes'] === ids) return;
     lista.dataset['fuentes'] = ids;
     lista.replaceChildren();
-    turno.fuentes.forEach((fuenteId, indiceFuente) => {
+    turno.fuentes.forEach((citada, indiceFuente) => {
       const item = (plantillaFuente && clonar(plantillaFuente)) || document.createElement('li');
       const enlace = region<HTMLAnchorElement>(item, 'enlace') ?? item.appendChild(document.createElement('a'));
-      enlace.href = fuenteDesdeConversacion(fuenteId, id!, hilo);
-      const citada = fuente(fuenteId);
-      if (citada) {
+      enlace.href = fuenteDesdeConversacion(idCita(citada), id!, hilo);
+      if (typeof citada !== 'string') {
         item.dataset['tipo'] = citada.tipo;
         texto(item, 'tipo-fuente', tipoYDuracion(citada));
       }
-      enlace.textContent = citada?.titulo ?? `Fuente ${indiceFuente + 1}`;
+      enlace.textContent = typeof citada === 'string' ? `Fuente ${indiceFuente + 1}` : citada.titulo;
       lista.append(item);
     });
   }

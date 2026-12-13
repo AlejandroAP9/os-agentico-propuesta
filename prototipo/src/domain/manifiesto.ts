@@ -111,7 +111,8 @@ export const GRUPOS_MENU = [
   },
 ] as const;
 
-/** Equivalencia estable entre `?pagina=N` y el cursor de /api/miembros: 25 por página. */
+/** En la demo, `?pagina=N` se traduce al cursor `p<N>` de /api/miembros (25 por página).
+ *  La API de destino admite cursores opacos que el cliente reenvía sin interpretarlos. */
 export const POR_PAGINA = 25;
 export const cursorDePagina = (pagina: number) => (pagina <= 1 ? null : `p${pagina}`);
 export const paginaDeCursor = (cursor: string | null) => (cursor ? Number(cursor.slice(1)) || 1 : 1);

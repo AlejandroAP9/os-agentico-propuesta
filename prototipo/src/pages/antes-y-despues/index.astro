@@ -1,0 +1,157 @@
+---
+/**
+ * Antes y después: cada pantalla del OS actual junto a la misma pantalla de la propuesta, en celular y en compu.
+ * Las capturas «antes» son las de la carpeta del concurso; la organización ya difuminó los nombres de los miembros y
+ * aquí se difumina además la foto y el usuario del perfil de otro miembro (scripts/antes-despues-web.py).
+ */
+import type { ImageMetadata } from 'astro';
+import Propuesta from '../../layouts/Propuesta.astro';
+import Captura from '../../components/propuesta/Captura.astro';
+import { PROBLEMAS } from '../../components/propuesta/problemas';
+import { rutas } from '../../domain/manifiesto';
+
+const imagenes = import.meta.glob<ImageMetadata>('../../assets/antes-despues/*.webp', { eager: true, import: 'default' });
+const imagen = (nombre: string) => {
+  const encontrada = Object.entries(imagenes).find(([ruta]) => ruta.endsWith(`/${nombre}.webp`))?.[1];
+  if (!encontrada) throw new Error(`Falta la imagen ${nombre}.webp en src/assets/antes-despues/`);
+  return encontrada;
+};
+const nombreDe = (id: string) => PROBLEMAS.find((p) => p.id === id)?.nombre ?? id;
+
+interface Par {
+  clave: string;
+  titulo: string;
+  ps: string[];
+  cambio: string;
+  demo?: string;
+}
+const pares: Par[] = [
+  { clave: '15-hoy', titulo: 'Hoy', ps: ['P06', 'P09'], demo: rutas.hoy(),
+    cambio: 'No existía. Ahora es lo primero que ves: la sesión en vivo, el paso exacto que dejaste a medias y lo que BenjaBot encontró para ti, en una sola pantalla.' },
+  { clave: '01-entrada', titulo: 'Primera vez', ps: ['P13', 'P15'], demo: rutas.primeraVez(),
+    cambio: 'Antes la puerta era buscarte por tu nombre entre los miembros. Ahora explica qué es el OS y te lleva a entrar con tu cuenta.' },
+  { clave: '02-inicio-de-sesion', titulo: 'Inicio de sesión', ps: ['P13', 'P15'], demo: rutas.ingresar(),
+    cambio: 'Un solo formulario, con las mismas etiquetas, errores escritos al lado de cada campo y recuperación de contraseña a la vista.' },
+  { clave: '03-buscar', titulo: 'Buscar con BenjaBot', ps: ['P10', 'P29', 'P35'], demo: rutas.buscar(),
+    cambio: 'Sin el banner del Wrapped ni el código de versión arriba: la búsqueda empieza en la primera pantalla del celular.' },
+  { clave: '04-buscar-resultados', titulo: 'Resultados de búsqueda', ps: ['P29', 'P18'],
+    cambio: 'Cada resultado dice qué es (clase, video o post), de quién y de cuándo, con filtros que no se pierden al volver.' },
+  { clave: '05-resumen', titulo: 'Qué me perdí', ps: ['P30', 'P12'],
+    cambio: 'El periodo elegido manda en todas las cifras, y lo importante de la semana aparece antes que el resto.' },
+  { clave: '06-mis-cosas', titulo: 'Mis cosas', ps: ['P18', 'P23'], demo: rutas.misCosas(),
+    cambio: 'Un solo nombre para lo guardado y estados distintos para «todavía no guardas nada» y «no pudimos cargar».' },
+  { clave: '07-ranking', titulo: 'Ranking', ps: ['P31', 'P22'],
+    cambio: 'En español y con tu fila siempre visible, aunque estés lejos del top.' },
+  { clave: '08-beneficios', titulo: 'Beneficios', ps: ['P34', 'P22'],
+    cambio: 'Cada beneficio dice qué obtienes y cómo canjearlo, sin mezclar idiomas.' },
+  { clave: '09-roadmap', titulo: 'Roadmap', ps: ['P32', 'P12'],
+    cambio: 'Arriba, el paso que te falta y un solo «Continuar». El jefe de la semana se vence con acciones reales y muestra qué desbloquea.' },
+  { clave: '10-radar', titulo: 'Radar', ps: ['P33', 'P12'],
+    cambio: 'El directorio de miembros se busca y se recorre por páginas, sin una pantalla interminable.' },
+  { clave: '11-mi-perfil', titulo: 'Mi perfil', ps: ['P05', 'P31'], demo: rutas.perfil(),
+    cambio: 'Tu perfil está siempre en el mismo lugar (el avatar de la cabecera) y sus cifras no se contradicen.' },
+  { clave: '12-wrapped', titulo: 'Wrapped', ps: ['P35', 'P38'],
+    cambio: 'Deja de tapar cada sección: queda como una fila que se puede cerrar en Hoy, y sin sonido automático.' },
+  { clave: '13-perfil-de-otro-miembro', titulo: 'Perfil de otro miembro', ps: ['P02', 'P03'],
+    cambio: 'Ya no abre el diseño viejo: usa el mismo marco que el resto del OS.' },
+  { clave: '14-pagina-inexistente', titulo: 'Página que no existe', ps: ['P24', 'P27'],
+    cambio: 'Un mensaje en lenguaje simple con salidas claras, en lugar de un error para programadores.' },
+];
+---
+<Propuesta
+  titulo="Antes y después"
+  actual="antes-y-despues"
+  descripcion="Cada pantalla del OS Agéntico actual junto a la misma pantalla de la propuesta, en celular y en compu, con el número del problema del informe que resuelve."
+>
+  <header>
+    <h1>Antes y después</h1>
+    <p class="doc-bajada">
+      Cada pantalla del OS actual junto a la misma pantalla de la propuesta, del mismo tamaño. Primero en celular; la
+      versión de compu está debajo de cada par. Los números llevan a su fila en «Qué resolví».
+    </p>
+    <p class="doc-secundario">
+      Las capturas «antes» son las de la carpeta del concurso, con los nombres de los miembros ya difuminados.
+    </p>
+  </header>
+
+  {pares.map((p) => {
+    const tieneAntes = !p.clave.startsWith('15-');
+    return (
+      <section class="doc-seccion par" id={p.clave.replace(/^\d+-/, '')} aria-labelledby={`t-${p.clave}`}>
+        <h2 id={`t-${p.clave}`}>{p.titulo}</h2>
+        <ul class="par__ps" aria-label="Problemas del informe">
+          {p.ps.map((id) => (
+            <li><a href={`${rutas.queResolvi()}#${id.toLowerCase()}`}>{id} · {nombreDe(id)}</a></li>
+          ))}
+        </ul>
+        <p class="doc-prosa">{p.cambio}</p>
+        <div class="par__fila">
+          {tieneAntes && (
+            <Captura src={imagen(`${p.clave}-antes-celular`)} ancho={390} titulo="Antes"
+              alt={`${p.titulo} en el OS actual, en celular.`} />
+          )}
+          <Captura src={imagen(`${p.clave}-despues-celular`)} ancho={390} titulo="Después"
+            alt={`${p.titulo} en la propuesta, en celular.`}
+            {...(p.demo ? { demo: { ruta: p.demo, texto: 'Probar en la demo' } } : {})} />
+        </div>
+        <details class="par__compu">
+          <summary>Ver en compu</summary>
+          <div class="par__columna">
+            {tieneAntes && (
+              <Captura src={imagen(`${p.clave}-antes-escritorio`)} ancho={1440} titulo="Antes"
+                alt={`${p.titulo} en el OS actual, en compu.`} />
+            )}
+            <Captura src={imagen(`${p.clave}-despues-escritorio`)} ancho={1440} titulo="Después"
+              alt={`${p.titulo} en la propuesta, en compu.`} />
+          </div>
+        </details>
+      </section>
+    );
+  })}
+</Propuesta>
+
+<style>
+  .par__ps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e-2);
+    padding: 0;
+    list-style: none;
+  }
+  .par__ps a {
+    display: inline-flex;
+    min-height: 32px;
+    align-items: center;
+    padding: 0 var(--e-3);
+    border: 1px solid var(--linea);
+    border-radius: 999px;
+    color: var(--texto-1);
+    font-size: var(--texto-sm);
+    text-decoration: none;
+  }
+  .par__ps a:hover { border-color: var(--verde-texto); color: var(--texto-0); }
+  /* Antes y después siempre lado a lado, también en el celular: la comparación es el punto de la página. */
+  .par__fila {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--e-4);
+    align-items: start;
+    max-width: 700px;
+  }
+  .par__fila:has(> :only-child) {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 340px;
+  }
+  .par__compu summary {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    color: var(--verde-texto);
+    cursor: pointer;
+  }
+  .par__columna {
+    display: grid;
+    gap: var(--e-6);
+    margin-top: var(--e-4);
+  }
+</style>

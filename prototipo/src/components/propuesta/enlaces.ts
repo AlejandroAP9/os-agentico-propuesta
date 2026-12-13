@@ -11,6 +11,9 @@ export function conEscenario(ruta: string, escenario: Escenario): string {
 /** Repositorio público con el código de la propuesta y su verificación. */
 export const REPOSITORIO = 'https://github.com/AlejandroAP9/os-agentico-propuesta';
 
+/** Página «Antes y después»: cada pantalla del OS actual junto a la de la propuesta. */
+export const ANTES_Y_DESPUES = '/antes-y-despues/';
+
 /** Páginas de la propuesta, en el orden en que se leen. `n` es el número del entregable del concurso. */
 export type ClavePagina =
   | 'portada'
@@ -21,4 +24,5 @@ export type ClavePagina =
   | 'que-resolvi'
   | 'ficha-tecnica'
   | 'evaluar'
+  | 'antes-y-despues'
   | 'sistema';

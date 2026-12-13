@@ -101,13 +101,15 @@ export const miembro = (id: Id) => porId.get(id);
 export const ranking = (periodo: Periodo, miembroId: typeof IDS.yo | typeof IDS.otraIdentidad = IDS.yo): Ranking => {
   const puntosYo = periodo === '7d' ? 360 : yo.puntos;
   const puntosOtraIdentidad = periodo === '7d' ? 75 : otraIdentidad.puntos;
+  const fila = ({ id, nombre, iniciales }: Miembro, puntos: number) =>
+    ({ miembroId: id, nombre, iniciales, puntos });
   const filas = miembros.map((persona, indice) => {
     const recientes = puntos30d(indice + 1);
     const puntos = periodo === '7d' ? Math.floor(recientes * (1 + indice % 4) / 16)
       : periodo === '30d' ? recientes : persona.puntos;
-    return { miembroId: persona.id, puntos };
+    return fila(persona, puntos);
   });
-  filas.push({ miembroId: yo.id, puntos: puntosYo }, { miembroId: otraIdentidad.id, puntos: puntosOtraIdentidad });
+  filas.push(fila(yo, puntosYo), fila(otraIdentidad, puntosOtraIdentidad));
   const ordenadas = filas.sort((a, b) => b.puntos - a.puntos || a.miembroId.localeCompare(b.miembroId))
     .map((fila, indice) => ({ ...fila, puesto: indice + 1 }));
 

@@ -9,7 +9,7 @@ import Corona from '../components/ui/Corona.astro';
 import Icono from '../components/ui/Icono.astro';
 import EntrarDemo from '../components/propuesta/EntrarDemo.astro';
 import { rutas } from '../domain/manifiesto';
-import type { ClavePagina } from '../components/propuesta/enlaces';
+import { ANTES_Y_DESPUES, type ClavePagina } from '../components/propuesta/enlaces';
 
 interface Props {
   titulo: string;
@@ -28,6 +28,7 @@ const entregables: { clave: ClavePagina; n: number; nombre: string; ruta: string
 ];
 const complementarios: { clave: ClavePagina; nombre: string; ruta: string }[] = [
   { clave: 'portada', nombre: 'Inicio', ruta: rutas.portada() },
+  { clave: 'antes-y-despues', nombre: 'Antes y después', ruta: ANTES_Y_DESPUES },
   { clave: 'evaluar', nombre: 'Cómo evaluar', ruta: rutas.evaluar() },
   { clave: 'ficha-tecnica', nombre: 'Ficha técnica', ruta: rutas.fichaTecnica() },
   { clave: 'sistema', nombre: 'Sistema de diseño', ruta: rutas.sistema() },

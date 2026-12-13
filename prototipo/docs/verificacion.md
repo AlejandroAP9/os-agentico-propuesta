@@ -34,7 +34,7 @@ Playwright en tres perfiles: Chromium en celular (390 × 844) y escritorio (1440
 
   Además prueba el panel «Probar estados».
 - `fallos.spec.ts`: los caminos de error con los controles reales. BenjaBot cae y el reintento responde, la respuesta se corta y se conserva el texto, Guardar falla y el segundo intento confirma, una tarjeta de Hoy falla sola y el resto sigue usable, y una búsqueda vacía no se confunde con un error.
-- `accesibilidad.spec.ts`: axe-core (WCAG 2.2 A y AA) sobre 22 pantallas de la propuesta y de la demo. Falla con cualquier problema grave o crítico.
+- `accesibilidad.spec.ts`: axe-core (WCAG 2.2 A y AA) sobre 23 pantallas de la propuesta y de la demo. Falla con cualquier problema grave o crítico.
 
 Sin `PW_BASE_URL`, Playwright levanta su propio servidor de desarrollo. Con `PW_BASE_URL` prueba un despliegue real, que es como se valida cada publicación:
 

@@ -16,6 +16,8 @@ Propuesta para los Juegos Imperiales (Imperio Agéntico, diciembre de 2026): red
 | 4. Buscar con BenjaBot, Roadmap y Hoy, en compu y celu | [/pantallas/](https://os-agentico-propuesta-weld.vercel.app/pantallas/) |
 | 5. Qué problemas del informe se resolvieron (P01 a P38) | [/que-resolvi/](https://os-agentico-propuesta-weld.vercel.app/que-resolvi/) |
 
+Además: [antes y después](https://os-agentico-propuesta-weld.vercel.app/antes-y-despues/) de quince pantallas, [cómo evaluar](https://os-agentico-propuesta-weld.vercel.app/evaluar/) y la [ficha técnica](https://os-agentico-propuesta-weld.vercel.app/ficha-tecnica/).
+
 ## Verificación
 
 ```bash

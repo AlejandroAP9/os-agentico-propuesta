@@ -71,15 +71,19 @@ export interface Yo extends Miembro {
 /* ---------- Contenido y búsqueda ---------- */
 
 export type TipoFuente = 'post' | 'comentario' | 'clase' | 'video';
-export interface Fuente {
+export interface FuenteCitada {
   id: Id;
   tipo: TipoFuente;
   titulo: string;
+  autorNombre: string;
+  duracionMin?: number;
+}
+export interface Fuente extends FuenteCitada {
   /** Texto plano saneado: sin markdown, sin IDs, menciones como nombre (N1 de la auditoría). */
   extracto: string;
   autorId: Id;
+  autorIniciales: string;
   fecha: string; // ISO
-  duracionMin?: number; // clases y videos
   curso?: string; // clases
   votos?: number;
   comentarios?: number;
@@ -107,7 +111,7 @@ export interface Turno {
   id: Id;
   rol: 'persona' | 'benjabot';
   texto: string;
-  fuentes: Id[]; // fuentes citadas, sólo en turnos de BenjaBot
+  fuentes: FuenteCitada[]; // sólo en turnos de BenjaBot
   fecha: string;
   modelo?: string;
 }
@@ -124,7 +128,7 @@ export type EventoIA =
   | { seq: number; tipo: 'en_cola'; posicion: number }
   | { seq: number; tipo: 'en_curso'; duracionTipicaSeg: number }
   | { seq: number; tipo: 'texto'; fragmento: string }
-  | { seq: number; tipo: 'fuente'; fuenteId: Id }
+  | { seq: number; tipo: 'fuente'; fuente: FuenteCitada }
   | { seq: number; tipo: 'fin'; turno: Turno }
   | { seq: number; tipo: 'detenido'; textoParcial: string }
   | { seq: number; tipo: 'fallo'; fallo: Fallo; textoParcial: string };
@@ -240,6 +244,8 @@ export type Periodo = '7d' | '30d' | 'historico';
 export interface FilaRanking {
   puesto: number;
   miembroId: Id;
+  nombre: string;
+  iniciales: string;
   puntos: number;
 }
 export interface Ranking {
@@ -295,6 +301,8 @@ export interface Beneficio {
 }
 
 /* ---------- Hallazgo de BenjaBot (para Hoy) ---------- */
+
+export type DetalleHallazgo = Omit<Hallazgo, 'fuenteId'> & { fuente: FuenteCitada };
 
 export interface Hallazgo {
   fuenteId: Id;

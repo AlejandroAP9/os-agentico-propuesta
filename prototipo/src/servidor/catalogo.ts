@@ -1,6 +1,6 @@
-import { fuente, fuentes, miembros, ranking } from '../data/catalogo';
+import { citarFuente, fuente, fuentes, hallazgo, miembros, ranking } from '../data/catalogo';
 import type {
-  Escenario, EstadoGuardado, FacetasBusqueda, Fuente, Pagina, Periodo, Resultado, ResultadoBusqueda, TipoFuente,
+  DetalleHallazgo, Escenario, EstadoGuardado, FacetasBusqueda, Fuente, Pagina, Periodo, Resultado, ResultadoBusqueda, TipoFuente,
 } from '../domain/contratos';
 import { cursorDePagina, IDS, POR_PAGINA } from '../domain/manifiesto';
 
@@ -68,6 +68,18 @@ export function consultarRanking(periodo: Periodo, miembro?: string | null) {
   const miembroId = miembro === IDS.otraIdentidad ? IDS.otraIdentidad : IDS.yo;
   const { top, tuFila } = ranking(periodo, miembroId);
   return { ok: true, dato: { periodo, top: top.slice(0, 10), tuFila } } as const;
+}
+
+export function consultarHallazgo(escenario: Escenario): Resultado<DetalleHallazgo> {
+  const { fuenteId, ...contexto } = hallazgo;
+  const ficha = fuente(fuenteId);
+  if (escenario === 'error-region' || !ficha) {
+    return {
+      ok: false,
+      fallo: { codigo: 'temporal', mensaje: 'No pudimos traer lo que encontró BenjaBot.', reintentable: true },
+    };
+  }
+  return { ok: true, dato: { ...contexto, fuente: citarFuente(ficha) } };
 }
 
 export function confirmarGuardado(

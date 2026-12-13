@@ -8,7 +8,7 @@ import Encabezado from '../../../../components/ui/Encabezado.astro';
 import Esqueleto from '../../../../components/ui/Esqueleto.astro';
 import Icono from '../../../../components/ui/Icono.astro';
 import ProyeccionJefes from '../../../../components/roadmap/ProyeccionJefes.astro';
-import { miembro, plan, ranking, yo } from '../../../../data/catalogo';
+import { plan, ranking } from '../../../../data/catalogo';
 import { IDS, rutas } from '../../../../domain/manifiesto';
 import { puesto, puntos } from '../../../../domain/formato';
 
@@ -53,7 +53,7 @@ const jefe = plan.jefes.find((j) => j.id === IDS.jefe);
               {r.top.map((f) => (
                 <tr>
                   <td class="col-puesto" data-region="puesto">{puesto(f.puesto)}</td>
-                  <td class="col-nombre"><a data-region="enlace" href={rutas.miembro(f.miembroId)}>{miembro(f.miembroId)?.nombre}</a></td>
+                  <td class="col-nombre"><a data-region="enlace" href={rutas.miembro(f.miembroId)}>{f.nombre}</a></td>
                   <td class="col-puntos" data-region="puntos">{puntos(f.puntos)}</td>
                 </tr>
               ))}
@@ -62,7 +62,7 @@ const jefe = plan.jefes.find((j) => j.id === IDS.jefe);
               <tr class="tu-fila" data-region="tu-fila">
                 <td class="col-puesto" data-region="puesto">{puesto(r.tuFila.puesto)}</td>
                 <td class="col-nombre"><div class="tu-fila__nombre">
-                  <a data-region="enlace" href={rutas.perfil()}>{yo.nombre}</a>
+                  <a data-region="enlace" href={rutas.perfil()}>{r.tuFila.nombre}</a>
                   <span class="tu-fila__tu">Tú</span>
                   {jefe && (
                     <span class="insignia" data-desbloqueo={jefe.id} data-bloqueada={jefe.estado === 'vencido' ? 'no' : 'si'}>

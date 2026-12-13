@@ -1,5 +1,5 @@
 ---
-import { REPOSITORIO } from '../components/propuesta/enlaces';
+import { ANTES_Y_DESPUES, REPOSITORIO } from '../components/propuesta/enlaces';
 /** Portada del jurado: qué es la propuesta, la idea central y el índice de los cinco entregables. */
 import Propuesta from '../layouts/Propuesta.astro';
 import Icono from '../components/ui/Icono.astro';
@@ -107,6 +107,12 @@ const entregables = [
     <section class="portada__mas" aria-labelledby="titulo-mas">
       <h2 id="titulo-mas" class="solo-lectores">Además</h2>
       <ul class="mas">
+        <li>
+          <a class="mas__enlace" href={ANTES_Y_DESPUES}>
+            <span class="mas__nombre">Antes y después</span>
+            <span class="mas__detalle">Quince pantallas del OS actual junto a las de la propuesta, en celular y en compu, con su número de problema.</span>
+          </a>
+        </li>
         <li>
           <a class="mas__enlace" href={rutas.sistema()}>
             <span class="mas__nombre">Sistema de diseño</span>

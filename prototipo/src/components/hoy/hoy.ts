@@ -9,8 +9,9 @@
  */
 import { claveSesion, identidadActual, suscribirEstado } from '../../interactions/estado-demo';
 import { duracion, xp } from '../../domain/formato';
-import { plan } from '../../data/catalogo';
+import { plan } from '../../data/roadmap';
 import { vistaDeHoy } from './accion';
+import { adaptador } from '../../interactions/adaptador';
 import { montarHallazgo } from '../../interactions/hallazgo';
 import type { EstadoDemo } from '../../domain/contratos';
 import { almacenSeguro } from '../../domain/almacenamiento.js';
@@ -84,5 +85,5 @@ export function montarHoy() {
 
   const hallazgo = document.querySelector<HTMLElement>('[data-hoy-hallazgo]');
   // La isla gestiona el fallo y el reintento de la región (P24).
-  if (hallazgo) montarHallazgo(hallazgo);
+  if (hallazgo) montarHallazgo(hallazgo, adaptador);
 }

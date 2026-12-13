@@ -10,7 +10,7 @@ import Demo from '../../../../layouts/Demo.astro';
 import Icono from '../../../../components/ui/Icono.astro';
 import EsperaIA from '../../../../components/ui/EsperaIA.astro';
 import IconoValoracion from '../../../../components/buscar/IconoValoracion.astro';
-import { conversaciones, fuente } from '../../../../data/catalogo';
+import { conversaciones } from '../../../../data/catalogo';
 import { IDS, rutas } from '../../../../domain/manifiesto';
 import { fechaHora, relativo } from '../../../../domain/formato';
 import { ICONO_TIPO, mascara, tipoYDuracion } from '../../../../components/buscar/fuentes';
@@ -131,16 +131,13 @@ const estilo = [
                   <div class="fuentes-zona">
                     <p class="fuentes-zona__titulo">Fuentes citadas</p>
                     <ul class="fuentes">
-                      {respuesta.fuentes.map((fid) => {
-                        const f = fuente(fid);
-                        return f && (
-                          <li class="cita" data-tipo={f.tipo}>
-                            <span class="cita__icono"><Icono nombre={ICONO_TIPO[f.tipo]} tamano={20} /></span>
-                            <a class="cita__enlace" href={rutas.fuente(f.id, { conversacion: id })}>{f.titulo}</a>
-                            <span class="cita__meta" data-region="tipo-fuente">{tipoYDuracion(f)}</span>
-                          </li>
-                        );
-                      })}
+                      {respuesta.fuentes.map((f) => (
+                        <li class="cita" data-tipo={f.tipo}>
+                          <span class="cita__icono"><Icono nombre={ICONO_TIPO[f.tipo]} tamano={20} /></span>
+                          <a class="cita__enlace" href={rutas.fuente(f.id, { conversacion: id })}>{f.titulo}</a>
+                          <span class="cita__meta" data-region="tipo-fuente">{tipoYDuracion(f)}</span>
+                        </li>
+                      ))}
                     </ul>
                   </div>
                 )}

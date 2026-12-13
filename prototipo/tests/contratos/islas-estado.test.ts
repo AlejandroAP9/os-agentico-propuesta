@@ -181,12 +181,14 @@ describe('lecturas y conversación', () => {
   it('conserva fragmentos en el corte y añade cada fuente una sola vez', () => {
     const inicio = { pregunta: '¿Cómo preparo una reunión?', respuesta: '', fuentes: [], estado: 'en-curso' as const };
     const texto = conEvento(inicio, { tipo: 'texto', seq: 1, fragmento: 'Prepara una pregunta.' });
-    const fuente = { tipo: 'fuente' as const, seq: 2, fuenteId: 'v-101' };
+    const fuente = { tipo: 'fuente', seq: 2, fuente: {
+      id: 'ajena-al-catalogo', tipo: 'clase', titulo: 'Una clase nueva', autorNombre: 'Autora remota',
+    } } as const;
     const conFuente = conEvento(texto, fuente);
     expect(conEvento(conFuente, fuente)).toBe(conFuente);
     expect(conEvento(conFuente, {
       seq: 3, tipo: 'fallo', textoParcial: '', fallo: { codigo: 'temporal', mensaje: 'Se cortó.', reintentable: true },
-    })).toMatchObject({ estado: 'fallo', respuesta: 'Prepara una pregunta.', fuentes: ['v-101'] });
+    })).toMatchObject({ estado: 'fallo', respuesta: 'Prepara una pregunta.', fuentes: [fuente.fuente] });
     expect(estaAlFinal(1000, 500, 468)).toBe(true);
     expect(estaAlFinal(1000, 500, 300)).toBe(false);
   });

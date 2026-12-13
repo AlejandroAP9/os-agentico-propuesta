@@ -5,7 +5,7 @@ import Encabezado from '../../../components/ui/Encabezado.astro';
 import Tarjeta from '../../../components/ui/Tarjeta.astro';
 import Fila from '../../../components/ui/Fila.astro';
 import Boton from '../../../components/ui/Boton.astro';
-import { fuente, miembro, miembros, ranking, resumen } from '../../../data/catalogo';
+import { fuente, miembros, ranking, resumen } from '../../../data/catalogo';
 import { rutas } from '../../../domain/manifiesto';
 import { miles, puesto, puntos, rangoSemana } from '../../../domain/formato';
 
@@ -31,7 +31,7 @@ const muestra = miembros.slice(1, 4);
       <p class="salida__dato">Últimos 30 días. Vas en el puesto {puesto(top.tuFila.puesto)} con {puntos(top.tuFila.puntos)}.</p>
       <div class="salida__filas">
         {top.top.slice(0, 3).map((f) => (
-          <Fila href={rutas.miembro(f.miembroId)} titulo={miembro(f.miembroId)?.nombre ?? 'Miembro'} meta={`${puesto(f.puesto)}, ${puntos(f.puntos)}`} />
+          <Fila href={rutas.miembro(f.miembroId)} titulo={f.nombre} meta={`${puesto(f.puesto)}, ${puntos(f.puntos)}`} />
         ))}
       </div>
       <Boton variante="secundario" href={rutas.ranking('30d')} icono="ranking" ancho="completo">Ver el ranking</Boton>

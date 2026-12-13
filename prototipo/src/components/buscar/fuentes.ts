@@ -2,9 +2,8 @@
  * Ayudas de presentación para Buscar, Fuente, Conversación y Mis cosas.
  * Sólo texto de interfaz: el formato de fechas y cifras viene de src/domain/formato.ts.
  */
-import type { Fuente, TipoFuente } from '../../domain/contratos';
+import type { Fuente, FuenteCitada, TipoFuente } from '../../domain/contratos';
 import { duracion, fechaCorta } from '../../domain/formato';
-import { miembro } from '../../data/catalogo';
 import { ICONOS } from '../ui/iconos';
 
 export const TIPOS: TipoFuente[] = ['clase', 'video', 'post', 'comentario'];
@@ -20,18 +19,15 @@ export const PLURAL_TIPO: Record<TipoFuente, string> = {
 /** El ícono de cada tipo tiene el mismo nombre que el tipo en Icono.astro. */
 export const ICONO_TIPO = { post: 'post', comentario: 'comentario', clase: 'clase', video: 'video' } as const;
 
-export const autorDe = (f: Fuente) => miembro(f.autorId);
-
 /** «Video de 34 min», «Clase de 1 h 10 min», «Post». */
-export function tipoYDuracion(f: Fuente): string {
+export function tipoYDuracion(f: FuenteCitada): string {
   return f.duracionMin ? `${NOMBRE_TIPO[f.tipo]} de ${duracion(f.duracionMin)}` : NOMBRE_TIPO[f.tipo];
 }
 
 /** Una línea de contexto sin separadores decorativos: «Video de 34 min, de María José, jue 11 dic». */
 export function metaFuente(f: Fuente, { conAutor = true } = {}): string {
   const partes = [tipoYDuracion(f)];
-  const autor = conAutor ? autorDe(f) : undefined;
-  if (autor) partes.push(`de ${autor.nombre}`);
+  if (conAutor) partes.push(`de ${f.autorNombre}`);
   partes.push(fechaCorta(f.fecha));
   return partes.join(', ');
 }

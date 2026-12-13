@@ -106,7 +106,7 @@ describe('GET ranking', () => {
   function solicitarRanking(consulta: string) {
     const url = new URL(`https://example.test/api/ranking?${consulta}`);
     const request = new Request(url);
-    return getRanking({ url, request } as Parameters<typeof getRanking>[0]);
+    return getRanking({ url, request });
   }
 
   it.each(['7d', '30d', 'historico'] as const)('incluye el top y tu fila para %s', (periodo) => {
@@ -115,7 +115,8 @@ describe('GET ranking', () => {
     expect(resultado.top).toHaveLength(10);
     expect(resultado.top.map(({ puesto }) => puesto)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     expect(resultado.top.map(({ puntos }) => puntos)).toEqual(resultado.top.map(({ puntos }) => puntos).sort((a, b) => b - a));
-    expect(resultado.tuFila.miembroId).toBe(IDS.yo);
+    expect(resultado.tuFila).toMatchObject({ miembroId: IDS.yo, nombre: yo.nombre, iniciales: yo.iniciales });
+    expect(resultado.top[0]).toMatchObject({ nombre: expect.stringMatching(/\S/), iniciales: expect.stringMatching(/\S/) });
     if (periodo === '30d') expect(resultado.tuFila.puesto).toBe(yo.puesto30d);
   });
 
@@ -129,7 +130,7 @@ describe('GET ranking', () => {
     const resultado = await respuesta.json();
     expect(resultado).toMatchObject({
       ok: true,
-      dato: { periodo, top: consultarRanking(periodo).dato.top, tuFila: { miembroId: IDS.otraIdentidad, puntos } },
+      dato: { periodo, top: consultarRanking(periodo).dato.top, tuFila: { miembroId: IDS.otraIdentidad, puntos, nombre: otraIdentidad.nombre, iniciales: otraIdentidad.iniciales } },
     });
     expect(resultado.dato.tuFila.puesto).toBeGreaterThan(10);
     if (periodo === '30d') expect(resultado.dato.tuFila.puesto).toBe(otraIdentidad.puesto30d);

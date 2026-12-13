@@ -61,7 +61,7 @@ Las decisiones y sus porqués: [docs/arquitectura.md](docs/arquitectura.md). El 
 
 ## Despliegue
 
-Vercel con `@astrojs/vercel`. Las páginas salen como HTML estático y sólo las rutas de `src/pages/api/` y la redirección de `/demo/roadmap/` corren como funciones. Si esas funciones fallan, los cinco entregables se siguen viendo.
+Vercel con `@astrojs/vercel`. Las páginas salen como HTML estático y sólo las rutas de `src/pages/api/` y la redirección de `/demo/roadmap/` corren como funciones. Si esas funciones fallan, los cinco entregables se siguen viendo. Después de compilar, `scripts/cabeceras-vercel.mjs` agrega cabeceras de seguridad a todas las respuestas (CSP, `nosniff`, `Referrer-Policy`, `Permissions-Policy` y prohibición de insertar el sitio en marcos).
 
 ## Procedencia
 

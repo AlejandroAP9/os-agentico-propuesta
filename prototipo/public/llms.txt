@@ -9,6 +9,9 @@
 - [4. Buscar con BenjaBot, Roadmap y Hoy, en compu y celu](https://os-agentico-propuesta-weld.vercel.app/pantallas/)
 - [5. Qué problemas del informe se resolvieron (P01 a P38)](https://os-agentico-propuesta-weld.vercel.app/que-resolvi/)
 
+## Antes y después
+- [Quince pantallas del OS actual junto a las de la propuesta, con su número de problema](https://os-agentico-propuesta-weld.vercel.app/antes-y-despues/)
+
 ## Código y verificación
 - [Repositorio público](https://github.com/AlejandroAP9/os-agentico-propuesta): empieza por prototipo/README.md
 - [Arquitectura y decisiones](https://github.com/AlejandroAP9/os-agentico-propuesta/blob/main/prototipo/docs/arquitectura.md)
