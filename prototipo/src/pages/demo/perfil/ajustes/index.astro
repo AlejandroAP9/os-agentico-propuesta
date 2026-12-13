@@ -106,9 +106,9 @@ import { IDS, rutas } from '../../../../domain/manifiesto';
   @media (min-width: 1100px) {
     :global(main#contenido):has(> #ficha) {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      align-items: start;
-      gap: var(--e-3);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-items: stretch;
+      gap: var(--e-4);
       max-width: calc(var(--contenedor) + 2 * var(--margen-pantalla));
       padding-block: var(--e-6);
     }
@@ -122,6 +122,7 @@ import { IDS, rutas } from '../../../../domain/manifiesto';
       border-radius: var(--r-tarjeta);
       background: var(--cristal-tarjeta);
       box-shadow: var(--cristal-luz), var(--cristal-sombra);
+      align-content: start;
     }
     .seccion__titulo { font-size: var(--texto-xl); font-weight: var(--peso-titulo); }
     .form { max-width: 32rem; gap: var(--e-2); }

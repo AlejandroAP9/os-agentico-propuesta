@@ -151,3 +151,31 @@
     --dur-lenta: 0ms;
   }
 }
+
+/* Densidad por alto de pantalla (compu). La regla es que cada pantalla quepa entera: en portátiles
+   bajos (768 a 880 px de alto) los espacios y los titulares se ajustan solos, sin tocar el cuerpo de
+   texto (16 px) ni los objetivos táctiles. */
+@media (min-width: 1100px) and (max-height: 880px) {
+  :root {
+    --e-4: 0.875rem;
+    --e-5: 1rem;
+    --e-6: 1.125rem;
+    --e-8: 1.5rem;
+    --e-10: 2rem;
+    --e-12: 2.5rem;
+    --texto-2xl: 1.75rem;
+    --texto-3xl: 2.375rem;
+  }
+}
+@media (min-width: 1100px) and (max-height: 800px) {
+  :root {
+    --e-3: 0.625rem;
+    --e-4: 0.75rem;
+    --e-5: 0.875rem;
+    --e-6: 1rem;
+    --e-8: 1.25rem;
+    --texto-xl: 1.25rem;
+    --texto-2xl: 1.5rem;
+    --texto-3xl: 2.125rem;
+  }
+}

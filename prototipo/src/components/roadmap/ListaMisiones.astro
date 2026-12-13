@@ -166,4 +166,11 @@ const jefeQueDesbloquea = (id: string) =>
   @media (min-width: 1100px) and (pointer: fine) {
     .paso__etiqueta { min-height: 36px; padding-block: var(--e-1); }
   }
+  @media (min-width: 1100px) and (max-height: 880px) and (pointer: fine) {
+    .paso__etiqueta { min-height: 30px; padding-block: 2px; }
+  }
+  /* Compu baja: la misión en curso ya ofrece BenjaBot en su tarjeta, a la izquierda. */
+  @media (min-width: 1100px) and (max-height: 800px) {
+    .mision--actual .mision__benjabot { display: none; }
+  }
 </style>

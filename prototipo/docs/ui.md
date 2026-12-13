@@ -31,6 +31,8 @@ y «Mi perfil», la franja «En vivo» durante la sesión y el enlace «Saltar a
 `<main id="contenido">`. Desde 900 px, el menú lateral usa `GRUPOS_MENU`. Por debajo de ese ancho, la barra
 inferior usa `DESTINOS_PRINCIPALES` y respeta el área segura del dispositivo.
 
+En compu, cada pantalla de la demo cabe entera en una sola vista sin desplazar la página. Lo verifica `tests/e2e/una-pantalla.spec.ts`.
+
 ## Componentes de interfaz
 
 | Componente | Props | Notas |

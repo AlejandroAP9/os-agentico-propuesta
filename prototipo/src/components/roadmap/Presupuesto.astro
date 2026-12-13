@@ -50,4 +50,10 @@ const pct = (min: number) => `${(min / Math.max(plan.minutosSemana, total)) * 10
   .muestra--hecha { background: var(--verde); box-shadow: none; }
   .muestra--curso { background: var(--verde-borde); box-shadow: none; }
   .muestra--pendiente { background: var(--superficie-3); box-shadow: none; }
+  /* Compu baja: el total y la leyenda comparten fila. */
+  @media (min-width: 1100px) and (max-height: 800px) {
+    .presupuesto { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: var(--e-4); }
+    .presupuesto__barra { grid-column: 1 / -1; grid-row: 2; }
+    .presupuesto__leyenda { grid-row: 1; grid-column: 2; justify-content: flex-end; margin: 0; }
+  }
 </style>

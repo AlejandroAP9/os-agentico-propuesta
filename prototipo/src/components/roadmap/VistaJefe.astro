@@ -336,4 +336,20 @@ const tituloRecompensa = (r: Recompensa) => (r.tipo === 'xp' && r.cantidad !== u
     .golpe { padding: var(--e-2) 0; }
     .jefe__ayuda > p.solo-herido:not(.jefe__retirada) { display: none; }
   }
+  @media (min-width: 1100px) and (max-height: 900px) {
+    .golpe__evidencia { -webkit-line-clamp: 1; }
+    .jefe__desc { display: none; }
+    .jefe__sprite { width: 96px; height: 96px; }
+    .jefe__sprite :global(.sprite-jefe) { width: 80px; height: 80px; }
+    .jefe__retirada { padding: var(--e-3); }
+    .golpe__dano { display: none; }
+  }
+  @media (min-width: 1100px) and (max-height: 820px) {
+    .jefe__cuenta { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .jefe__retirada { font-size: var(--texto-xs); }
+    .golpe__prueba { -webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
+  }
+  @media (min-width: 1100px) and (max-height: 800px) {
+    .jefe { padding-block: var(--e-4); row-gap: var(--e-3); }
+  }
 </style>
