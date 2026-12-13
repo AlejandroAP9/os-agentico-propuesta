@@ -29,6 +29,7 @@ const entregables: { clave: ClavePagina; n: number; nombre: string; ruta: string
 const complementarios: { clave: ClavePagina; nombre: string; ruta: string }[] = [
   { clave: 'portada', nombre: 'Inicio', ruta: rutas.portada() },
   { clave: 'antes-y-despues', nombre: 'Antes y después', ruta: ANTES_Y_DESPUES },
+  { clave: 'por-que-asi', nombre: 'Por qué así', ruta: rutas.porQueAsi() },
   { clave: 'evaluar', nombre: 'Cómo evaluar', ruta: rutas.evaluar() },
   { clave: 'ficha-tecnica', nombre: 'Ficha técnica', ruta: rutas.fichaTecnica() },
   { clave: 'sistema', nombre: 'Sistema de diseño', ruta: rutas.sistema() },
@@ -43,7 +44,7 @@ const siguiente = esEntregable
   : actual === 'portada'
     ? { texto: `1. ${entregables[0]!.nombre}`, ruta: entregables[0]!.ruta }
     : null;
-const tituloCompleto = actual === 'portada' ? 'OS Agéntico, propuesta de rediseño' : `${titulo} · Propuesta OS Agéntico`;
+const tituloCompleto = actual === 'portada' ? 'OS Agéntico, propuesta de rediseño' : `${titulo} | Propuesta OS Agéntico`;
 ---
 <!doctype html>
 <html lang="es-CL">

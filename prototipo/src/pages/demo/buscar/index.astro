@@ -192,12 +192,12 @@ const estilo = [
   /* Campo: lo primero de la pantalla, con el halo verde de la acción principal. */
   .consulta {
     position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr) 48px; align-items: center;
-    --cristal-filo: linear-gradient(155deg, rgb(190 255 214 / 0.55), rgb(20 196 87 / 0.18) 35%, rgb(20 196 87 / 0.04) 60%, rgb(255 211 107 / 0.35));
+    --cristal-filo: linear-gradient(155deg, rgb(from var(--luz-verde) r g b / 0.55), rgb(from var(--verde) r g b / 0.18) 35%, rgb(from var(--verde) r g b / 0.04) 60%, rgb(from var(--oro-champana) r g b / 0.35));
     min-height: 62px; border: 1px solid transparent; border-radius: var(--r-total);
     background: var(--cristal-tarjeta); padding-inline: var(--e-2) 7px;
-    box-shadow: var(--cristal-luz), 0 16px 44px -18px rgb(20 196 87 / 0.55);
+    box-shadow: var(--cristal-luz), 0 16px 44px -18px rgb(from var(--verde) r g b / 0.55);
   }
-  .consulta:focus-within { box-shadow: var(--cristal-luz), 0 0 0 2px rgb(20 196 87 / 0.5), 0 16px 44px -16px rgb(20 196 87 / 0.7); }
+  .consulta:focus-within { box-shadow: var(--cristal-luz), 0 0 0 2px rgb(from var(--verde) r g b / 0.5), 0 16px 44px -16px rgb(from var(--verde) r g b / 0.7); }
   .consulta__lupa { display: grid; place-items: center; color: var(--texto-2); }
   .consulta__entrada {
     min-width: 0; height: 50px; border: 0; background: none; color: var(--texto-0);
@@ -208,7 +208,7 @@ const estilo = [
   .consulta__enviar {
     width: 48px; height: 48px; display: grid; place-items: center; border: 0; border-radius: 50%;
     background: var(--verde-boton); color: var(--texto-sobre-accion); cursor: pointer;
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), inset 0 -1px 0 rgb(0 0 0 / 0.15), 0 8px 20px -8px rgb(20 196 87 / 0.8);
+    box-shadow: inset 0 1px 0 rgb(from var(--blanco) r g b / 0.4), inset 0 -1px 0 rgb(from var(--negro) r g b / 0.15), 0 8px 20px -8px rgb(from var(--verde) r g b / 0.8);
   }
   .consulta__enviar:hover { background: var(--verde-hover); }
 
@@ -228,7 +228,7 @@ const estilo = [
   .filtros {
     display: flex; gap: var(--e-2); overflow-x: auto; scrollbar-width: none;
     margin-inline: calc(-1 * var(--margen-pantalla)); padding: 2px var(--margen-pantalla);
-    mask-image: linear-gradient(to right, transparent 0, #000 var(--margen-pantalla), #000 calc(100% - 24px), transparent);
+    mask-image: linear-gradient(to right, transparent 0, var(--negro) var(--margen-pantalla), var(--negro) calc(100% - 24px), transparent);
   }
   .filtros::-webkit-scrollbar { display: none; }
   .filtro {
@@ -393,7 +393,7 @@ const estilo = [
     margin: auto; padding: var(--e-5); border: 1px solid var(--linea-fuerte); border-radius: var(--r-modal);
     background: var(--superficie-1); color: var(--texto-0); box-shadow: var(--sombra-2);
   }
-  .glosario::backdrop { background: rgb(0 0 0 / 0.6); }
+  .glosario::backdrop { background: rgb(from var(--negro) r g b / 0.6); }
   .glosario__cabecera { display: flex; align-items: center; justify-content: space-between; gap: var(--e-3); margin-block-end: var(--e-2); }
   .glosario__titulo { font-size: var(--texto-xl); }
   .glosario__cerrar {

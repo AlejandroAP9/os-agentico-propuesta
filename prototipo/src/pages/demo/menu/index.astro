@@ -165,4 +165,7 @@ const detalles: Record<string, string> = {
     .menu :global(.fila) { padding-block: var(--e-1); }
     .salida { grid-column: 4; margin: 0; padding: 0; border: 0; justify-self: start; }
   }
+  @media (min-width: 1100px) and (max-height: 720px) {
+    .menu :global(.fila__detalle) { display: none; }
+  }
 </style>

@@ -6,7 +6,7 @@ import { expect, test } from '@playwright/test';
  * «serious» o «critical» de WCAG 2.2 A y AA. Corre en los tres perfiles (celular y escritorio).
  */
 const pantallas = [
-  '/', '/mapa/', '/navegacion/', '/entrada/', '/pantallas/', '/que-resolvi/', '/evaluar/', '/antes-y-despues/', '/ficha-tecnica/', '/sistema/',
+  '/', '/mapa/', '/navegacion/', '/entrada/', '/pantallas/', '/que-resolvi/', '/evaluar/', '/antes-y-despues/', '/ficha-tecnica/', '/sistema/', '/por-que-asi/',
   '/demo/primera-vez/', '/demo/ingresar/', '/demo/hoy/', '/demo/buscar/', '/demo/buscar/?q=primera%20reuni%C3%B3n',
   '/demo/roadmap/plan/r1/semana/2/', '/demo/roadmap/plan/r1/semana/2/?vista=jefe', '/demo/sesiones/', '/demo/menu/',
   '/demo/mis-cosas/', '/demo/comunidad/ranking/', '/demo/comunidad/radar/', '/demo/perfil/',

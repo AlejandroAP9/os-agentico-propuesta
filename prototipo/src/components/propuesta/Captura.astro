@@ -15,6 +15,9 @@ export interface Anotacion {
   x: number;
   y: number;
   texto: string;
+  /** Opcional: ancho y alto del elemento señalado, en porcentajes. Si vienen, se dibuja un recuadro y el número va en su esquina. */
+  w?: number;
+  h?: number;
 }
 interface Props {
   src: string | ImageMetadata;
@@ -40,6 +43,13 @@ const completa = imagen
   ? await getImage({ src: imagen, width: imagen.width, format: 'webp', quality: 90 })
   : undefined;
 const proporcion = imagen ? `${imagen.width} / ${imagen.height}` : ancho === 390 ? '390 / 844' : '1440 / 900';
+// Con recuadro, el número va en la esquina superior izquierda. Si el elemento toca el borde de arriba, el número
+// sube por encima de la captura (centrado sobre el recuadro) para no tapar lo que hay debajo.
+const posicionNumero = (a: Anotacion) => {
+  if (a.w === undefined || a.h === undefined) return `left: ${a.x}%; top: ${a.y}%`;
+  if (a.y < 6) return `left: ${a.x + a.w / 2}%; top: calc(${Math.max(0, a.y)}% - 15px)`;
+  return `left: ${Math.min(96, Math.max(3, a.x + 1))}%; top: ${Math.min(96, a.y)}%`;
+};
 const anchos = ancho === 390 ? [360, 720] : [720, 1100, 1600];
 const tamanos = ancho === 390 ? '(min-width: 900px) 320px, 78vw' : '(min-width: 1180px) 1100px, 92vw';
 ---
@@ -57,10 +67,17 @@ const tamanos = ancho === 390 ? '(min-width: 900px) 320px, 78vw' : '(min-width: 
           <span class="captura__pendiente-detalle">{ancho} px de ancho</span>
         </div>
       )}
+      {anotaciones.some((a) => a.w !== undefined) && (
+        <div class="captura__cajas" aria-hidden="true">
+          {anotaciones.filter((a) => a.w !== undefined && a.h !== undefined).map((a) => (
+            <span class="captura__caja" style={`left: ${a.x}%; top: ${a.y}%; width: ${a.w}%; height: ${a.h}%`}></span>
+          ))}
+        </div>
+      )}
       {anotaciones.length > 0 && (
         <ol class="captura__marcas" aria-hidden="true">
           {anotaciones.map((a) => (
-            <li class="captura__marca" style={`left: ${a.x}%; top: ${a.y}%`}>{a.n}</li>
+            <li class:list={['captura__marca', a.w !== undefined && 'captura__marca--caja']} style={posicionNumero(a)}>{a.n}</li>
           ))}
         </ol>
       )}
@@ -119,8 +136,13 @@ const tamanos = ancho === 390 ? '(min-width: 900px) 320px, 78vw' : '(min-width: 
   }
   .captura__pantalla {
     position: relative;
-    overflow: hidden;
     background: var(--fondo);
+  }
+  /* El recorte va en la imagen y no en la pantalla, para que los números puedan asomar por encima. */
+  .captura__ampliar,
+  .captura__pendiente {
+    border-radius: inherit;
+    overflow: hidden;
   }
   .captura__ampliar {
     display: block;
@@ -180,6 +202,19 @@ const tamanos = ancho === 390 ? '(min-width: 900px) 320px, 78vw' : '(min-width: 
     position: absolute;
     transform: translate(-50%, -50%);
     box-shadow: 0 0 0 3px var(--fondo), var(--sombra-1);
+  }
+  /* Con recuadro: el número se apoya en la esquina superior izquierda del elemento, fuera de su contenido. */
+  .captura__marca--caja {
+    width: 22px;
+    height: 22px;
+    font-size: 12px;
+  }
+  .captura__cajas { position: absolute; inset: 0; pointer-events: none; }
+  .captura__caja {
+    position: absolute;
+    border: 2px solid var(--texto-0);
+    border-radius: 10px;
+    box-shadow: 0 0 0 2px rgb(from var(--fondo) r g b / 0.55), 0 0 18px rgb(from var(--texto-0) r g b / 0.25);
   }
   .captura__pie {
     display: grid;

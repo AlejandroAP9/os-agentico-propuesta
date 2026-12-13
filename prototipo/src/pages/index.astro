@@ -40,7 +40,7 @@ const entregables = [
     n: 5,
     pedido: 'Qué problemas del informe resolviste y qué cambiaste.',
     nombre: 'Qué resolví',
-    detalle: 'Los 38 problemas, P01 a P38, con lo que puedes probar y el enlace a la vista que lo muestra.',
+    detalle: '57 casos: 38 del informe y 19 hallazgos propios. Cada caso demostrado cita su prueba automática.',
     ruta: rutas.queResolvi(),
   },
 ];
@@ -48,7 +48,7 @@ const entregables = [
 <Propuesta
   titulo="Inicio"
   actual="portada"
-  descripcion="Propuesta de rediseño del OS Agéntico: mapa, navegación, entrada, tres pantallas en detalle, los 38 problemas del informe y una demo navegable desde el celular."
+  descripcion="Propuesta de rediseño del OS Agéntico: mapa, navegación, entrada, tres pantallas en detalle, 57 casos de usabilidad (38 del informe y 19 propios) y una demo navegable desde el celular."
 >
   <div class="portada">
     <section class="portada__intro" aria-labelledby="titulo-portada">
@@ -111,6 +111,12 @@ const entregables = [
           <a class="mas__enlace" href={ANTES_Y_DESPUES}>
             <span class="mas__nombre">Antes y después</span>
             <span class="mas__detalle">Quince pantallas del OS actual junto a las de la propuesta, en celular y en compu, con su número de problema.</span>
+          </a>
+        </li>
+        <li>
+          <a class="mas__enlace" href={rutas.porQueAsi()}>
+            <span class="mas__nombre">Por qué así</span>
+            <span class="mas__detalle">Nueve decisiones de diseño, con su fundamento, los casos y las pruebas automáticas.</span>
           </a>
         </li>
         <li>

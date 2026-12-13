@@ -81,7 +81,7 @@ const pares: Par[] = [
         <h2 id={`t-${p.clave}`}>{p.titulo}</h2>
         <ul class="par__ps" aria-label="Problemas del informe">
           {p.ps.map((id) => (
-            <li><a href={`${rutas.queResolvi()}#${id.toLowerCase()}`}>{id} · {nombreDe(id)}</a></li>
+            <li><a href={`${rutas.queResolvi()}#${id.toLowerCase()}`}>{id}. {nombreDe(id)}</a></li>
           ))}
         </ul>
         <p class="doc-prosa">{p.cambio}</p>

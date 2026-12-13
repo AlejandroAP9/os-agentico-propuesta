@@ -6,7 +6,7 @@ const { nombre, iniciales, tamano = 40, nivel, class: clase } = Astro.props;
 const etiqueta = nivel !== undefined ? `${nombre}, nivel ${nivel}` : nombre;
 // Un tono estable por persona (sin fotos reales): la comunidad se ve poblada y cada miembro se reconoce.
 const tono = tonoDe(nombre);
-const anillo = nivel !== undefined && nivel >= 7 ? 'var(--oro)' : 'rgb(242 246 244 / 0.22)';
+const anillo = nivel !== undefined && nivel >= 7 ? 'var(--oro)' : 'rgb(from var(--texto-0) r g b / 0.22)';
 ---
 <span class:list={['avatar', clase]} style={`--tam:${tamano}px; --tono:${tono}; --anillo:${anillo}`} role="img" aria-label={etiqueta}>
   <span class="avatar__iniciales" aria-hidden="true">{iniciales}</span>
@@ -32,8 +32,8 @@ const anillo = nivel !== undefined && nivel >= 7 ? 'var(--oro)' : 'rgb(242 246 2
     letter-spacing: 0.01em;
     font-size: calc(var(--tam) * 0.38);
     line-height: 1;
-    color: #fff;
-    text-shadow: 0 1px 2px rgb(0 0 0 / 0.45);
+    color: var(--blanco);
+    text-shadow: 0 1px 2px rgb(from var(--negro) r g b / 0.45);
   }
   .avatar__nivel {
     position: absolute;

@@ -7,7 +7,7 @@ Prototipo funcional del rediseño del OS Agéntico, la plataforma de miembros de
 - **Propuesta publicada:** https://os-agentico-propuesta-weld.vercel.app
 - **Demo:** https://os-agentico-propuesta-weld.vercel.app/demo/hoy/
 
-Incluye los cinco entregables del concurso como páginas, y una demo navegable con tres recorridos completos: Buscar con BenjaBot, el Roadmap con su jefe y Hoy. Todo funciona con datos ficticios.
+Incluye los cinco entregables del concurso como páginas (57 casos en «Qué resolví», 38 del informe y 19 propios), y una demo navegable con tres recorridos completos: Buscar con BenjaBot, el Roadmap con su jefe y Hoy. Todo funciona con datos ficticios.
 
 ## Qué es real y qué se simula
 

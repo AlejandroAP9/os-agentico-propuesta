@@ -26,7 +26,7 @@
   /* El panel del índice se posiciona contra la cabecera. */
   top: 0;
   z-index: var(--z-cabecera);
-  background: rgb(10 13 12 / 0.94);
+  background: rgb(from var(--texto-sobre-accion) r g b / 0.94);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--linea);
@@ -484,7 +484,7 @@
   color: var(--verde-texto);
 }
 .doc-etiqueta--aviso {
-  border-color: rgb(240 179 90 / 0.45);
+  border-color: rgb(from var(--aviso) r g b / 0.45);
   color: var(--aviso);
   background: var(--aviso-suave);
 }

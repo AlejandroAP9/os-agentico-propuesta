@@ -5,5 +5,7 @@ export default defineConfig({
   test: {
     include: ['tests/contratos/**/*.test.ts'],
     environment: 'node',
+    // Los contratos leen las hojas originales vía ?raw.
+    css: { include: [/\.css\?raw$/] },
   },
 });

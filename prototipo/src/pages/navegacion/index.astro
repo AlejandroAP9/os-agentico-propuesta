@@ -5,22 +5,32 @@ import Captura from '../../components/propuesta/Captura.astro';
 import Icono from '../../components/ui/Icono.astro';
 import { conEscenario } from '../../components/propuesta/enlaces';
 import { rutas } from '../../domain/manifiesto';
+import posiciones from '../../assets/capturas/anotaciones-navegacion.json';
 
 const enVivo = (ruta: string) => conEscenario(ruta, 'en-vivo');
 
-// Posiciones de las anotaciones en porcentajes de la captura. Se ajustan al integrar las capturas reales.
-const celular = [
-  { n: 1, x: 90, y: 96, texto: 'Menú: el quinto destino de la barra inferior abre todo lo demás, con su nombre completo.' },
-  { n: 2, x: 66, y: 3.3, texto: 'Sesiones: en la cabecera, en todas las pantallas. Con una sesión en vivo, lleva un punto.' },
-  { n: 3, x: 93, y: 3.3, texto: 'Tu perfil: el avatar arriba a la derecha.' },
-  { n: 4, x: 50, y: 9.5, texto: 'Sesión en vivo: una franja bajo la cabecera, en cualquier sección, con «Entrar».' },
-];
-const escritorio = [
-  { n: 1, x: 9, y: 35, texto: 'Menú lateral: los cinco destinos y, debajo, Comunidad y lo tuyo, agrupados y siempre visibles.' },
-  { n: 2, x: 86, y: 3.5, texto: 'Sesiones: en la cabecera, igual que en el celular.' },
-  { n: 3, x: 97, y: 3.5, texto: 'Tu perfil: el avatar arriba a la derecha.' },
-  { n: 4, x: 50, y: 9, texto: 'Sesión en vivo: la misma franja, sobre el contenido.' },
-];
+// Las posiciones las mide scripts/capturas-propuesta.mjs en la pantalla real al sacar la captura: los números caen
+// siempre sobre el elemento, aunque cambie el diseño.
+const textosCelular: Record<number, string> = {
+  1: 'Menú: el quinto destino de la barra inferior abre todo lo demás, con su nombre completo.',
+  2: 'Sesiones: en la cabecera de todas las pantallas. Con una sesión en vivo dice «En vivo» con un punto rojo.',
+  3: 'Tu perfil: el avatar, arriba a la derecha.',
+  4: 'Sesión en vivo: una franja bajo la cabecera, en cualquier sección, con «Entrar».',
+  5: 'Probar: el panel para quien evalúa la demo (estados, identidad, reiniciar). No es parte del OS real.',
+  6: 'La corona vuelve a Hoy desde cualquier pantalla.',
+};
+const textosEscritorio: Record<number, string> = {
+  1: 'Menú lateral: los destinos y, debajo, Comunidad y lo tuyo, agrupados y siempre visibles.',
+  2: 'Sesiones: en la cabecera, igual que en el celular.',
+  3: 'Tu perfil: el avatar, arriba a la derecha.',
+  4: 'Sesión en vivo: la misma franja, sobre el contenido.',
+  5: 'Probar: el panel para quien evalúa la demo. No es parte del OS real.',
+  6: 'Tu nivel, siempre a la vista al pie del menú: abre Mi perfil.',
+};
+const conTexto = (marcas: { n: number; x: number; y: number }[], textos: Record<number, string>) =>
+  marcas.map((m) => ({ ...m, texto: textos[m.n] ?? '' }));
+const celular = conTexto(posiciones.celular, textosCelular);
+const escritorio = conTexto(posiciones.escritorio, textosEscritorio);
 
 const dondeEsta = [
   { que: 'Hoy, Buscar, Roadmap, Comunidad', celular: 'Barra inferior', escritorio: 'Menú lateral, arriba', ruta: rutas.hoy() },

@@ -8,6 +8,25 @@
  */
 
 :root {
+  /* Roadmap y jefe: filos, halos y velos de sus tarjetas (antes vivían como colores directos en cada componente). */
+  --vida-jefe: #f2685a;
+  --filo-mision: linear-gradient(155deg, rgb(190 255 214 / 0.5), rgb(20 196 87 / 0.16) 35%, rgb(20 196 87 / 0.03) 60%, rgb(255 211 107 / 0.3));
+  --sombra-mision: 0 22px 60px -28px rgb(20 196 87 / 0.55);
+  --velo-arte-abajo: linear-gradient(180deg, transparent 45%, rgb(15 20 18 / 0.95));
+  --velo-arte-lado: linear-gradient(90deg, transparent 55%, rgb(15 20 18 / 0.95));
+  --sombra-texto-arte: 0 2px 12px rgb(0 0 0 / 0.6);
+  --tinte-paso: rgb(236 255 244 / 0.03);
+  --filo-jefe: linear-gradient(155deg, rgb(255 200 190 / 0.45), rgb(242 104 90 / 0.15) 35%, rgb(242 104 90 / 0.03) 60%, rgb(255 211 107 / 0.3));
+  --halo-jefe: radial-gradient(320px 160px at 0% 0%, rgb(242 104 90 / 0.12), transparent 70%);
+  --halo-jefe-vista: radial-gradient(380px 220px at 12% 0%, rgb(242 104 90 / 0.16), transparent 70%);
+  --sombra-jefe: 0 22px 60px -30px rgb(242 104 90 / 0.6);
+  --halo-vencido: radial-gradient(380px 220px at 12% 0%, rgb(255 200 61 / 0.16), transparent 70%);
+  --sombra-vencido: 0 22px 60px -30px rgb(255 200 61 / 0.6);
+  --borde-sprite: 1px solid rgb(242 104 90 / 0.3);
+  --fondo-sprite: radial-gradient(circle at 50% 60%, rgb(242 104 90 / 0.28), var(--fondo) 70%);
+  --sombra-sprite: drop-shadow(0 6px 10px rgb(0 0 0 / 0.6));
+  --velo-dialogo: rgb(0 0 0 / 0.6);
+
   color-scheme: dark;
 
   /* Superficies (neutros teñidos de verde). La elevación se hace con luminosidad, no con sombras de color. */
@@ -45,7 +64,7 @@
   --aviso-suave: rgb(240 179 90 / 0.1);
 
   /* Tipografía (autoalojada, P20). */
-  --fuente-ui: 'Manrope Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --fuente-ui: 'Manrope Variable', system-ui, -apple-system, sans-serif;
   --fuente-display: 'Manrope Variable', system-ui, sans-serif; /* etiquetas compactas */
   --fuente-titulo: 'Outfit Variable', 'Manrope Variable', system-ui, sans-serif; /* títulos: geométrica ligera */
   --peso-titulo: 300; /* títulos medianos y cifras */
@@ -177,5 +196,21 @@
     --texto-xl: 1.25rem;
     --texto-2xl: 1.5rem;
     --texto-3xl: 2.125rem;
+  }
+}
+@media (min-width: 1100px) and (max-height: 720px) {
+  :root {
+    --e-2: 0.4375rem;
+    --e-3: 0.5rem;
+    --e-4: 0.625rem;
+    --e-5: 0.75rem;
+    --e-6: 0.875rem;
+    --e-8: 1rem;
+    --e-10: 1.5rem;
+    --texto-lg: 1.0625rem;
+    --texto-xl: 1.125rem;
+    --texto-2xl: 1.375rem;
+    --texto-3xl: 1.875rem;
+    --cabecera: 48px;
   }
 }

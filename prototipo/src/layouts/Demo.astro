@@ -60,7 +60,7 @@ const progreso = progresoMarco(estadoInicial(yo.id));
     <meta name="theme-color" content="#0a0d0c" />
     <meta name="robots" content="noindex" />
     {descripcion && <meta name="description" content={descripcion} />}
-    <title>{`${titulo} · OS Agéntico`}</title>
+    <title>{`${titulo} | OS Agéntico`}</title>
     <link rel="icon" href="/marca/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href="/marca/apple-touch-icon.png" />
     <script is:inline set:html={SCRIPT_ESCENARIO}></script>
@@ -663,14 +663,14 @@ const progreso = progresoMarco(estadoInicial(yo.id));
       padding: var(--e-3);
       border: 1px solid var(--oro-borde);
       border-radius: var(--r-tarjeta);
-      background: radial-gradient(240px 120px at 0% 0%, rgb(255 200 61 / 0.12), transparent 70%), var(--relieve), var(--superficie-1);
-      box-shadow: var(--brillo-borde), 0 14px 34px -18px rgb(255 200 61 / 0.45);
+      background: var(--relieve), var(--superficie-1);
+      box-shadow: var(--brillo-borde), var(--cristal-sombra);
       color: var(--texto-0);
       text-decoration: none;
       transition: border-color var(--dur-rapida) var(--curva), transform var(--dur-media) var(--curva-suave);
     }
     .tuyo:hover {
-      border-color: rgb(255 200 61 / 0.55);
+      border-color: var(--oro-borde);
       transform: translateY(-1px);
     }
     .tuyo:focus-visible {

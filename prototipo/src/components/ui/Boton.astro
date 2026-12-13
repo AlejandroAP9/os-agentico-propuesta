@@ -60,25 +60,25 @@ const clases = ['boton', `boton--${variante}`, ancho === 'completo' && 'boton--c
   .boton--principal {
     background: var(--verde-boton);
     color: var(--texto-sobre-accion);
-    border-color: rgb(255 255 255 / 0.12);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), inset 0 -1px 0 rgb(0 0 0 / 0.15),
-      0 8px 24px -10px rgb(20 196 87 / 0.7);
+    border-color: rgb(from var(--blanco) r g b / 0.12);
+    box-shadow: inset 0 1px 0 rgb(from var(--blanco) r g b / 0.35), inset 0 -1px 0 rgb(from var(--negro) r g b / 0.15),
+      0 8px 24px -10px rgb(from var(--verde) r g b / 0.7);
   }
   .boton--principal:hover {
     filter: brightness(1.06);
     transform: translateY(-1px);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), inset 0 -1px 0 rgb(0 0 0 / 0.15),
-      0 14px 32px -12px rgb(20 196 87 / 0.8);
+    box-shadow: inset 0 1px 0 rgb(from var(--blanco) r g b / 0.4), inset 0 -1px 0 rgb(from var(--negro) r g b / 0.15),
+      0 14px 32px -12px rgb(from var(--verde) r g b / 0.8);
   }
 
   .boton--secundario {
-    --cristal-fondo: rgb(24 31 28 / 0.8);
+    --cristal-fondo: rgb(from var(--superficie-2) r g b / 0.8);
     background: var(--cristal-tarjeta);
     border-color: transparent;
     color: var(--texto-0);
-    box-shadow: var(--cristal-luz), 0 6px 16px -8px rgb(0 0 0 / 0.6);
+    box-shadow: var(--cristal-luz), 0 6px 16px -8px rgb(from var(--negro) r g b / 0.6);
   }
-  .boton--secundario:hover { --cristal-fondo: rgb(30 39 35 / 0.85); transform: translateY(-1px); }
+  .boton--secundario:hover { --cristal-fondo: rgb(from var(--superficie-3) r g b / 0.85); transform: translateY(-1px); }
 
   .boton--fantasma { background: transparent; color: var(--texto-1); }
   .boton--fantasma:hover { background: var(--superficie-2); color: var(--texto-0); }

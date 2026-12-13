@@ -25,4 +25,5 @@ export type ClavePagina =
   | 'ficha-tecnica'
   | 'evaluar'
   | 'antes-y-despues'
+  | 'por-que-asi'
   | 'sistema';

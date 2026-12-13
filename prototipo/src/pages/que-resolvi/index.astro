@@ -1,5 +1,5 @@
 ---
-/** Entregable 5: qué problemas del informe se resolvieron y qué cambió, con su número P01 a P38. */
+/** Entregable 5: hallazgos, cambios y pruebas de la propuesta. */
 import Propuesta from '../../layouts/Propuesta.astro';
 import Icono from '../../components/ui/Icono.astro';
 import {
@@ -9,21 +9,28 @@ import {
 const temas = Object.keys(TEMAS) as Tema[];
 const clases = Object.keys(CLASES) as Clasificacion[];
 const porClase = (c: Clasificacion) => PROBLEMAS.filter((p) => p.clase === c);
+const totalCasos = PROBLEMAS.length + NUEVOS.length;
+const totalPruebas = new Set(
+  [...PROBLEMAS, ...NUEVOS].flatMap(({ pruebas }) =>
+    pruebas.map(({ archivo, titulo }) => JSON.stringify([archivo, titulo])),
+  ),
+).size;
 const ancla = (id: string) => id.toLowerCase();
 const nombreDe = (id: string) => PROBLEMAS.find((p) => p.id === id)?.nombre ?? id;
 ---
 <Propuesta
   titulo="5. Qué resolví"
   actual="que-resolvi"
-  descripcion="Entregable 5: los 38 problemas del informe, P01 a P38, con qué cambió, qué puede probar el jurado y el enlace a la vista que lo muestra."
+  descripcion={`${totalCasos} casos: ${PROBLEMAS.length} del informe y ${NUEVOS.length} hallazgos propios. Qué cambió y qué prueba automática lo demuestra.`}
 >
   <header>
-    <h1>Qué resolví</h1>
+    <h1>{totalCasos} casos de usabilidad</h1>
     <p class="doc-bajada">
-      Los 38 problemas del informe del 4 de diciembre, con su número. En cada uno: qué cambié, qué puedes probar tú y
-      el enlace a la vista que lo muestra. Lo que quedó a medias dice qué parte queda como diseño.
+      {PROBLEMAS.length} casos del informe y {NUEVOS.length} que el informe no vio. Cada caso demostrado cita la prueba
+      automática que respalda el cambio. Las fichas muestran qué puedes ver en la demo y qué queda por comprobar.
     </p>
-    <ul class="cuentas" aria-label="Cuántos hay de cada clase">
+    <h2 class="cuentas__titulo" id="titulo-cuentas">Los {PROBLEMAS.length} casos del informe</h2>
+    <ul class="cuentas" aria-labelledby="titulo-cuentas">
       {clases.map((c) => (
         <li class="cuenta">
           <span class="cuenta__n">{porClase(c).length}</span>
@@ -34,11 +41,15 @@ const nombreDe = (id: string) => PROBLEMAS.find((p) => p.id === id)?.nombre ?? i
         </li>
       ))}
     </ul>
+    <p class="cuentas__resumen">
+      <a href="#lo-que-el-informe-no-vio"><strong>{NUEVOS.length}</strong> hallazgos propios</a>
+      <span><strong>{totalPruebas}</strong> pruebas automáticas enlazadas</span>
+    </p>
   </header>
 
   <section class="doc-seccion" aria-labelledby="titulo-cinco">
-    <h2 id="titulo-cinco">Las cinco decisiones que más pesan</h2>
-    <p class="doc-secundario">Responden a los cinco problemas que el informe pide leer primero. Cada una trae su prueba.</p>
+    <h2 id="titulo-cinco">Las cinco decisiones</h2>
+    <p class="doc-secundario">Responden a los cinco problemas que el informe pide leer primero. Cada una enlaza a los casos y a una vista de la demo.</p>
     <ol class="cinco">
       {LOS_CINCO.map((c, i) => (
         <li class="cinco__fila">
@@ -60,8 +71,43 @@ const nombreDe = (id: string) => PROBLEMAS.find((p) => p.id === id)?.nombre ?? i
     </ol>
   </section>
 
+  <section class="doc-seccion" aria-labelledby="titulo-nuevos" id="lo-que-el-informe-no-vio">
+    <h2 id="titulo-nuevos">Lo que el informe no vio</h2>
+    <p class="doc-prosa doc-secundario">
+      Revisé las mismas capturas con Impeccable, Taste Skill y Hallmark. Cada ficha indica cuántos de los tres
+      métodos detectaron el hallazgo y en qué captura puedes verlo.
+    </p>
+    <ol class="nuevos">
+      {NUEVOS.map((n) => (
+        <li class="nuevo" id={ancla(n.id)}>
+          <span class="problema__id cifra">{n.id}</span>
+          <div class="nuevo__cuerpo">
+            <h3 class="nuevo__titulo">{n.titulo}</h3>
+            <div class="problema__etiquetas">
+              <span class:list={['doc-etiqueta', n.clase === 'demostrado' && 'doc-etiqueta--estado']}>
+                {CLASES[n.clase].nombre}
+              </span>
+              <span class="doc-etiqueta">{n.metodos} de 3 métodos</span>
+            </div>
+            <p><span class="cinco__rotulo">Lo que vimos.</span> {n.visto}</p>
+            <p><span class="cinco__rotulo">En la demo.</span> {n.resuelto}</p>
+            {n.queda && <p class="problema__queda"><span class="cinco__rotulo">Pendiente.</span> {n.queda}</p>}
+            {n.pruebas.length > 0 && (
+              <ul class="pruebas">
+                {n.pruebas.map(({ archivo, titulo }) => (
+                  <li><strong>Lo prueba:</strong> {archivo} › {titulo}</li>
+                ))}
+              </ul>
+            )}
+            <a class="doc-ir" href={n.enlace.ruta}><span>{n.enlace.texto}</span><Icono nombre="siguiente" tamano={16} /></a>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+
   <section class="doc-seccion" aria-labelledby="titulo-todos" id="todos">
-    <h2 id="titulo-todos">Los 38, uno por fila</h2>
+    <h2 id="titulo-todos">Los {PROBLEMAS.length} del informe, uno por fila</h2>
 
     <div class="filtros" data-filtros>
       <nav class="filtros__anclas" aria-label="Ir a un tema" data-sin-js>
@@ -126,7 +172,7 @@ const nombreDe = (id: string) => PROBLEMAS.find((p) => p.id === id)?.nombre ?? i
                   <h4 class="problema__nombre">{p.nombre}</h4>
                   <div class="problema__etiquetas">
                     <span class="doc-etiqueta">Gravedad {p.gravedad.toLowerCase()}</span>
-                    <span class:list={['doc-etiqueta', p.clase === 'entero' && 'doc-etiqueta--estado']}>
+                    <span class:list={['doc-etiqueta', p.clase === 'demostrado' && 'doc-etiqueta--estado']}>
                       {CLASES[p.clase].nombre}
                     </span>
                   </div>
@@ -142,8 +188,20 @@ const nombreDe = (id: string) => PROBLEMAS.find((p) => p.id === id)?.nombre ?? i
                   </div>
                   {p.queda && (
                     <div class="problema__queda">
-                      <dt>{p.clase === 'disenado' ? 'Lo que no se puede probar' : 'Lo que queda como diseño'}</dt>
+                      <dt>Pendiente</dt>
                       <dd>{p.queda}</dd>
+                    </div>
+                  )}
+                  {p.pruebas.length > 0 && (
+                    <div>
+                      <dt class="solo-lectores">Pruebas automáticas</dt>
+                      <dd>
+                        <ul class="pruebas">
+                          {p.pruebas.map(({ archivo, titulo }) => (
+                            <li><strong>Lo prueba:</strong> {archivo} › {titulo}</li>
+                          ))}
+                        </ul>
+                      </dd>
                     </div>
                   )}
                   <div class="problema__enlace">
@@ -162,27 +220,6 @@ const nombreDe = (id: string) => PROBLEMAS.find((p) => p.id === id)?.nombre ?? i
         </section>
       ))}
     </div>
-  </section>
-
-  <section class="doc-seccion" aria-labelledby="titulo-nuevos">
-    <h2 id="titulo-nuevos">Lo que encontramos además del informe</h2>
-    <p class="doc-prosa doc-secundario">
-      Una auditoría con tres métodos (Impeccable, Taste Skill y Hallmark) sobre las mismas capturas encontró problemas
-      que el informe no lista. Estos son los más fuertes; los números son de esa auditoría.
-    </p>
-    <ol class="nuevos">
-      {NUEVOS.map((n) => (
-        <li class="nuevo">
-          <span class="problema__id cifra">{n.id}</span>
-          <div class="nuevo__cuerpo">
-            <h3 class="nuevo__titulo">{n.titulo}</h3>
-            <p><span class="cinco__rotulo">Lo que vimos.</span> {n.visto}</p>
-            <p><span class="cinco__rotulo">Cómo lo resolvimos.</span> {n.resuelto}</p>
-            <a class="doc-ir" href={n.enlace.ruta}><span>{n.enlace.texto}</span><Icono nombre="siguiente" tamano={16} /></a>
-          </div>
-        </li>
-      ))}
-    </ol>
   </section>
 
   <section class="doc-seccion" aria-labelledby="titulo-adoptar" id="adoptar">
@@ -230,7 +267,8 @@ const nombreDe = (id: string) => PROBLEMAS.find((p) => p.id === id)?.nombre ?? i
 
     const params = new URLSearchParams(location.search);
     filtro.tema = params.get('tema') ?? '';
-    filtro.clase = params.get('clase') ?? '';
+    const claseGuardada = params.get('clase') ?? '';
+  filtro.clase = claseGuardada === 'entero' ? 'demostrado' : claseGuardada;
 
     const aplicar = (anunciar: boolean) => {
       let visibles = 0;
@@ -267,10 +305,18 @@ const nombreDe = (id: string) => PROBLEMAS.find((p) => p.id === id)?.nombre ?? i
 </script>
 
 <style>
+  h1, h2, h3, h4 {
+    font-family: var(--fuente-titulo);
+    font-weight: var(--peso-titulo);
+  }
+  .cuentas__titulo {
+    margin-top: var(--e-6);
+    font-size: var(--texto-lg);
+  }
   .cuentas {
     display: grid;
     gap: var(--e-3);
-    margin: var(--e-6) 0 0;
+    margin: var(--e-3) 0 0;
     padding: 0;
     list-style: none;
   }
@@ -303,6 +349,26 @@ const nombreDe = (id: string) => PROBLEMAS.find((p) => p.id === id)?.nombre ?? i
   .cuenta__detalle {
     color: var(--texto-2);
     font-size: var(--texto-sm);
+  }
+
+  .cuentas__resumen {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e-2) var(--e-6);
+    margin-top: var(--e-5);
+  }
+  .pruebas {
+    display: grid;
+    gap: var(--e-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--texto-2);
+    font-size: var(--texto-sm);
+    overflow-wrap: anywhere;
+  }
+  .pruebas strong {
+    color: var(--texto-1);
   }
 
   .cinco {
@@ -577,10 +643,11 @@ const nombreDe = (id: string) => PROBLEMAS.find((p) => p.id === id)?.nombre ?? i
   }
   .nuevo {
     display: grid;
-    grid-template-columns: 3.2ch 1fr;
+    grid-template-columns: auto minmax(0, 1fr);
     gap: var(--e-3);
     padding: var(--e-5) 0;
     border-bottom: 1px solid var(--linea);
+    scroll-margin-top: 120px;
   }
   .nuevo__cuerpo {
     display: grid;

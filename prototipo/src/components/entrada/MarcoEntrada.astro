@@ -38,7 +38,7 @@ const { titulo, descripcion = 'Retoma tu misión, encuentra una clase y revisa l
     <script is:inline set:html={SCRIPT_ESCENARIO}></script>
     <link rel="icon" href="/marca/favicon-32.png" sizes="32x32" />
     <link rel="apple-touch-icon" href="/marca/apple-touch-icon.png" />
-    <title>{`${titulo} · OS Agéntico`}</title>
+    <title>{`${titulo} | OS Agéntico`}</title>
   </head>
   <body>
     <EsperaIslas />
@@ -133,7 +133,7 @@ const { titulo, descripcion = 'Retoma tu misión, encuentra una clase y revisa l
     overflow: hidden;
     border-radius: var(--r-control);
     border: 1px solid var(--linea-fuerte);
-    box-shadow: var(--brillo-borde), 0 12px 30px -16px rgb(140 90 255 / 0.55);
+    box-shadow: var(--brillo-borde), 0 12px 30px -16px rgb(from var(--verde) r g b / 0.55);
   }
   .clase :global(img) {
     width: 100%;
@@ -145,7 +145,7 @@ const { titulo, descripcion = 'Retoma tu misión, encuentra una clase y revisa l
     content: '';
     position: absolute;
     inset: 40% 0 0;
-    background: linear-gradient(180deg, transparent, rgb(10 13 12 / 0.92));
+    background: linear-gradient(180deg, transparent, rgb(from var(--texto-sobre-accion) r g b / 0.92));
   }
   .clase__nombre {
     position: absolute;
@@ -198,7 +198,7 @@ const { titulo, descripcion = 'Retoma tu misión, encuentra una clase y revisa l
       border: 1px solid transparent;
       border-radius: var(--r-modal);
       background: var(--cristal-tarjeta);
-      box-shadow: var(--cristal-luz), var(--cristal-sombra), 0 30px 80px -40px rgb(20 196 87 / 0.45);
+      box-shadow: var(--cristal-luz), var(--cristal-sombra), 0 30px 80px -40px rgb(from var(--verde) r g b / 0.45);
     }
     .clase__nombre {
       font-size: var(--texto-lg);
@@ -208,5 +208,11 @@ const { titulo, descripcion = 'Retoma tu misión, encuentra una clase y revisa l
   @media (min-width: 1100px) {
     .acceso { padding-block: var(--e-5); }
     .acceso__principal { padding: var(--e-6) var(--e-8); }
+  }
+  @media (min-width: 1100px) and (max-height: 720px) {
+    .acceso { padding-block: var(--e-3); }
+    .acceso__principal { padding: var(--e-4) var(--e-6); }
+    .acceso__frase { font-size: 2.125rem; }
+    .clase { aspect-ratio: 1 / 1.1; }
   }
 </style>

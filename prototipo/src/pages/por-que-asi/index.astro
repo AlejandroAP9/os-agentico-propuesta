@@ -1,0 +1,171 @@
+---
+import Propuesta from '../../layouts/Propuesta.astro';
+import Icono from '../../components/ui/Icono.astro';
+import { PRINCIPIOS } from '../../components/propuesta/principios';
+import { rutas } from '../../domain/manifiesto';
+---
+<Propuesta
+  titulo="Por qué así"
+  actual="por-que-asi"
+  ancho="ancho"
+  descripcion="Nueve principios detrás del rediseño del OS Agéntico, con sus fuentes, casos de usabilidad, recorridos y pruebas automáticas."
+>
+  <header>
+    <h1>Por qué así</h1>
+    <p class="doc-bajada">
+      Cruzamos el informe del concurso con una auditoría de las capturas usando Impeccable, Taste Skill y Hallmark.
+      Aquí puedes seguir cada decisión desde el problema observado hasta la demo y las pruebas que la comprueban.{' '}
+      <a href="#auditoria">Lee cómo hicimos la auditoría</a>.
+    </p>
+  </header>
+
+  <ul class="doc-filas principios">
+    {PRINCIPIOS.map(({ titulo, porQue, fuente, demo, casos, pruebas }, i) => (
+      <li class="principio">
+        <span class="principio__n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+        <h2>{titulo}</h2>
+        <p class="doc-prosa">{porQue}</p>
+        <p class="doc-secundario">{fuente.ruta ? <a href={fuente.ruta}>{fuente.texto}</a> : fuente.texto}</p>
+
+        <a class="doc-ir" href={demo.ruta}>
+          <span>{demo.texto}</span>
+          <Icono nombre="siguiente" tamano={16} />
+        </a>
+
+        <ul class="casos" aria-label="Casos de usabilidad">
+          {casos.map((id) => (
+            <li>
+              <a class="doc-etiqueta" href={`${rutas.queResolvi()}#${id.toLowerCase()}`} aria-label={`Caso ${id}`}>{id}</a>
+            </li>
+          ))}
+        </ul>
+
+        <div class="pruebas">
+          <h3>Pruebas automáticas</h3>
+          <ul>
+            {pruebas.map(({ archivo, titulo }) => (
+              <li>
+                <a href={rutas.pruebaDiseno(archivo)}>
+                  <span class="doc-ruta">{archivo}</span> <span aria-hidden="true">›</span> {titulo}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </li>
+    ))}
+  </ul>
+
+  <section id="auditoria" class="doc-seccion doc-prosa" aria-labelledby="titulo-auditoria">
+    <h2 id="titulo-auditoria">Cómo hicimos la auditoría</h2>
+    <ul>
+      <li><strong>Impeccable</strong> revisó contraste, jerarquía y qué se alcanza a ver en la primera pantalla.</li>
+      <li><strong>Taste Skill</strong> revisó la jerarquía de las acciones, la voz de los textos y el uso del color.</li>
+      <li><strong>Hallmark</strong> revisó qué contenido aparece primero y qué puede hacer alguien cuando una parte de la pantalla falla.</li>
+    </ul>
+    <p>
+      Los tres métodos revisaron las mismas capturas. La auditoría consolidada reunió sus coincidencias con el informe
+      y dio un número N a los hallazgos propios. Las pruebas de esta página comprueban el comportamiento de la demo
+      que se indica en cada título.
+    </p>
+  </section>
+</Propuesta>
+
+<style>
+  header {
+    max-width: 72ch;
+  }
+  /* Cada principio es una pieza de cristal; en compu van de a dos, con su número grande en champaña. */
+  .principios {
+    display: grid;
+    gap: var(--e-4);
+    margin-top: var(--e-8);
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 900px) {
+    .principios {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--e-5);
+    }
+  }
+  .principios > .principio {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: var(--e-2);
+    padding: var(--e-6);
+    border: 1px solid transparent;
+    border-radius: var(--r-tarjeta);
+    background: var(--cristal-tarjeta);
+    box-shadow: var(--cristal-luz), var(--cristal-sombra);
+  }
+  .principios > .principio + .principio {
+    border-top: 1px solid transparent;
+    margin: 0;
+  }
+  .principio__n {
+    font-family: var(--fuente-titulo);
+    font-weight: var(--peso-titulo);
+    font-size: var(--texto-3xl);
+    line-height: 1;
+    background: var(--oro-texto);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-variant-numeric: tabular-nums;
+  }
+  .principio h2 {
+    font-size: var(--texto-2xl);
+    line-height: 1.15;
+  }
+  .principio h2,
+  .pruebas h3 {
+    font-family: var(--fuente-titulo);
+    font-weight: var(--peso-titulo);
+  }
+  .principio p {
+    max-width: 65ch;
+    margin-top: var(--e-2);
+    color: var(--texto-1);
+  }
+  .principio > .doc-ir {
+    margin-top: var(--e-2);
+  }
+  .casos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .casos a {
+    min-width: var(--tactil);
+    min-height: var(--tactil);
+    justify-content: center;
+    text-decoration: none;
+  }
+  .casos a:hover {
+    border-color: var(--verde-borde);
+  }
+  .pruebas {
+    margin-top: var(--e-4);
+    color: var(--texto-1);
+    font-size: var(--texto-sm);
+  }
+  .pruebas h3 {
+    font-size: var(--texto-lg);
+  }
+  .pruebas ul {
+    margin: var(--e-2) 0 0;
+    padding-inline-start: var(--e-4);
+  }
+  .pruebas li + li {
+    margin-top: var(--e-2);
+  }
+  .pruebas a {
+    color: inherit;
+    overflow-wrap: anywhere;
+  }
+</style>

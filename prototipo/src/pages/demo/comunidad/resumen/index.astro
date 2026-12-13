@@ -19,7 +19,7 @@ const semanas = resumenes.map((r) => r.semana);
 ---
 <Demo titulo="Resumen" destino="comunidad" volver={{ ruta: rutas.comunidad(), texto: 'Comunidad' }}>
   <SelectorConsulta nombre="semana" parametro="semana" valores={semanas} porDefecto={semanas[0] ?? ''} />
-  <Encabezado titulo="Resumen de la semana" descripcion="Lo que pasó en la comunidad, semana por semana. Las cifras son sólo de la semana que miras." />
+  <Encabezado titulo="Resumen" descripcion="Lo que pasó en la comunidad, semana por semana. Las cifras son sólo de la semana que miras." />
 
   {resumenes.map((r, i) => {
     const anterior = resumenes[i + 1];

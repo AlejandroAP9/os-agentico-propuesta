@@ -106,7 +106,7 @@ const marcador = { enlace: idFlecha, volver: idVolver, estado: idEstado } as con
     margin-inline: auto;
   }
   .mapa-banda {
-    fill: rgb(242 246 244 / 0.025);
+    fill: rgb(from var(--texto-0) r g b / 0.025);
     stroke: var(--linea-fuerte);
     stroke-width: 1;
   }
@@ -157,7 +157,7 @@ const marcador = { enlace: idFlecha, volver: idVolver, estado: idEstado } as con
   }
   .mapa-nodo--destino rect {
     fill: var(--superficie-3);
-    stroke: rgb(242 246 244 / 0.32);
+    stroke: rgb(from var(--texto-0) r g b / 0.32);
     stroke-width: 1.5;
   }
   .mapa-nodo--entrada rect,

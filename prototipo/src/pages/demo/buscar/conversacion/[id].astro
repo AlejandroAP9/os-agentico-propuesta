@@ -9,7 +9,6 @@ import type { Conversacion, Turno } from '../../../../domain/contratos';
 import Demo from '../../../../layouts/Demo.astro';
 import Icono from '../../../../components/ui/Icono.astro';
 import EsperaIA from '../../../../components/ui/EsperaIA.astro';
-import IconoValoracion from '../../../../components/buscar/IconoValoracion.astro';
 import { conversaciones } from '../../../../data/catalogo';
 import { IDS, rutas } from '../../../../domain/manifiesto';
 import { fechaHora, relativo } from '../../../../domain/formato';
@@ -143,10 +142,10 @@ const estilo = [
                 )}
                 <div class="valorar" role="group" aria-label="¿Te sirvió esta respuesta?">
                   <button type="button" class="valorar__boton" data-valorar="si" aria-pressed="false" aria-label="Me sirvió">
-                    <IconoValoracion sentido="arriba" />
+                    <Icono nombre="pulgar-arriba" />
                   </button>
                   <button type="button" class="valorar__boton" data-valorar="no" aria-pressed="false" aria-label="No me sirvió">
-                    <IconoValoracion sentido="abajo" />
+                    <Icono nombre="pulgar-abajo" />
                   </button>
                   <span class="valorar__gracias" aria-live="polite"></span>
                 </div>
@@ -155,7 +154,7 @@ const estilo = [
           </article>
         ))}
 
-        <template data-region="turno"><article class="turno turno--nuevo"><div class="turno__pregunta"><p class="turno__texto-pregunta" data-region="pregunta"></p></div><div class="turno__respuesta"><p class="turno__autor">BenjaBot</p><p class="turno__texto" data-region="respuesta"></p><div class="fuentes-zona"><p class="fuentes-zona__titulo">Fuentes citadas</p><ul class="fuentes" data-region="fuentes"></ul></div><div class="valorar" role="group" aria-label="¿Te sirvió esta respuesta?"><button type="button" class="valorar__boton" data-valorar="si" aria-pressed="false" aria-label="Me sirvió"><IconoValoracion sentido="arriba" /></button><button type="button" class="valorar__boton" data-valorar="no" aria-pressed="false" aria-label="No me sirvió"><IconoValoracion sentido="abajo" /></button><span class="valorar__gracias" aria-live="polite"></span></div></div></article></template>
+        <template data-region="turno"><article class="turno turno--nuevo"><div class="turno__pregunta"><p class="turno__texto-pregunta" data-region="pregunta"></p></div><div class="turno__respuesta"><p class="turno__autor">BenjaBot</p><p class="turno__texto" data-region="respuesta"></p><div class="fuentes-zona"><p class="fuentes-zona__titulo">Fuentes citadas</p><ul class="fuentes" data-region="fuentes"></ul></div><div class="valorar" role="group" aria-label="¿Te sirvió esta respuesta?"><button type="button" class="valorar__boton" data-valorar="si" aria-pressed="false" aria-label="Me sirvió"><Icono nombre="pulgar-arriba" /></button><button type="button" class="valorar__boton" data-valorar="no" aria-pressed="false" aria-label="No me sirvió"><Icono nombre="pulgar-abajo" /></button><span class="valorar__gracias" aria-live="polite"></span></div></div></article></template>
         <template data-region="fuente"><li class="cita cita--viva"><span class="cita__icono" aria-hidden="true"></span><a class="cita__enlace" data-region="enlace" href="#"></a><span class="cita__meta" data-region="tipo-fuente"></span></li></template>
       </div>
 

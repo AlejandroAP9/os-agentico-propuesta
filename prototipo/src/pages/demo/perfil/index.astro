@@ -90,14 +90,14 @@ const insignias = insigniasDelPlan(plan);
     display: flex; flex-wrap: wrap; gap: var(--e-5); align-items: center; margin-bottom: var(--e-5);
     padding: var(--e-6); border: 1px solid transparent; border-radius: var(--r-modal);
     background:
-      radial-gradient(360px 200px at 0% 0%, rgb(255 200 61 / 0.12), transparent 70%) padding-box,
-      radial-gradient(420px 220px at 100% 100%, rgb(20 196 87 / 0.1), transparent 70%) padding-box,
+      radial-gradient(360px 200px at 0% 0%, rgb(from var(--oro) r g b / 0.12), transparent 70%) padding-box,
+      radial-gradient(420px 220px at 100% 100%, rgb(from var(--verde) r g b / 0.1), transparent 70%) padding-box,
       var(--cristal-tarjeta);
     box-shadow: var(--cristal-luz), var(--cristal-sombra);
   }
   .cab :global(.cab__avatar) {
     --tam: 88px !important;
-    box-shadow: 0 0 0 3px var(--fondo), 0 0 0 5px var(--oro), 0 10px 30px -6px rgb(255 200 61 / 0.45) !important;
+    box-shadow: 0 0 0 3px var(--fondo), 0 0 0 5px var(--oro), 0 10px 30px -6px rgb(from var(--oro) r g b / 0.45) !important;
   }
   .cab__textos { display: grid; gap: var(--e-1); min-width: 0; flex: 1 1 14rem; }
   .cab__nombre { font-size: var(--texto-3xl); overflow-wrap: anywhere; }
@@ -106,20 +106,20 @@ const insignias = insigniasDelPlan(plan);
   .cab__acciones { flex-basis: 100%; }
   .nivel {
     display: grid; gap: var(--e-2); padding: var(--e-5); margin-bottom: var(--e-4);
-    --cristal-filo: linear-gradient(155deg, rgb(255 236 190 / 0.6), rgb(255 200 61 / 0.18) 35%, rgb(255 200 61 / 0.04) 60%, rgb(255 211 107 / 0.45));
+    --cristal-filo: linear-gradient(155deg, rgb(from var(--oro-luz) r g b / 0.6), rgb(from var(--oro) r g b / 0.18) 35%, rgb(from var(--oro) r g b / 0.04) 60%, rgb(from var(--oro-champana) r g b / 0.45));
     border: 1px solid transparent; border-radius: var(--r-tarjeta);
-    background: radial-gradient(400px 160px at 100% 0%, rgb(255 200 61 / 0.12), transparent 70%) padding-box, var(--cristal-tarjeta);
-    box-shadow: var(--cristal-luz), 0 16px 44px -22px rgb(255 200 61 / 0.5);
+    background: radial-gradient(400px 160px at 100% 0%, rgb(from var(--oro) r g b / 0.12), transparent 70%) padding-box, var(--cristal-tarjeta);
+    box-shadow: var(--cristal-luz), 0 16px 44px -22px rgb(from var(--oro) r g b / 0.5);
   }
   .nivel__titulo { font: 500 var(--texto-lg) / 1.4 var(--fuente-ui); display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--e-3); }
-  .nivel__juego { font: 400 0.875rem / 1.6 var(--fuente-juego); color: var(--oro); }
+  .nivel__juego { font: 400 0.875rem / 1.6 var(--fuente-cifras); color: var(--oro); }
   .nivel__puntos {
     font: var(--peso-titulo-grande) clamp(2.75rem, 2rem + 3vw, 4rem) / 1 var(--fuente-titulo); letter-spacing: -0.03em; font-variant-numeric: lining-nums tabular-nums;
     background: var(--oro-texto); -webkit-background-clip: text; background-clip: text; color: transparent; width: fit-content;
-    filter: drop-shadow(0 6px 24px rgb(255 200 61 / 0.25));
+    filter: drop-shadow(0 6px 24px rgb(from var(--oro) r g b / 0.25));
   }
-  .nivel__barra { height: 12px; border-radius: var(--r-total); background: var(--superficie-3); overflow: hidden; box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.5); }
-  .nivel__barra span { display: block; height: 100%; background: linear-gradient(90deg, #e0a52a, var(--oro) 70%, #ffe08a); border-radius: inherit; box-shadow: 0 0 16px rgb(255 200 61 / 0.6); }
+  .nivel__barra { height: 12px; border-radius: var(--r-total); background: var(--superficie-3); overflow: hidden; box-shadow: inset 0 1px 2px rgb(from var(--negro) r g b / 0.5); }
+  .nivel__barra span { display: block; height: 100%; background: linear-gradient(90deg, var(--oro-sombra), var(--oro) 70%, var(--oro-luz)); border-radius: inherit; box-shadow: 0 0 16px rgb(from var(--oro) r g b / 0.6); }
   .nivel__meta { color: var(--texto-1); font-size: var(--texto-sm); }
   .datos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-4); margin: 0 0 var(--e-8); }
   .dato { padding: var(--e-4); border: 1px solid transparent; border-radius: var(--r-tarjeta); background: var(--cristal-tarjeta); box-shadow: var(--cristal-luz), var(--cristal-sombra); min-width: 0; }
@@ -131,8 +131,8 @@ const insignias = insigniasDelPlan(plan);
   .insignia { display: flex; gap: var(--e-3); align-items: center; padding: var(--e-3) 0; border-bottom: 1px solid var(--linea); }
   .insignia__icono {
     display: grid; place-items: center; flex: none; width: 52px; height: 52px; border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, rgb(255 224 138 / 0.5), rgb(255 200 61 / 0.12) 60%);
-    color: var(--oro); border: 1.5px solid var(--oro); box-shadow: 0 8px 24px -8px rgb(255 200 61 / 0.55);
+    background: radial-gradient(circle at 35% 30%, rgb(from var(--oro-luz) r g b / 0.5), rgb(from var(--oro) r g b / 0.12) 60%);
+    color: var(--oro); border: 1.5px solid var(--oro); box-shadow: 0 8px 24px -8px rgb(from var(--oro) r g b / 0.55);
   }
   .insignia[data-bloqueada='si'] .insignia__icono { background: var(--superficie-2); color: var(--texto-2); border-color: var(--linea); }
   .insignia__textos { display: grid; gap: 2px; min-width: 0; }

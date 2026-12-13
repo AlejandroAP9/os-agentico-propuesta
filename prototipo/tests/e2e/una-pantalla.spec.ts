@@ -20,6 +20,7 @@ const pantallas = [
 ];
 
 const tamanos = [
+  { width: 1280, height: 650 },
   { width: 1366, height: 768 },
   { width: 1280, height: 800 },
   { width: 1440, height: 900 },

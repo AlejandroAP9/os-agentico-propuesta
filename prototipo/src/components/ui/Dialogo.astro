@@ -23,7 +23,7 @@ const idTitulo = `${id}-titulo`;
     color: var(--texto-0);
     box-shadow: var(--sombra-2);
   }
-  .dialogo::backdrop { background: rgb(5 7 6 / 0.72); }
+  .dialogo::backdrop { background: rgb(from var(--fondo) r g b / 0.72); }
   .dialogo__caja { display: grid; gap: var(--e-4); padding: var(--e-6); }
   .dialogo__titulo { font-size: var(--texto-xl); }
   .dialogo__cuerpo { color: var(--texto-1); display: grid; gap: var(--e-3); }

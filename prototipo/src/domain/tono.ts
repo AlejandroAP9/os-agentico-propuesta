@@ -1,5 +1,5 @@
 /** Tono estable por persona para su avatar (sin fotos reales). Lo usan el componente Avatar y las islas que pintan filas. */
-const TONOS = [152, 172, 40, 12, 205, 280, 95, 340] as const;
+const TONOS = [152, 172, 40, 12, 198, 192, 95, 340] as const;
 
 export function tonoDe(nombre: string): number {
   let suma = 0;

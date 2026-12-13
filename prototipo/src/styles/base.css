@@ -1,8 +1,21 @@
-/* Estilos globales y clases de escenario. Las variables de diseño se definen en tokens.css. */
+/* Estilos globales y clases de escenario. La paleta principal se importa de tokens.css. */
 @import '@fontsource-variable/manrope/wght.css';
 @import '@fontsource-variable/outfit/wght.css';
 @import '@fontsource/press-start-2p/400.css';
 @import './tokens.css';
+
+/* Colores base compartidos por luces, máscaras e insignias. */
+:root {
+  --negro: #000;
+  --blanco: #fff;
+  --luz-cristal: #ecfff4;
+  --oro-champana: #ffd36b;
+  --oro-sombra: #e0a52a;
+  --oro-luz: #ffe08a;
+  --bronce: #e0965a;
+  --luz-verde: #beffd6;
+  --luz-en-vivo: #ffc8cc;
+}
 
 /* ---------- Reinicio ---------- */
 
@@ -134,6 +147,7 @@ dd {
 }
 
 p {
+  max-width: var(--medida);
   text-wrap: pretty;
 }
 

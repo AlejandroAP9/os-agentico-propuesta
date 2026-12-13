@@ -16,7 +16,7 @@ const { jefe, grande = false } = Astro.props;
 </div>
 <style>
   /* row-reverse: la vida se vacía de derecha a izquierda, como en los juegos. */
-  .vida { --vida-jefe: #f2685a; display: flex; flex-direction: row-reverse; gap: 3px; height: 12px; }
+  .vida { display: flex; flex-direction: row-reverse; gap: 3px; height: 12px; }
   .vida--grande { height: 20px; gap: 4px; }
   .vida__tramo {
     flex-basis: 0; position: relative; overflow: hidden; border-radius: 3px;

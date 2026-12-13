@@ -14,7 +14,7 @@ Propuesta para los Juegos Imperiales (Imperio Agéntico, diciembre de 2026): red
 | 2. Navegación en compu y celu (menú, sesiones en vivo, perfil) | [/navegacion/](https://os-agentico-propuesta-weld.vercel.app/navegacion/) |
 | 3. Pantallas de entrada (primera vez e inicio de sesión) | [/entrada/](https://os-agentico-propuesta-weld.vercel.app/entrada/) |
 | 4. Buscar con BenjaBot, Roadmap y Hoy, en compu y celu | [/pantallas/](https://os-agentico-propuesta-weld.vercel.app/pantallas/) |
-| 5. Qué problemas del informe se resolvieron (P01 a P38) | [/que-resolvi/](https://os-agentico-propuesta-weld.vercel.app/que-resolvi/) |
+| 5. Qué problemas del informe se resolvieron (57 casos, 38 del informe, P01 a P38, y 19 propios, N01 a N19) | [/que-resolvi/](https://os-agentico-propuesta-weld.vercel.app/que-resolvi/) |
 
 Además: [antes y después](https://os-agentico-propuesta-weld.vercel.app/antes-y-despues/) de quince pantallas, [cómo evaluar](https://os-agentico-propuesta-weld.vercel.app/evaluar/) y la [ficha técnica](https://os-agentico-propuesta-weld.vercel.app/ficha-tecnica/).
 

@@ -141,6 +141,8 @@ test('Hoy retoma el paso, permite vencer al jefe y muestra en Hoy la misión des
   const casilla = principal.getByRole('checkbox', { name: pendiente.texto, exact: true });
   await expect(casilla).toBeVisible();
   await expect(casilla).not.toBeChecked();
+  // Un toque antes de que la isla monte se guarda y se repite al montar; la prueba espera a la isla para medir el cambio.
+  await expect(casilla.locator('xpath=ancestor::*[@data-isla="pasos"][1]')).toHaveAttribute('data-montado', 'true');
   await casilla.check();
   await expect(casilla).toBeChecked();
   const progresoLateral = page.getByRole('complementary', { name: 'Menú principal' }).locator('[data-progreso-meta]');
