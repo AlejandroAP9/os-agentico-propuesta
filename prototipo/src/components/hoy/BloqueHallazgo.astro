@@ -1,9 +1,8 @@
 ---
 /**
  * Hoy, bloque 3: lo que BenjaBot encontró ayer, con el título real de la fuente, el motivo y «Abrir fuente».
- * Opus · pantallas A. Es una región con sus cuatro estados (Region de ui). Con el escenario error-region sólo esta
- * región muestra el error con «Reintentar»; las otras siguen bien (P24). El script en línea pinta el error antes
- * del primer cuadro (sin parpadeo) y `hoy.ts` maneja «Reintentar».
+ * Region.astro contiene los cuatro estados. El escenario error-region afecta a esta tarjeta (P24).
+ * `hallazgo.ts` activa el estado de error al montar la isla y maneja «Reintentar».
  */
 import Tarjeta from '../ui/Tarjeta.astro';
 import Region from '../ui/Region.astro';

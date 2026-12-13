@@ -1,5 +1,7 @@
 # OS Agéntico: propuesta de rediseño
 
+[![Verificación](https://github.com/AlejandroAP9/os-agentico-propuesta/actions/workflows/ci.yml/badge.svg)](https://github.com/AlejandroAP9/os-agentico-propuesta/actions/workflows/ci.yml)
+
 Propuesta para los Juegos Imperiales (Imperio Agéntico, diciembre de 2026): rediseño del OS Agéntico con los cinco entregables del concurso y una demo que funciona.
 
 - **Propuesta:** https://os-agentico-propuesta-weld.vercel.app

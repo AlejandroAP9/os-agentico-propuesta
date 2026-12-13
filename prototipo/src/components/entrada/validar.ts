@@ -1,5 +1,5 @@
 /**
- * Validación de los formularios de entrada (Opus · pantallas A). Usa la validación nativa del navegador
+ * Validación de los formularios de entrada. Usa la validación nativa del navegador
  * (required, type=email, minlength, pattern) pero muestra el error junto al campo, en tuteo, unido con
  * aria-describedby, y lleva el foco al primer campo con problema. No envía nada a ningún servidor.
  */

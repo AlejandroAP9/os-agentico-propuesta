@@ -1,4 +1,4 @@
-/** Arte de la clase del Roadmap para Hoy (Opus · pantallas A). Mismo arte que el Roadmap, en miniatura. */
+/** Arte de la clase del Roadmap para Hoy. Mismo arte que el Roadmap, en miniatura. */
 import type { Plan } from '../../domain/contratos';
 import mago from '../../assets/arte/wizard.png';
 import guerrero from '../../assets/arte/warrior.png';

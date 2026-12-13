@@ -1,6 +1,5 @@
 /*
- * Tokens del OS Agéntico (propuesta). Congelados en la fase 0: son la única fuente de verdad (P19).
- * Reglas que los sostienen: notas/auditoria/consolidada.md y notas/plan-conjunto.md § 6.
+ * Tokens compartidos del OS Agéntico (P19). Centralizan los valores usados por las vistas y los componentes.
  * - Un color de acción: verde. Dorado sólo para logro, nivel, XP y corona. Sin violeta, sin degradados ni halos.
  * - Texto secundario nunca por debajo de --texto-2 (#8F9996: 4,91:1 en la superficie más clara).
  * - Nada de mayúsculas espaciadas: no existe un token de letter-spacing para etiquetas.

@@ -1,5 +1,5 @@
 /**
- * Datos del mapa de secciones (entregable 1). Dueño: Opus · propuesta.
+ * Datos del mapa de secciones (entregable 1).
  * UNA sola lista de conexiones (`CONEXIONES`) genera el dibujo y la versión en lista: si una flecha no se puede
  * seguir en la demo, no está aquí. Cada conexión trae sus puntos para las dos distribuciones dibujadas a mano:
  * `ancho` (escritorio, una columna por destino) y `movil` (una columna). Donde dos líneas se cruzan, el dibujo

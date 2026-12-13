@@ -1,7 +1,7 @@
 /**
- * Set de íconos del OS Agéntico. Dueño: Opus · sistema y marco.
+ * Set de íconos del OS Agéntico.
  * Una sola familia: línea de 1,75 sobre una grilla de 24 × 24, puntas y uniones redondeadas, `currentColor`.
- * Cada valor es el contenido interior del <svg>. Para sumar un ícono, pídeselo al dueño (no se crean sueltos).
+ * Cada valor contiene el marcado interior del <svg>. Icono.astro lo renderiza con el trazo común.
  */
 export const ICONOS = {
   hoy: '<circle cx="12" cy="12" r="4"/><path d="M12 2.75v2M12 19.25v2M2.75 12h2M19.25 12h2M5.46 5.46l1.41 1.41M17.13 17.13l1.41 1.41M5.46 18.54l1.41-1.41M17.13 6.87l1.41-1.41"/>',

@@ -32,8 +32,11 @@ export function regiones(raiz: HTMLElement) {
       const nodo = region(panel, nombre);
       if (nodo) nodo.hidden = nombre !== estado;
     }
+    const mensajeError = region(panel, 'mensaje-error');
     texto(panel, 'mensaje-error', estado === 'error' ? aviso : '');
     texto(raiz, 'aviso', aviso);
+    // Si el error ya se ve en la región, el aviso sólo se anuncia: así no aparece dos veces en pantalla.
+    region(raiz, 'aviso')?.classList.toggle('solo-lectores', estado === 'error' && mensajeError != null);
   };
 }
 

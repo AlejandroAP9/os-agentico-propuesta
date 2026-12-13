@@ -1,4 +1,4 @@
-/** Utilidades de enlace de la propuesta. Dueño: Opus · propuesta. */
+/** Utilidades de enlace de la propuesta. */
 import type { Escenario } from '../../domain/contratos';
 
 /** Agrega `escenario=` a una ruta del manifiesto, respetando la consulta que ya traiga. */

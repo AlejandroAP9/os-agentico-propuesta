@@ -1,6 +1,6 @@
 /**
  * Saca del código fuente la declaración exportada `nombre` (con su comentario JSDoc de arriba), para mostrar
- * extractos reales de los contratos en la ficha técnica sin copiarlos a mano. Dueño: Opus · propuesta.
+ * extractos reales de los contratos en la ficha técnica sin copiarlos a mano.
  */
 export function extraerDeclaracion(fuente: string, nombre: string): string {
   const lineas = fuente.split('\n');

@@ -1,6 +1,6 @@
 /**
- * Ayudas de presentación para Buscar, Fuente, Conversación y Mis cosas. Dueño: Opus · pantallas B.
- * Sólo texto de interfaz: el formato de fechas y cifras viene de src/domain/formato.ts (Sol).
+ * Ayudas de presentación para Buscar, Fuente, Conversación y Mis cosas.
+ * Sólo texto de interfaz: el formato de fechas y cifras viene de src/domain/formato.ts.
  */
 import type { Fuente, TipoFuente } from '../../domain/contratos';
 import { duracion, fechaCorta } from '../../domain/formato';

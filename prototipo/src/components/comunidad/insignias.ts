@@ -1,7 +1,6 @@
 /**
- * Insignias que se muestran en Mi perfil. LOCAL (Opus · pantallas C): el contrato sólo trae IDs en
- * `Miembro.insignias`. Cada insignia sale de un jefe del plan: se gana al vencerlo. Pedido a coordinación/Sol:
- * un tipo `Insignia` en el contrato, si se quiere compartir con otras pantallas.
+ * Datos de presentación de las insignias en Mi perfil. Cada insignia se deriva de un jefe
+ * del plan. `Miembro.insignias` almacena los identificadores.
  */
 import type { Id, Plan } from '../../domain/contratos';
 import { IDS } from '../../domain/manifiesto';

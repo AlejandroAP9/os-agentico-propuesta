@@ -1,6 +1,6 @@
 /**
- * Manifiesto de rutas e IDs de la demo. Congelado en la fase 0.
- * Las pantallas enlazan SIEMPRE con estas funciones, nunca con strings sueltos.
+ * Rutas e identificadores compartidos de la demo. Las funciones de este módulo centralizan
+ * la construcción de enlaces entre pantallas.
  */
 
 import type { Id, Periodo, TipoFuente } from './contratos';

@@ -1,12 +1,12 @@
 /**
- * Isla «Guardar». Dueño de la lógica: Sol. Dueño del aspecto: Opus (sólo clases y marcado).
- * Contrato con el marcado (no cambiar sin acuerdo):
+ * Isla «Guardar». Solicita el cambio al adaptador y sincroniza el botón con la confirmación.
+ * Selectores que comparte con BotonGuardar.astro:
  *   <div data-isla="guardar">
  *     <button data-action="guardar" data-fuente="<id>" aria-pressed="false|true">…</button>
  *     <p data-region="aviso" role="status"></p>
  *   </div>
  * La isla controla: aria-pressed, aria-busy durante la espera, el texto del aviso y la reversión si falla (P23).
- * Opus estiliza con [aria-pressed="true"], [aria-busy="true"] y [data-estado="error"] sobre el botón.
+ * BotonGuardar.astro aplica estilos con [aria-pressed="true"], [aria-busy="true"] y [data-estado="error"] sobre el botón.
  */
 import type { DatosOS } from '../domain/datos';
 import { recordarOrigenGuardado } from './fuente';

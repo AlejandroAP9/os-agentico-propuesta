@@ -1,39 +1,47 @@
 # Contratos de las islas
 
-Monta cada raíz `[data-isla]` con la función indicada de `src/interactions/<nombre>.ts` y pásale `adaptador` de `adaptador.ts`. Las clases y el HTML inicial son de Opus. Las islas conservan las clases y rellenan texto, enlaces y atributos. Los botones fuera de un envío usan `type="button"`.
+Las páginas y los componentes Astro generan el marcado inicial. Los módulos de `src/interactions/` montan
+cada isla sobre su raíz `[data-isla]`. Las islas que consultan o escriben datos reciben el adaptador de
+`src/interactions/adaptador.ts`. Los selectores `data-action` y `data-region` enlazan el marcado con los
+módulos, que conservan las clases y actualizan texto, enlaces y atributos. Los botones que no envían
+formularios usan `type="button"`. La raíz queda marcada con `data-montado="true"` tras inicializarse.
 
 ## Buscar, Radar y Ranking
 
-Las tres raíces llevan `data-region="resultados" aria-busy="false" data-estado="lleno"` **en un descendiente**. Dentro van `data-region="cargando" hidden` (esqueleto), `data-region="vacio" hidden` (mensaje y acciones), `data-region="error" hidden` (incluye `data-region="mensaje-error"` y botón `data-action="reintentar"`), `data-region="lleno"` y `data-region="aviso" role="status"`. Al cargar, la isla reserva la altura anterior. En las plantillas usa `<template data-region="fila">` con un único elemento raíz.
+Las tres raíces llevan `data-region="resultados" aria-busy="false" data-estado="lleno"` **en un descendiente**. Dentro van `data-region="cargando" hidden` (esqueleto), `data-region="vacio" hidden` (mensaje y acciones), `data-region="error" hidden` (incluye `data-region="mensaje-error"` y botón `data-action="reintentar"`), `data-region="lleno"` y `data-region="aviso" role="status"`. Al cargar, la isla reserva la altura anterior. Las plantillas usan `<template data-region="fila">` con un único elemento raíz.
 
-- **buscar** (`montarBuscar`). `data-isla="buscar"`, `<form data-action="buscar">`, `<input data-action="consulta" name="q" type="search"` con etiqueta, y controles `data-action="tipo" data-tipo="todos|post|comentario|clase|video" aria-pressed="true|false"`. Antes de los resultados va `<a data-action="preguntar" hidden>`. En «vacío» incluye botón `data-action="quitar-filtro"` y `data-region="mensaje-vacio"`. En «lleno», `data-region="lista"` y, después de la lista, `<button type="button" data-action="ver-mas" hidden>Ver más</button>`. La plantilla de fila contiene `<a data-region="enlace">` (nombre del resultado), `data-region="extracto"` y opcionalmente `data-region="tipo-fuente"`. Los contadores opcionales llevan `data-faceta="<tipo>"`. La fila clonada recibe `data-tipo`. Escribir reemplaza la URL, Enter y los filtros crean una entrada en el historial. La primera fila abre un hilo local nuevo y deja la pregunta pendiente en sessionStorage por identidad e hilo. El aviso anuncia la cantidad cargada y el total, por ejemplo «10 de 33 resultados». «Ver más» agrega la página siguiente al final de la lista.
+- **buscar** (`montarBuscar`). `data-isla="buscar"`, `<form data-action="buscar">`, `<input data-action="consulta" name="q" type="search"` con etiqueta, y controles `data-action="tipo" data-tipo="todos|post|comentario|clase|video" aria-pressed="true|false"`. Antes de los resultados va `<a data-action="preguntar" hidden>`. En «vacío» incluye botón `data-action="quitar-filtro"` y `data-region="mensaje-vacio"`. En «lleno», `data-region="lista"` y, después de la lista, `<button type="button" data-action="ver-mas" hidden>Ver más</button>`. La plantilla de fila contiene `<a data-region="enlace">` (nombre del resultado), `data-region="extracto"` y opcionalmente `data-region="tipo-fuente"`. Los contadores opcionales llevan `data-faceta="<tipo>"`. La fila clonada recibe `data-tipo`. Escribir reemplaza la URL, Enter y los filtros crean una entrada en el historial. «Preguntarle a BenjaBot» abre un hilo local nuevo y deja la pregunta pendiente en `sessionStorage` por identidad e hilo. El aviso anuncia la cantidad cargada y el total, por ejemplo «10 de 33 resultados». «Ver más» agrega la página siguiente al final de la lista.
 - **radar** (`montarRadar`). `data-isla="radar"`, `<form data-action="filtrar">` con `<input data-action="consulta" name="q" type="search"` etiquetado. `data-region="lista"` dentro de «lleno». La plantilla contiene `<a data-region="enlace">` (nombre) y opcionalmente `data-region="rol"`, `data-region="ofrece"`, `data-region="busca"`. Botones `data-action="anterior"` (inicialmente disabled) y `data-action="siguiente"`, `<form data-action="ir-pagina">` con `<input data-action="pagina" type="number" min="1" required` etiquetado y botón de envío «Ir a la página». `data-region="paginacion" role="status"`. Actualiza página, filtro, lista y posición al volver.
-- **ranking** (`montarRanking`). `data-isla="ranking"`, `role="tablist" aria-label="Periodo"` con botones `role="tab" data-action="periodo" data-periodo="7d|30d|historico"`, `aria-selected="true"` y `tabindex="0"` en 30d, los otros en false y -1. Cada tab tiene ID y `aria-controls` del panel común (`role="tabpanel"` con `aria-labelledby` de la pestaña activa). En «lleno», `<tbody data-region="lista">` y fila propia `data-region="tu-fila"`. La plantilla `<tr>` trae `data-region="puesto"`, `<a data-region="enlace">` y `data-region="puntos"`. La fila propia tiene las mismas regiones. Los enlaces usan los nombres del catálogo local y el perfil del manifiesto. La isla admite flechas, Inicio y Fin. Para Tomás el adaptador solicita `miembro=m-otra` en Ranking.
+- **ranking** (`montarRanking`). `data-isla="ranking"`, `role="tablist" aria-label="Periodo"` con botones `role="tab" data-action="periodo" data-periodo="7d|30d|historico"`, `aria-selected="true"` y `tabindex="0"` en 30d, los otros en false y -1. Cada tab tiene ID y `aria-controls` del panel común (`role="tabpanel"` con `aria-labelledby` de la pestaña activa). En «lleno», `<tbody data-region="lista">` y fila propia `data-region="tu-fila"`. La plantilla `<tr>` trae `data-region="puesto"`, `<a data-region="enlace">` y `data-region="puntos"`. La fila propia tiene las mismas regiones. La respuesta aporta los identificadores de miembros. La isla resuelve los nombres con el catálogo de la demo y los enlaces con el manifiesto. La isla admite flechas, Inicio y Fin. Para Tomás el adaptador solicita `miembro=m-otra` en Ranking.
 
 ## Conversación
 
 `montarConversacion` en `data-isla="conversacion" data-conversacion="<id|nueva>"`. Incluye:
 
 - `<form data-action="enviar">` con `<textarea data-action="pregunta" name="pregunta" required>` etiquetado y botón de envío `data-action="enviar-pregunta"`. La ruta nueva lee y envía la pregunta que viene de Buscar.
-- `data-region="conversacion"` rodea el historial y el turno en curso. Si tiene desplazamiento propio, añade `data-region="desplazamiento" tabindex="0" aria-label="Historial de la conversación"` a un contenedor que lo envuelva. De lo contrario se usa la ventana.
-- Dentro del historial, `<template data-region="turno">` con un único elemento raíz y descendientes `data-region="pregunta"`, `data-region="respuesta"` (texto con saltos de línea preservados por CSS) y `<ul data-region="fuentes">`. Para estilizar cada fuente, incluye `<template data-region="fuente"><li><a data-region="enlace"></a></li></template>` en la isla.
+- `data-region="conversacion"` rodea el historial y el turno en curso. La isla lee la posición de la ventana o del contenedor `data-region="desplazamiento"` cuando existe. Ese contenedor debe poder recibir el foco y tener un nombre accesible.
+- Dentro del historial, `<template data-region="turno">` con un único elemento raíz y descendientes `data-region="pregunta"`, `data-region="respuesta"` (texto con saltos de línea preservados por CSS) y `<ul data-region="fuentes">`. El marcado de cada fuente se toma de `<template data-region="fuente"><li><a data-region="enlace"></a></li></template>` en la isla.
 - `data-region="espera" hidden` con `data-region="tiempo"` (0:00) y `data-region="duracion"` (unos 6 s), `data-region="aviso" role="status"` y `data-region="error" role="alert" hidden`. Botones `data-action="detener"`, `data-action="ir-final"`, `data-action="reintentar"` y enlace `data-action="ejemplo"`, todos inicialmente `hidden`.
 
-Detener conserva los fragmentos. Los comentarios SSE mantienen la conexión activa. Después de 15 s sin datos se muestra un fallo con el texto parcial y se ofrecen «Reintentar» y un ejemplo. El reintento conserva el parcial hasta recibir texto nuevo. Se anuncia el fin sin leer cada fragmento. Guarda el turno al salir y restaura su posición al volver de Fuente. Las fuentes estáticas también deben enlazar con `rutas.fuente(id, { conversacion })`.
+«Detener» conserva el texto recibido. El adaptador HTTP limita el turno a 60 s en total y 22 s sin progreso.
+Los comentarios SSE mantienen abierta la conexión sin reiniciar el plazo de inactividad. Ante un fallo,
+la isla conserva el parcial y ofrece «Reintentar» si el fallo lo permite. El reintento mantiene el texto
+hasta recibir un fragmento nuevo. La isla anuncia el fin, guarda el turno al salir y restaura la posición al
+volver de Fuente. Las citas estáticas incluyen la conversación de origen en la ruta de la fuente.
 
 ## Progreso, guardados y sesión
 
-- **estado-demo** es un módulo compartido. `estadoDemo()`, `suscribirEstado(fn)` (emite el estado inicial), `identidadActual()`, `marcarPaso(id, hecho)`, `marcarMision(id, xp)`, `darGolpe(jefe, id, evidencia)`, `progresoJefe(jefe, estado?)`, `marcarGuardado(id, activo)`, `cerrarWrapped()`. Las suscripciones devuelven una función para desuscribirse. Cada vista proyecta sus datos sobre el HTML inicial. Usa `progresoJefe` para mostrar recompensas.
+- **estado-demo** es un módulo compartido. `estadoDemo()`, `suscribirEstado(fn)` (emite el estado inicial), `identidadActual()`, `marcarPaso(id, hecho)`, `marcarMision(id, xp)`, `darGolpe(jefe, id, evidencia)`, `progresoJefe(jefe, estado?)`, `marcarGuardado(id, activo)`, `cerrarWrapped()`. Las suscripciones devuelven una función para desuscribirse. Cada vista proyecta sus datos sobre el HTML inicial. `progresoJefe` devuelve el jefe con el progreso de la cuenta activa.
 - **guardar** (`montarGuardar`). `data-isla="guardar"`, botón `data-action="guardar" data-fuente="<id>" aria-pressed="false"` y `data-region="aviso" role="status"`. Actualiza la estrella tras confirmación del servidor y emite `osa:guardado`. Mis cosas lee `estadoDemo().guardados` y se suscribe a cambios.
 - **pasos** (`montarPasos`). `data-isla="pasos" data-mision="<id>" data-xp="<n>"`. Casillas etiquetadas `<input type="checkbox" data-action="paso" data-paso="<id>">`, con `checked` para los pasos iniciales hechos. Incluye `data-region="aviso" role="status"`. Al completar todos los pasos se registra la misión y su XP y las casillas pasan a ser de consulta. Hoy lee `pasosHechos` con `suscribirEstado`; la cuenta inicial ya incluye sus pasos de partida.
-- **jefe** (`montarJefe`). `data-isla="jefe" data-jefe="j-2"`. Marcado inicial `data-region="vida" role="progressbar" aria-label="Vida del jefe" aria-valuemin="0" aria-valuemax="<vidaMax>" aria-valuenow="<vida>"`; dentro, opcionalmente `<progress data-region="nivel-vida" aria-hidden="true" max="<vidaMax>" value="<vida>">`. `data-region="estado"`, `data-region="aviso" role="status"` y `data-region="recompensas" hidden` con los enlaces del catálogo. Cada golpe tiene botón `data-action="golpear" data-golpe="<id>" aria-pressed="false" aria-haspopup="dialog"`; el final parte disabled si faltan previos. Diálogo `<dialog data-region="evidencia" aria-labelledby="<título>" aria-describedby="<instrucción>">`, cuyo texto de instrucción lleva `data-region="prueba"`. Contiene `<form data-action="confirmar-golpe">` con los dos grupos de evidencia detallados en la ronda 2 y botones de envío y cancelar. La raíz recibe `data-estado` y `data-movimiento="reducido|normal"`. Las recompensas se muestran al vencer.
-- **sesion** (`montarSesion`). `data-isla="sesion"`, botón `data-action="cerrar-sesion" aria-haspopup="dialog"`, `<dialog data-region="confirmacion" aria-labelledby="<título>" aria-describedby="<aviso>">`, botones `data-action="cancelar" autofocus` y `data-action="confirmar-salida"`. Botones `data-action="identidad" data-miembro="m-yo|m-otra" aria-pressed="false"` (al montar se confirma quién está activo). Al cerrar borra los datos de la cuenta activa y abre Ingresar. Cambiar de cuenta abre Hoy. Los formularios y enlaces de entrada usan `montarEntrar`. Monta esta isla en el marco de toda la demo para aplicar el cierre al volver con Atrás o desde otra pestaña.
-- **aviso-wrapped** (`montarAvisoWrapped`). `data-isla="aviso-wrapped"`, botón `data-action="cerrar-wrapped" aria-label="Cerrar aviso de Wrapped"`. Añade `data-region="aviso-wrapped"` a la fila que se oculta dentro de la raíz. Opcionalmente, `data-region="aviso" role="status"` fuera de la fila. Se recuerda el cierre por identidad. Si la fila contiene el foco al cerrarse, se mueve a la raíz.
+- **jefe** (`montarJefe`). `data-isla="jefe" data-jefe="j-2"`. Marcado inicial `data-region="vida" role="progressbar" aria-label="Vida del jefe" aria-valuemin="0" aria-valuemax="<vidaMax>" aria-valuenow="<vida>"`; dentro, opcionalmente `<progress data-region="nivel-vida" aria-hidden="true" max="<vidaMax>" value="<vida>">`. `data-region="estado"`, `data-region="aviso" role="status"` y `data-region="recompensas" hidden` con los enlaces del catálogo. Cada golpe tiene botón `data-action="golpear" data-golpe="<id>" aria-pressed="false" aria-haspopup="dialog"`; el final parte disabled si faltan previos. Diálogo `<dialog data-region="evidencia" aria-labelledby="<título>" aria-describedby="<instrucción>">`, cuyo texto de instrucción lleva `data-region="prueba"`. Contiene `<form data-action="confirmar-golpe">` con los dos grupos descritos en «Evidencia del jefe» y botones de envío y cancelar. La raíz recibe `data-estado` y `data-movimiento="reducido|normal"`. Las recompensas se muestran al vencer.
+- **sesion** (`montarSesion`). `data-isla="sesion"`, botón `data-action="cerrar-sesion" aria-haspopup="dialog"`, `<dialog data-region="confirmacion" aria-labelledby="<título>" aria-describedby="<aviso>">`, botones `data-action="cancelar" autofocus` y `data-action="confirmar-salida"`. Botones `data-action="identidad" data-miembro="m-yo|m-otra" aria-pressed="false"` (al montar se confirma quién está activo). Al cerrar borra los datos de la cuenta activa y abre Ingresar. Cambiar de cuenta abre Hoy. Los formularios y enlaces de entrada usan `montarEntrar`. El marco de la demo también vigila el cierre al volver con Atrás o desde otra pestaña.
+- **aviso-wrapped** (`montarAvisoWrapped`). `data-isla="aviso-wrapped"`, botón `data-action="cerrar-wrapped" aria-label="Cerrar aviso de Wrapped"`. La fila que se oculta lleva `data-region="aviso-wrapped"` dentro de la raíz. Opcionalmente, `data-region="aviso" role="status"` fuera de la fila. Se recuerda el cierre por identidad. Si la fila contiene el foco al cerrarse, se mueve a la raíz.
 - **dialogo** (`montarDialogo`). Utilidad para `<dialog>` con nombre accesible, un control `autofocus` y botón `data-action="cancelar"`. Devuelve `abrir(control)` y `cerrar()`. El modal atrapa el foco, cierra con Esc y lo devuelve al control que lo abrió.
 
-Para Playwright, en Hoy usa `data-action="abrir-sesion"` y `data-action="continuar-mision" href="…#<id-del-paso>"`, y en la ficha de sesión `data-region="horario"` y `data-action="acceso-demo"`. En Mis cosas, los enlaces de Guardados usan la ruta de cada fuente. Los destinos de recompensas se verifican con los enlaces del jefe.
-
-## Ronda 2: qué cambió
+En Hoy, los enlaces de la sesión y la misión se identifican con `data-action="abrir-sesion"` y
+`data-action="continuar-mision"`. El enlace de la misión incluye el ancla del paso. La ficha de sesión
+identifica el horario con `data-region="horario"` y el acceso con `data-action="acceso-demo"`.
 
 ### Progreso y XP
 
@@ -67,11 +75,10 @@ aparece como `recompensa` hasta empezarla. Después devuelve su siguiente `paso`
 
 Historial y Regenerar leen `totales(plan, estado)` en cada actualización. Camila empieza con 5 misiones y 180 XP.
 Al terminar la misión actual tiene 6 misiones y 230 XP. Al vencer a j-2 suma 120 XP de jefe para un total de 350 XP.
-Para las recompensas XP, muestra `xp(cantidad)` de `src/domain/formato.ts` si `cantidad` está definida.
-El tipo nuevo `RecompensaXP` exige `cantidad: number`. En `Recompensa` el campo es opcional para preservar
-el contrato existente.
+La presentación formatea el XP con `xp(cantidad)` de `src/domain/formato.ts` cuando hay una cantidad.
+`RecompensaXP` exige ese campo. En el tipo general `Recompensa` es opcional.
 
-### Evidencia del jefe y notas para la propuesta
+### Evidencia del jefe
 
 ```ts
 // src/domain/contratos.ts
@@ -87,13 +94,12 @@ const MIN_NOTA: 3;
 const MIN_RESPUESTA: 10;
 ```
 
-En el formulario `data-action="confirmar-golpe"` del diálogo conserva los botones de envío y cancelar y usa
-estos dos grupos. La isla alterna `hidden` y `disabled` en cada `fieldset` y enfoca el primer campo visible.
+El formulario `data-action="confirmar-golpe"` contiene los botones de envío y cancelación y estos dos grupos. La isla alterna `hidden` y `disabled` en cada `fieldset` y enfoca el primer campo visible.
 
 ```html
 <fieldset data-region="nota-golpe">
   <label>
-    Nota de evidencia
+    Tu nota
     <textarea data-action="nota" required minlength="3" maxlength="280" autofocus></textarea>
   </label>
 </fieldset>
@@ -125,13 +131,13 @@ type PrepararEntrada = (formulario: HTMLFormElement, identidad: Id) => Id | fals
 function montarEntrar(raiz: HTMLElement, preparar?: PrepararEntrada): void;
 ```
 
-En cada pantalla, monta `montarEntrar` sobre `[data-isla="entrar"]`. La raíz puede ser el propio formulario o
+`montarEntrar` se monta sobre `[data-isla="entrar"]`. La raíz puede ser el propio formulario o
 enlace, o contener varios controles con `data-action="entrar-demo" data-identidad="m-yo"`. La isla activa la
 identidad, limpia la marca de salida y deja que el enlace siga su `href` o navega al `action` del formulario.
-Pon la consulta de destino en el propio `action`. Los valores de los campos se quedan en el formulario.
+Los parámetros de destino forman parte del `action`. Los valores de los campos se quedan en el formulario.
 
-- **Ingresar.** El `action` lleva a Hoy. Pasa a `montarEntrar` un callback que valide con `validarFormulario`,
-  devuelva `false` si hay errores o devuelva `m-otra` para el correo de prueba de Tomás y `m-yo` para el resto.
+- **Ingresar.** El `action` lleva a Hoy. El callback de `montarEntrar` usa `validarFormulario` y devuelve `false` si hay errores,
+  `m-otra` para el correo de prueba de Tomás o `m-yo` para el resto.
 - **Primera vez.** El `action` lleva a Vincular con `data-identidad="m-yo"` en el formulario. El callback valida
   el alta y devuelve la identidad recibida o `false`.
 - **Vincular.** El `action` lleva a Hoy con `?escenario=primera-vez`. El callback valida el código y, si es
@@ -139,9 +145,7 @@ Pon la consulta de destino en el propio `action`. Los valores de los campos se q
   identidad. El enlace «Seguir sin vincular por ahora» lleva el mismo marcado de entrada con
   `href="…?escenario=primera-vez&vinculo=pendiente"`.
 
-Quita de esos formularios los listeners anteriores de envío y navegación al montar la isla. Se pueden
-conservar `limpiarAlCorregir` y los listeners que formatean el código. `activarIdentidad(id)` delega en
-`entrarDemo(id)` para los consumidores existentes.
+`activarIdentidad(id)` delega en `entrarDemo(id)`.
 
 ### Reloj por escenario
 
@@ -156,8 +160,8 @@ function abreSala(sesion: Sesion): string;
 El reloj normal es el lunes a las 19:10 en Santiago y «Soporte en vivo» está en curso. `en-vivo` se conserva
 como alias de `normal` para enlaces existentes. `antes-del-vivo` fija las 18:40 y deja la sesión como próxima.
 Los demás escenarios mantienen el reloj normal. El HTML estático usa `si-sesion-en-vivo` para el estado en curso
-y `no-sesion-en-vivo` para las variantes previas. En la variante previa, pasa el reloj a `relativo` para
-mostrar cuándo empieza la próxima sesión. `abreSala` devuelve una fecha ISO diez minutos anterior al inicio.
+y `no-sesion-en-vivo` para las variantes previas. La variante previa usa el reloj `relativo` para mostrar
+cuándo empieza la próxima sesión. `abreSala` devuelve una fecha ISO diez minutos anterior al inicio.
 La sala puede estar abierta mientras la sesión se sigue mostrando como próxima.
 
 ### Probar estados y progreso del marco
@@ -172,11 +176,10 @@ El pie lateral se suscribe al estado compartido. Cuenta un punto por XP obtenida
 cada identidad. El XP de las misiones se acredita al completar todos los pasos y el del jefe al vencerlo.
 `--en-vivo` identifica la transmisión en los indicadores del marco y la ficha.
 
-
 ### Escenarios, paginación y regreso a la fuente
 
-- En `/evaluar/`, monta `montarReiniciar(raiz)` de `src/interactions/reiniciar.ts`. Usa `<div data-isla="reiniciar"><button type="button" data-action="reiniciar-demo">Reiniciar demostración</button></div>`. Limpia las claves `osa:*` de ambos almacenamientos y recarga la página. Cada enlace del jurado lleva `?escenario=` explícito, incluso cuando es `normal`. Los enlaces internos de la demo heredan el escenario de la pestaña.
-- En Hoy, monta `montarHallazgo(raiz)` de `src/interactions/hallazgo.ts` sobre la región `[data-hoy-hallazgo]`. Usa el botón `data-action="reintentar"` y las regiones de estado existentes. Sustituye el script de error en línea y el listener de reintento de Hoy. `error-region` falla una vez por entrada explícita al escenario. Los fallos de guardado y BenjaBot se consumen al enviar la primera operación correspondiente.
-- En Buscar, añade «Ver más» al estado lleno con el marcado indicado arriba. «Nueva conversación» siempre lleva a `rutas.conversacion('nueva')` sin `hilo`. Sólo el envío del primer turno o el enlace «Preguntarle a BenjaBot» asignan `?hilo=h-…`. Los hilos de la demo se guardan en la pestaña y los ejemplos c1 a c4 mantienen sus rutas.
-- En Fuente, el regreso en línea admite `hilo` y `tipo`. Para reutilizar la misma validación que cubren las pruebas, se puede montar `montarRegresoFuente(enlace)` de `src/interactions/fuente.ts`. Conserva `<a data-regreso data-conversaciones="c1 c2 c3 c4 nueva" hidden>…<span data-regreso-texto>Volver</span></a>`. La isla transmite `q` y `tipo` al regresar a Buscar, y `hilo` al regresar a la conversación. Si el marco usa un segundo regreso, aplica el mismo destino contextual.
-- En Mis cosas, añade `data-isla="guardados-origen"` a `[data-guardados]` y monta `montarOrigenGuardados(raiz)` de `src/interactions/fuente.ts`. La isla usa el primer enlace de cada fila `[data-guardado="<id>"]` para conservar el hilo desde el que se guardó la fuente.
+- `/evaluar/` monta `montarReiniciar` sobre `[data-isla="reiniciar"]`. «Reiniciar demostración» limpia las claves `osa:*` de ambos almacenamientos y recarga. Los enlaces de evaluación llevan `?escenario=` explícito, incluso para `normal`. La navegación interna hereda el escenario de la pestaña.
+- Hoy monta `montarHallazgo` sobre `[data-hoy-hallazgo]`. El escenario `error-region` falla una vez por entrada explícita al escenario. La tarjeta se recupera con `data-action="reintentar"`. Los fallos de guardado y BenjaBot se consumen en el primer intento de la operación correspondiente.
+- Buscar ofrece «Ver más resultados» en el estado lleno si existe una página siguiente. «Nueva conversación» abre `rutas.conversacion('nueva')` sin `hilo`. El primer envío o «Preguntarle a BenjaBot» asignan `?hilo=h-…`. Los hilos se guardan en la pestaña y los ejemplos c1 a c4 mantienen sus rutas.
+- En Fuente, `montarRegresoFuente` resuelve el destino del enlace `[data-regreso]`. Conserva `q` y `tipo` al volver a Buscar y `hilo` al volver a una conversación. `data-conversaciones` contiene los identificadores de conversación admitidos.
+- En Mis cosas, `montarOrigenGuardados` actualiza el primer enlace de cada fila `[data-guardado="<id>"]` para conservar el hilo desde el que se guardó la fuente.

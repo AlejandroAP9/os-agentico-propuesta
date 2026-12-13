@@ -2,7 +2,6 @@
 /**
  * Elige qué bloque de una página estática se ve según un parámetro de la URL (`?semana=`, `?vista=`), antes de
  * pintar. Los bloques llevan `data-<nombre>-bloque="<valor>"`. Sin JS se ve el valor por defecto.
- * Opus · pantallas C.
  */
 interface Props { nombre: string; parametro: string; valores: readonly string[]; porDefecto: string }
 const { nombre, parametro, valores, porDefecto } = Astro.props;

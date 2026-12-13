@@ -1,7 +1,5 @@
 /**
- * Historial de planes. Tipo y datos LOCALES (Opus · pantallas C): el contrato no trae una lista de planes pasados.
- * Pedido a coordinación/Sol: si se agrega `PlanResumen` al contrato y `historialPlanes` al catálogo, esto se borra.
- * Todo es ficticio.
+ * Resúmenes ficticios para la vista Historial del Roadmap. El tipo y los datos son locales a esta vista.
  */
 import type { Plan } from '../../domain/contratos';
 

@@ -1,19 +1,19 @@
 /**
- * Utilidades de Sesiones (Opus · pantallas A). Siempre día y hora absolutos en Santiago, nunca «en 71 horas» (N7).
+ * Utilidades de Sesiones. Siempre día y hora absolutos en Santiago, nunca «en 71 horas» (N7).
  * El «ahora» sale de reloj.ts según el escenario: la demo se ve igual siempre.
  */
 import type { Sesion } from '../../domain/contratos';
 import { AHORA_DEMO, ZONA } from '../../domain/manifiesto';
-import { abreSala, ahoraDemo as ahoraDemoSol, momentoSesion } from '../../domain/reloj';
+import { abreSala, ahoraDemo as ahoraDelReloj, momentoSesion } from '../../domain/reloj';
 import { duracion, fechaCorta, hora } from '../../domain/formato';
 
 const ms = (iso: string) => new Date(iso).getTime();
 
 /** Los dos relojes que pinta el HTML estático. */
 export type Reloj = 'normal' | 'antes-del-vivo';
-export const ahoraIso = (reloj: Reloj) => ahoraDemoSol(reloj);
-export const ahoraDemo = (reloj: Reloj): number => ms(ahoraDemoSol(reloj));
-export const momento = (s: Sesion, reloj: Reloj = 'normal') => momentoSesion(s, ahoraDemoSol(reloj));
+export const ahoraIso = (reloj: Reloj) => ahoraDelReloj(reloj);
+export const ahoraDemo = (reloj: Reloj): number => ms(ahoraDelReloj(reloj));
+export const momento = (s: Sesion, reloj: Reloj = 'normal') => momentoSesion(s, ahoraDelReloj(reloj));
 
 /** La sala abre 10 minutos antes del inicio (abreSala de reloj.ts). */
 export const aperturaSala = (s: Sesion) => abreSala(s);

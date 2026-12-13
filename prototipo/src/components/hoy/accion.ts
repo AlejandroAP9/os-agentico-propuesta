@@ -1,6 +1,6 @@
 /**
- * PUNTO ÚNICO de «qué toca ahora» en Hoy (Opus · pantallas A). Lo usan el HTML inicial (BloqueMision) y la
- * proyección del navegador (hoy.ts). La decisión es de `siguienteAccion` (src/domain/progreso.ts, Sol); aquí sólo
+ * PUNTO ÚNICO de «qué toca ahora» en Hoy. Lo usan el HTML inicial (BloqueMision) y la
+ * proyección del navegador (hoy.ts). La decisión es de `siguienteAccion` (src/domain/progreso.ts); aquí sólo
  * se traduce a lo que pinta el bloque: el paso con su tiempo, la misión desbloqueada tras vencer al jefe
  * («Redacta tu propuesta») o el golpe que falta. Nunca manda a un jefe vencido: eso lo garantiza siguienteAccion.
  */

@@ -1,4 +1,4 @@
-/* Base global. Dueño: Opus · sistema y marco. No cambia tokens: sólo los usa. */
+/* Estilos globales y clases de escenario. Las variables de diseño se definen en tokens.css. */
 @import '@fontsource-variable/inter/wght.css';
 @import '@fontsource-variable/archivo/wdth.css';
 @import '@fontsource/jetbrains-mono/400.css';

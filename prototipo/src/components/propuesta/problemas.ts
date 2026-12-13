@@ -1,10 +1,10 @@
 /**
  * Los 38 problemas del informe del 4 de diciembre y qué hizo la propuesta con cada uno.
- * Dueño: Opus · propuesta. La clasificación sigue el plan conjunto § 8 tal cual:
- * - entero: se apunta a demostrar entero en la demo.
+ * La clasificación indica cuánto puede comprobarse en la demo:
+ * - entero: el cambio se puede demostrar completo.
  * - parte: demostrado en parte; `queda` dice qué sigue como diseño.
  * - disenado: diseñado y explicado, sin interacción.
- * Si en la verificación final algo no se reproduce en el enlace publicado, se baja de clase aquí (y sólo aquí).
+ * La página «Qué resolví» lee de aquí el alcance de cada cambio.
  */
 import { IDS, rutas } from '../../domain/manifiesto';
 import { conEscenario } from './enlaces';

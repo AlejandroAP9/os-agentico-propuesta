@@ -1,6 +1,6 @@
 /**
- * Proyección del progreso de la demo sobre el HTML estático (Opus · pantallas C). No escribe estado: lee
- * `estadoDemo` con `suscribirEstado` y calcula con `src/domain/progreso.ts` (Sol), por identidad, para que ninguna
+ * Proyección del progreso de la demo sobre el HTML estático. No escribe estado: lee
+ * `estadoDemo` con `suscribirEstado` y calcula con `src/domain/progreso.ts`, por identidad, para que ninguna
  * cifra contradiga a otra después de completar o vencer (A3-10, A3-11). Pinta atributos propios (`data-proy*`),
  * nunca las regiones de las islas.
  *

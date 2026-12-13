@@ -1,5 +1,5 @@
 /**
- * Cálculos de presentación del Roadmap (Opus · pantallas C). Sólo derivan del Plan del catálogo; no guardan nada.
+ * Cálculos de presentación del Roadmap. Sólo derivan del Plan del catálogo; no guardan nada.
  */
 import type { Jefe, Mision, PasoMision, Plan } from '../../domain/contratos';
 import { duracion, fechaCorta } from '../../domain/formato';

@@ -1,5 +1,5 @@
 ---
-/** <dialog> accesible con su título. La lógica de foco es de src/interactions/dialogo.ts (Sol). */
+/** <dialog> accesible con su título. La lógica de foco es de src/interactions/dialogo.ts. */
 import type { HTMLAttributes } from 'astro/types';
 interface Props extends HTMLAttributes<'dialog'> { id: string; titulo: string }
 const { id, titulo, class: clase, ...resto } = Astro.props;

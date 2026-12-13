@@ -1,5 +1,11 @@
 // @ts-check
 /**
+ * Este módulo usa JavaScript con tipos JSDoc porque escenario.ts importa su fuente con `?raw`
+ * y la inserta directamente en SCRIPT_ESCENARIO. layouts/Demo.astro ejecuta ese script en línea
+ * en el <head> para aplicar el escenario antes de pintar. La importación en crudo conserva
+ * cualquier sintaxis de TypeScript, por lo que el navegador necesita JavaScript válido aquí.
+ */
+/**
  * @typedef {{
  *   getItem: (clave: string) => string | null,
  *   setItem: (clave: string, valor: string) => void,
