@@ -44,6 +44,7 @@ const estilo = [
   <div class="buscar" data-isla="buscar" style={estilo}>
     <div class="buscar__principal">
       <h1 class="buscar__titulo"><label for="buscar-q">Buscar</label></h1>
+      <p class="buscar__bajada">Pregúntale a BenjaBot o busca entre las clases, los videos y los posts del Imperio.</p>
       <form class="consulta" data-action="buscar" action={rutas.buscar()} method="get" role="search" aria-label="Buscar en el Imperio">
         <span class="consulta__lupa"><Icono nombre="buscar" tamano={20} /></span>
         <input
@@ -145,20 +146,20 @@ const estilo = [
         <h2 id="conversaciones-titulo" class="bloque__titulo">Tus conversaciones</h2>
         <a class="lateral__nueva" href={rutas.conversacion('nueva')}><Icono nombre="mas" tamano={16} />Nueva</a>
       </div>
-      {recientes.length > 0 ? (
-        <ul class="conversaciones">
-          {recientes.map((c) => (
-            <li>
-              <a class="conversacion" href={rutas.conversacion(c.id)}>
-                <span class="conversacion__titulo">{c.titulo}</span>
-                <span class="conversacion__meta">{c.fijada ? 'Fijada, ' : ''}{relativo(c.actualizada)}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p class="lateral__vacio">Cuando le preguntes algo a BenjaBot, la conversación queda aquí para retomarla.</p>
-      )}
+      <ul class="conversaciones" data-region="hilos" hidden={recientes.length === 0}>
+        {recientes.map((c) => (
+          <li>
+            <a class="conversacion" href={rutas.conversacion(c.id)}>
+              <span class="conversacion__titulo">{c.titulo}</span>
+              <span class="conversacion__meta">{c.fijada ? 'Fijada, ' : ''}{relativo(c.actualizada)}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <template data-region="hilo-local">
+        <li><a class="conversacion" data-region="enlace"><span class="conversacion__titulo" data-region="titulo"></span></a></li>
+      </template>
+      <p class="lateral__vacio" data-region="hilos-vacio" hidden={recientes.length > 0}>Cuando le preguntes algo a BenjaBot, la conversación queda aquí para retomarla.</p>
     </aside>
   </div>
 
@@ -184,16 +185,19 @@ const estilo = [
 <style>
   .buscar { display: grid; gap: var(--e-8); }
   .buscar__principal { min-width: 0; display: grid; gap: var(--e-3); align-content: start; }
-  .buscar__titulo { font-size: var(--texto-xl); }
+  .buscar__titulo { font-size: var(--texto-2xl); }
+  .buscar__bajada { color: var(--texto-1); margin-top: calc(-1 * var(--e-2)); max-width: 46ch; }
   .buscar__titulo label { cursor: pointer; }
 
-  /* Campo: lo primero de la pantalla. Sin halo: borde y luminosidad. */
+  /* Campo: lo primero de la pantalla, con el halo verde de la acción principal. */
   .consulta {
-    position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center;
-    min-height: 52px; border: 1px solid var(--linea-fuerte); border-radius: var(--r-control);
-    background: var(--superficie-1); padding-inline: var(--e-1);
+    position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr) 48px; align-items: center;
+    --cristal-filo: linear-gradient(155deg, rgb(190 255 214 / 0.55), rgb(20 196 87 / 0.18) 35%, rgb(20 196 87 / 0.04) 60%, rgb(255 211 107 / 0.35));
+    min-height: 62px; border: 1px solid transparent; border-radius: var(--r-total);
+    background: var(--cristal-tarjeta); padding-inline: var(--e-2) 7px;
+    box-shadow: var(--cristal-luz), 0 16px 44px -18px rgb(20 196 87 / 0.55);
   }
-  .consulta:focus-within { border-color: var(--verde); background: var(--superficie-2); }
+  .consulta:focus-within { box-shadow: var(--cristal-luz), 0 0 0 2px rgb(20 196 87 / 0.5), 0 16px 44px -16px rgb(20 196 87 / 0.7); }
   .consulta__lupa { display: grid; place-items: center; color: var(--texto-2); }
   .consulta__entrada {
     min-width: 0; height: 50px; border: 0; background: none; color: var(--texto-0);
@@ -202,10 +206,11 @@ const estilo = [
   .consulta__entrada::placeholder { color: var(--texto-2); opacity: 1; }
   .consulta__entrada::-webkit-search-cancel-button { filter: grayscale(1) brightness(1.6); cursor: pointer; }
   .consulta__enviar {
-    width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: var(--r-chip);
-    background: none; color: var(--texto-1); cursor: pointer;
+    width: 48px; height: 48px; display: grid; place-items: center; border: 0; border-radius: 50%;
+    background: var(--verde-boton); color: var(--texto-sobre-accion); cursor: pointer;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), inset 0 -1px 0 rgb(0 0 0 / 0.15), 0 8px 20px -8px rgb(20 196 87 / 0.8);
   }
-  .consulta__enviar:hover { background: var(--superficie-3); color: var(--texto-0); }
+  .consulta__enviar:hover { background: var(--verde-hover); }
 
   .ayuda {
     display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--e-3);

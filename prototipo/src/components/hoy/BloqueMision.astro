@@ -31,7 +31,7 @@ const arte = arteDeClase(plan.clase);
       height={200}
       densities={[1, 2]}
       fit="cover"
-      loading="lazy"
+      loading="eager"
       class="mision__banner"
     />
     <div class="mision__cabeza">
@@ -83,24 +83,35 @@ const arte = arteDeClase(plan.clase);
     gap: var(--e-4);
     align-items: center;
   }
+  /* La misión en curso se ve como tal: el arte de la clase a todo el ancho y un halo verde suave. */
+  .mision {
+    --cristal-filo: linear-gradient(155deg, rgb(190 255 214 / 0.5), rgb(20 196 87 / 0.16) 35%, rgb(20 196 87 / 0.03) 60%, rgb(255 211 107 / 0.3));
+    box-shadow: var(--cristal-luz), 0 18px 50px -24px rgb(20 196 87 / 0.5) !important;
+    overflow: hidden;
+  }
   .mision__banner {
+    display: block;
+    width: calc(100% + 2 * var(--e-4));
+    max-width: none;
+    height: auto;
+    margin: calc(-1 * var(--e-4)) calc(-1 * var(--e-4)) calc(-1 * var(--e-8));
+    aspect-ratio: 16 / 7;
+    object-fit: cover;
+    object-position: center 40%;
+    mask-image: linear-gradient(180deg, #000 55%, transparent);
+  }
+  .mision__cabeza {
+    position: relative;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mision__arte {
     display: none;
   }
-  @media (min-width: 1024px) {
+  @media (min-width: 900px) {
     .mision__banner {
-      display: block;
-      width: 100%;
-      height: auto;
-      aspect-ratio: 720 / 200;
-      border-radius: var(--r-control);
-      object-fit: cover;
-      object-position: center 40%;
-    }
-    .mision__cabeza {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .mision__arte {
-      display: none;
+      width: calc(100% + 2 * var(--e-5));
+      margin: calc(-1 * var(--e-5)) calc(-1 * var(--e-5)) calc(-1 * var(--e-10));
+      aspect-ratio: 720 / 220;
     }
   }
   .mision__arte {
@@ -120,14 +131,16 @@ const arte = arteDeClase(plan.clase);
     font-size: var(--texto-sm);
   }
   .mision__titulo {
-    font-size: var(--texto-xl);
+    font-size: var(--texto-3xl);
+    text-shadow: 0 2px 12px rgb(0 0 0 / 0.6);
   }
   .mision__paso {
     display: grid;
     gap: var(--e-3);
     padding: var(--e-4);
-    border-radius: var(--r-control);
-    background: var(--superficie-2);
+    border-radius: var(--r-tarjeta);
+    background: var(--cristal-relleno), rgb(236 255 244 / 0.03);
+    box-shadow: inset 0 0 0 1px rgb(236 255 244 / 0.07), inset 0 1px 0 rgb(236 255 244 / 0.1);
   }
   .mision__siguiente {
     font-size: var(--texto-lg);

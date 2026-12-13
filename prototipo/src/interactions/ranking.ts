@@ -3,6 +3,7 @@ import type { FilaRanking, Periodo } from '../domain/contratos';
 import type { DatosOS } from '../domain/datos';
 import { rutas } from '../domain/manifiesto';
 import { puesto, puntos } from '../domain/formato';
+import { tonoDe } from '../domain/tono';
 import { identidadActual, suscribirEstado } from './estado-demo';
 import { accion, clonar, falloLectura, lecturas, region, regiones, texto, urlDeVista } from './regiones';
 
@@ -25,6 +26,8 @@ export function montarRanking(raiz: HTMLElement, datos: Pick<DatosOS, 'ranking'>
   function pintar(fila: HTMLElement, dato: FilaRanking, esPropia = false) {
     texto(fila, 'puesto', puesto(dato.puesto));
     texto(fila, 'puntos', puntos(dato.puntos));
+    texto(fila, 'iniciales', dato.iniciales);
+    region(fila, 'avatar')?.style.setProperty('--tono', String(tonoDe(dato.nombre)));
     const enlace = region<HTMLAnchorElement>(fila, 'enlace');
     if (enlace) {
       enlace.href = esPropia ? rutas.perfil() : rutas.miembro(dato.miembroId);

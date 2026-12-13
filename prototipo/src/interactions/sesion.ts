@@ -11,8 +11,8 @@ export function montarSesion(raiz: HTMLElement, _datos: DatosOS) {
   if (dialogo && boton) {
     const { abrir } = montarDialogo(dialogo);
     boton.addEventListener('click', () => abrir(boton));
-    accion(dialogo, 'confirmar-salida')?.addEventListener('click', () => {
-      cerrarSesion();
+    accion(dialogo, 'confirmar-salida')?.addEventListener('click', async () => {
+      await cerrarSesion();
       location.replace(rutas.ingresar());
     });
   }

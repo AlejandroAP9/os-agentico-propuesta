@@ -13,7 +13,7 @@ El objetivo técnico es que el diseño se pueda **probar** y no sólo mirar, y q
 
 ## Decisiones
 
-### 1. HTML precompilado y sólo cinco funciones de servidor
+### 1. HTML precompilado y sólo seis rutas de servidor
 Las páginas de la propuesta y de la demo se generan en la compilación. Sólo `src/pages/api/*` (y una redirección) declaran `prerender = false`.
 - **Por qué:** los cinco entregables tienen que verse aunque falle lo dinámico; además el HTML llega rápido al celular.
 - **Costo:** el estado del miembro no viene en el HTML. Lo pintan las islas al montar, con un esqueleto mientras tanto.
@@ -30,8 +30,8 @@ Toda operación devuelve `{ ok: true, dato }` o `{ ok: false, fallo }`. `fallo` 
 
 ### 4. BenjaBot por SSE sobre `fetch` (POST)
 La pregunta va en el cuerpo de un POST y la respuesta llega por eventos: `en_cola`, `en_curso`, `texto`, `fuente`, `fin`, `detenido` y `fallo`, cada uno con número de secuencia.
-- El servidor manda un latido cada 5 s. El cliente corta si pasan 15 s sin datos.
-- «Detener» aborta la señal. El texto parcial se conserva y se ofrece reintentar.
+- El servidor manda un latido cada 5 s. El cliente corta con un fallo reintentable si pasan 22 s sin un evento útil (los latidos no cuentan) o 60 s en total.
+- «Detener» aborta la señal: el texto parcial se conserva y puedes seguir preguntando. «Reintentar» aparece sólo tras un fallo reintentable y repite el mismo intento (`intentoId`), así que no duplica el turno.
 - **Descartado:** `EventSource`. Sólo permite GET y no se puede cancelar con un `AbortSignal`.
 
 ### 5. Escenarios deterministas

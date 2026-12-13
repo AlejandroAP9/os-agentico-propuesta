@@ -198,4 +198,28 @@ const idsConversacion = [...conversaciones.map((c) => c.id), 'nueva'];
   @media (min-width: 900px) {
     .marco-video { max-width: 640px; }
   }
+
+  @media (min-width: 1100px) {
+    .fuente {
+      max-width: none;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--e-4) var(--e-6);
+      align-items: start;
+    }
+    .regreso, .fuente__cabecera, .acciones { grid-column: 1 / -1; }
+    .fuente p, .marco-video__pie { max-width: 68ch; }
+    .fuente__titulo { font-weight: var(--peso-titulo); }
+    .momentos__titulo, .relacionadas__titulo {
+      font-family: var(--fuente-titulo);
+      font-size: var(--texto-xl);
+      font-weight: 400;
+    }
+    .fuente__datos, .marco-video__pie, .momentos__nota, .acciones :global(.chip),
+    .relacionadas :global(.ff__meta) { font-size: var(--texto-sm); }
+    .relacionadas :global(p) { max-width: 68ch; }
+    .fuente__autor { display: inline-flex; align-items: center; justify-self: start; min-height: var(--tactil); }
+    .marco-video, .momentos { max-width: none; }
+    .marco-video__pantalla { max-height: 18rem; }
+    .relacionadas { padding: 0; border: 0; }
+  }
 </style>

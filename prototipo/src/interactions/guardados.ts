@@ -44,8 +44,9 @@ export function cambiosDeGuardados(datos: Pick<DatosOS, 'guardar'>) {
         resultado = { ok: false, fallo: { codigo: 'temporal', mensaje: 'No pudimos actualizar Guardados.', reintentable: true } };
       }
       if (versionInicial !== version || miembroId !== identidadActual() || enCurso.get(id) !== operacion) return;
+      if (resultado.ok) await marcarGuardado(id, resultado.dato.activo, miembroId);
+      if (versionInicial !== version || miembroId !== identidadActual() || enCurso.get(id) !== operacion) return;
       enCurso.delete(id);
-      if (resultado.ok) marcarGuardado(id, resultado.dato.activo, miembroId);
       terminar(resultado, ultimo === operacion);
     },
   };

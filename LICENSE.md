@@ -5,7 +5,7 @@ El código de `prototipo/` (TypeScript, Astro, CSS y pruebas) es del autor de la
 
 ## Recursos de terceros
 - **Marca Imperio Agéntico** (nombre, corona e ilustraciones del Roadmap en `prototipo/src/assets/`): de Imperio Agéntico. Se usan porque venían en la carpeta del concurso.
-- **Tipografías:** Inter, Archivo, JetBrains Mono y Press Start 2P, con licencia SIL Open Font License 1.1, a través de los paquetes `@fontsource`.
+- Outfit Variable, Manrope Variable y Press Start 2P se distribuyen con licencia SIL Open Font License 1.1 mediante paquetes de Fontsource.
 - **Dependencias de npm:** cada una con su propia licencia (ver `prototipo/package-lock.json`).
 
 ## Datos

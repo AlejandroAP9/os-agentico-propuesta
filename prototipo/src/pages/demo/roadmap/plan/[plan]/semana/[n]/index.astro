@@ -61,7 +61,7 @@ const VISTA_SCRIPT = `(()=>{var v=new URLSearchParams(location.search).get('vist
     </div>
 
     <div class="vista vista--mision">
-      <MisionActual plan={plan} semanaVista={n} />
+      <div class="vista__principal"><MisionActual plan={plan} semanaVista={n} /></div>
 
       <section class="semana" aria-labelledby="semana-titulo">
         <div class="semana__cabeza">
@@ -74,8 +74,8 @@ const VISTA_SCRIPT = `(()=>{var v=new URLSearchParams(location.search).get('vist
         </div>
         <Presupuesto plan={plan} misiones={misiones} />
         <ListaMisiones plan={plan} misiones={misiones} actualId={actual?.id} empiezaEl={relacion === 'futura' ? desde : undefined} />
-        {jefe && <ResumenJefe jefe={jefe} semana={n} />}
       </section>
+      {jefe && <div class="vista__jefe"><ResumenJefe jefe={jefe} semana={n} /></div>}
 
       <PieRoadmap plan={plan} semana={n} />
     </div>
@@ -108,7 +108,7 @@ const VISTA_SCRIPT = `(()=>{var v=new URLSearchParams(location.search).get('vist
   import { marcarPrimerPaso, suscribirEstado } from '../../../../../../../interactions/estado-demo';
 
   if (escenarioActual() === 'primera-vez') {
-    if (new URLSearchParams(location.search).get('ejemplo') === '1') marcarPrimerPaso('pp-roadmap');
+    if (new URLSearchParams(location.search).get('ejemplo') === '1') void marcarPrimerPaso('pp-roadmap');
     suscribirEstado(({ primerosPasos }) => {
       document.documentElement.toggleAttribute('data-roadmap-ejemplo', primerosPasos.includes('pp-roadmap'));
     });
@@ -120,7 +120,9 @@ const VISTA_SCRIPT = `(()=>{var v=new URLSearchParams(location.search).get('vist
   .rm > *, .vista > * { min-width: 0; }
   .rm-cab { display: flex; flex-wrap: wrap; gap: var(--e-3) var(--e-6); align-items: flex-end; justify-content: space-between; }
   .rm-cab__textos { display: grid; gap: var(--e-2); min-width: 0; flex: 1 1 20rem; }
-  .rm-cab__titulo { font-size: var(--texto-2xl); font-stretch: 118%; font-weight: 800; letter-spacing: -0.015em; }
+  .rm-cab__titulo { font-size: var(--texto-3xl); }
+  .vista__principal { container: mision / inline-size; }
+  .vista__jefe { container: jefe / inline-size; }
   .rm-cab__desc { display: flex; flex-wrap: wrap; gap: var(--e-1) var(--e-3); color: var(--texto-1); font-size: var(--texto-sm); }
   .rm-cab__clase {
     display: inline-flex; align-items: center; padding: 0 var(--e-2); min-height: 24px; border-radius: var(--r-chip);
@@ -167,7 +169,36 @@ const VISTA_SCRIPT = `(()=>{var v=new URLSearchParams(location.search).get('vist
   .rm-primera { display: none; gap: var(--e-4); max-width: 40rem; }
 
   @media (min-width: 900px) {
-    .rm { gap: var(--e-8); }
-    .vista { gap: var(--e-8); }
+    .rm { gap: var(--e-6); }
+    .vista { gap: var(--e-6); }
+  }
+  /* Compu: un tablero de dos columnas que cabe en una pantalla. A la izquierda, el plan y lo que haces
+     ahora (la misión y el jefe); a la derecha, las semanas y sus misiones. La vista de misión se
+     disuelve (display: contents) para que sus piezas se acomoden en la cuadrícula del tablero. */
+  @media (min-width: 1100px) {
+    .rm {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+      grid-template-areas: 'cab pie' 'cab semanas' 'mision semana' 'jefe semana';
+      grid-template-rows: auto auto auto 1fr;
+      align-items: start;
+      gap: var(--e-4) var(--e-6);
+    }
+    .rm > .vista { grid-column: 1 / -1; }
+    :global(:root:not([data-vista-roadmap])) .vista--mision,
+    :global([data-vista-roadmap='mision']) .vista--mision { display: contents; }
+    .rm-cab { grid-area: cab; align-items: flex-start; flex-wrap: nowrap; }
+    .rm-cab__titulo { font-size: var(--texto-xl); text-wrap: balance; }
+    .rm-cab__rango { display: none; }
+    .rm-semanas { grid-area: semanas; margin-top: 0; align-self: end; }
+    .rm-semanas :global(.pestanas) { margin-bottom: 0; }
+    .vista__principal { grid-area: mision; }
+    .vista__jefe { grid-area: jefe; }
+    .vista--mision > .semana { grid-area: semana; }
+    /* En compu las pestañas de semana ya llevan de vuelta a las misiones: el enlace queda sólo para lectores. */
+    .rm-volver { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; min-height: 0; }
+    .rm-volver:focus-visible { position: static; width: auto; height: auto; clip: auto; }
+    .vista--mision > :global(.pie) {
+      grid-area: pie; justify-content: flex-end; padding-top: 0; border-top: 0; margin-bottom: calc(-1 * var(--e-3));
+    }
   }
 </style>

@@ -57,10 +57,10 @@
   min-width: 0;
 }
 .doc-marca__nombre {
-  font-family: var(--fuente-display);
-  font-stretch: 115%;
-  font-weight: 750;
-  font-size: var(--texto-md);
+  font-family: var(--fuente-titulo);
+  font-weight: var(--peso-titulo);
+  font-size: var(--texto-xl);
+  letter-spacing: -0.02em;
   white-space: nowrap;
 }
 .doc-marca__sub {
@@ -359,9 +359,7 @@
   font-size: var(--texto-2xl);
 }
 .doc h3 {
-  font-size: var(--texto-lg);
-  font-stretch: 105%;
-  font-weight: 700;
+  font-size: var(--texto-xl);
 }
 .doc-bajada {
   margin-top: var(--e-4);

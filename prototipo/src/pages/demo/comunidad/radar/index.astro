@@ -3,6 +3,7 @@
  * Radar (`?q=&pagina=`): directorio paginado de 500 miembros, 25 por página. El HTML inicial trae la página 1 (P25).
  * La isla `radar` (src/interactions/radar.ts) lee el filtro y la página de la URL.
  */
+import { tonoDe } from '../../../../domain/tono';
 import Demo from '../../../../layouts/Demo.astro';
 import Encabezado from '../../../../components/ui/Encabezado.astro';
 import Esqueleto from '../../../../components/ui/Esqueleto.astro';
@@ -42,6 +43,7 @@ const totalPaginas = Math.ceil(miembros.length / POR_PAGINA);
         <ul class="lista" data-region="lista">
           {pagina1.map((m) => (
             <li class="ficha">
+              <span class="av" data-region="avatar" style={`--tono:${tonoDe(m.nombre)}`} aria-hidden="true"><span data-region="iniciales">{m.iniciales}</span></span>
               <a class="ficha__nombre" data-region="enlace" href={rutas.miembro(m.id)}>{m.nombre}</a>
               <span class="ficha__rol" data-region="rol">{m.rol}</span>
               <span class="ficha__dato"><span class="ficha__etq">Ofrece:</span> <span data-region="ofrece">{m.ofrece.join(', ')}</span></span>
@@ -51,6 +53,7 @@ const totalPaginas = Math.ceil(miembros.length / POR_PAGINA);
         </ul>
         <template data-region="fila">
           <li class="ficha">
+            <span class="av" data-region="avatar" aria-hidden="true"><span data-region="iniciales"></span></span>
             <a class="ficha__nombre" data-region="enlace"></a>
             <span class="ficha__rol" data-region="rol"></span>
             <span class="ficha__dato"><span class="ficha__etq">Ofrece:</span> <span data-region="ofrece"></span></span>
@@ -82,9 +85,10 @@ const totalPaginas = Math.ceil(miembros.length / POR_PAGINA);
   .radar { display: grid; gap: var(--e-5); min-width: 0; }
   .buscador {
     display: flex; align-items: center; gap: var(--e-2); min-height: 52px; padding: 0 var(--e-1) 0 var(--e-3);
-    border: 1px solid var(--linea-fuerte); border-radius: var(--r-control); background: var(--superficie-1);
+    border: 1px solid transparent; border-radius: var(--r-total); background: var(--cristal-tarjeta);
+    box-shadow: var(--cristal-luz), var(--cristal-sombra);
   }
-  .buscador:focus-within { border-color: var(--verde); }
+  .buscador:focus-within { border-color: var(--verde); box-shadow: var(--halo-verde); }
   .buscador__icono { color: var(--texto-2); flex: none; }
   .buscador input {
     flex: 1; min-width: 0; min-height: 44px; border: 0; background: transparent; color: var(--texto-0);
@@ -97,7 +101,21 @@ const totalPaginas = Math.ceil(miembros.length / POR_PAGINA);
   }
   .resultados { min-width: 0; }
   .lista { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid var(--linea); }
-  .ficha { display: grid; gap: 2px; padding: var(--e-3) 0; border-bottom: 1px solid var(--linea); min-width: 0; }
+  .lista { gap: var(--e-2); border-top: 0 !important; }
+  .ficha {
+    display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: var(--e-3); row-gap: 2px; align-items: start;
+    padding: var(--e-3) var(--e-4); min-width: 0; border: 1px solid transparent; border-radius: var(--r-tarjeta);
+    background: var(--cristal-tarjeta); box-shadow: var(--cristal-luz), var(--cristal-sombra);
+  }
+  .ficha > :not(.av) { grid-column: 2; }
+  .av {
+    grid-row: 1 / span 4; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+    background:
+      radial-gradient(circle at 30% 25%, hsl(var(--tono, 152) 60% 62% / 0.55), transparent 60%),
+      linear-gradient(140deg, hsl(var(--tono, 152) 45% 34%), hsl(calc(var(--tono, 152) + 25) 50% 18%));
+    box-shadow: 0 0 0 2px var(--fondo), 0 0 0 3.5px rgb(242 246 244 / 0.2);
+    font: 600 0.9rem var(--fuente-ui); letter-spacing: 0.01em; color: #fff; text-shadow: 0 1px 2px rgb(0 0 0 / 0.45);
+  }
   .ficha__nombre {
     display: inline-flex; align-items: center; min-height: 32px; font-weight: 600; color: var(--texto-0);
     text-decoration: none; overflow-wrap: anywhere;
@@ -134,5 +152,50 @@ const totalPaginas = Math.ceil(miembros.length / POR_PAGINA);
     .lista { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--e-8); }
     .paginacion { grid-template-columns: auto auto auto 1fr; }
     .ir { grid-column: auto; justify-content: flex-end; }
+  }
+
+  @media (min-width: 1100px) {
+    :global(main#contenido):has(> .radar) { padding-block: var(--e-6); }
+    :global(.encabezado):has(+ .radar) { margin-bottom: var(--e-4); }
+    :global(.encabezado):has(+ .radar) :global(.encabezado__titulo) { font-weight: var(--peso-titulo); }
+
+    .radar { gap: var(--e-3); }
+    .buscador { width: min(100%, 40rem); }
+    .lista {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--e-2);
+      align-content: start;
+      max-block-size: clamp(14rem, calc(100dvh - 24rem), 35rem);
+      overflow-y: auto;
+      overflow-anchor: none;
+      scrollbar-width: thin;
+      scrollbar-color: var(--linea-fuerte) transparent;
+      scrollbar-gutter: stable;
+      padding: var(--e-1) var(--e-2) var(--e-3);
+    }
+    .ficha {
+      position: relative;
+      grid-template-columns: 40px minmax(0, 1fr);
+      grid-template-rows: auto auto;
+      align-content: center;
+      gap: 0 var(--e-2);
+      min-height: 64px;
+      padding: var(--e-2) var(--e-3);
+    }
+    .av { grid-row: 1 / span 2; align-self: center; width: 40px; height: 40px; }
+    .ficha__nombre, .ficha__rol, .ficha__dato {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .ficha__nombre { min-height: 0; }
+    .ficha__nombre::after { content: ''; position: absolute; inset: 0; border-radius: var(--r-tarjeta); }
+    .ficha:has(.ficha__nombre:focus-visible) { outline: 2px solid var(--verde); outline-offset: -2px; }
+    .ficha__dato { display: none; }
+    .ficha__rol:empty { display: none; }
+    .ficha__rol:empty + .ficha__dato { display: block; }
+    .vacio a { display: inline-flex; align-items: center; justify-self: start; min-height: var(--tactil); }
+    .control, .buscador__boton { min-width: var(--tactil); }
   }
 </style>

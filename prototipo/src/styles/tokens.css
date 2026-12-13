@@ -1,6 +1,8 @@
 /*
  * Tokens compartidos del OS Agéntico (P19). Centralizan los valores usados por las vistas y los componentes.
- * - Un color de acción: verde. Dorado sólo para logro, nivel, XP y corona. Sin violeta, sin degradados ni halos.
+ * - Un color de acción: verde. Dorado sólo para logro, nivel, XP y corona. Sin violeta.
+ * - Profundidad con luz, no con ruido: relieve sutil en las superficies, halo verde sólo en lo que es acción o
+ *   está en curso, halo dorado sólo en logros. Nunca un degradado de fondo que compita con el contenido.
  * - Texto secundario nunca por debajo de --texto-2 (#8F9996: 4,91:1 en la superficie más clara).
  * - Nada de mayúsculas espaciadas: no existe un token de letter-spacing para etiquetas.
  */
@@ -9,12 +11,12 @@
   color-scheme: dark;
 
   /* Superficies (neutros teñidos de verde). La elevación se hace con luminosidad, no con sombras de color. */
-  --fondo: #0a0d0c;
-  --superficie-1: #121816; /* paneles, tarjetas */
-  --superficie-2: #1a221f; /* elevado, menús, hover */
-  --superficie-3: #222c28; /* activo, entradas con foco */
-  --linea: rgb(242 246 244 / 0.08);
-  --linea-fuerte: rgb(242 246 244 / 0.16);
+  --fondo: #070a09;
+  --superficie-1: #0f1412; /* paneles, tarjetas */
+  --superficie-2: #161d1a; /* elevado, menús, hover */
+  --superficie-3: #1e2723; /* activo, entradas con foco */
+  --linea: rgb(242 246 244 / 0.07);
+  --linea-fuerte: rgb(242 246 244 / 0.14);
 
   /* Texto. Contrastes sobre --fondo / --superficie-3. */
   --texto-0: #f2f6f4; /* 17,9 / 13,2 */
@@ -25,6 +27,7 @@
   /* Acción, selección y estado (un solo color). */
   --verde: #14c457; /* 8,4:1 sobre el fondo; botón con texto oscuro 8,4:1 */
   --verde-hover: #2bd36a;
+  --verde-boton: linear-gradient(180deg, #2fdb72 0%, #14c457 55%, #0fa84a 100%);
   --verde-texto: #5fd98a; /* enlaces y texto verde: 10,9:1 */
   --verde-suave: rgb(20 196 87 / 0.12);
   --verde-borde: rgb(20 196 87 / 0.4);
@@ -33,6 +36,8 @@
   --oro: #ffc83d;
   --oro-suave: rgb(255 200 61 / 0.12);
   --oro-borde: rgb(255 200 61 / 0.35);
+  --oro-texto: linear-gradient(180deg, #fff1c4 0%, #ffd36b 45%, #e8a400 100%);
+  --oro-linea: linear-gradient(90deg, transparent, rgb(255 211 107 / 0.55), transparent);
 
   /* Avisos. El error usa texto claro + ícono + borde ámbar, no rojo saturado. */
   --en-vivo: #ff777e; /* 7,6:1 sobre el fondo, sólo transmisión */
@@ -40,9 +45,12 @@
   --aviso-suave: rgb(240 179 90 / 0.1);
 
   /* Tipografía (autoalojada, P20). */
-  --fuente-ui: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --fuente-display: 'Archivo Variable', 'Inter Variable', system-ui, sans-serif; /* títulos: ancho 112-125, peso 700-800 */
-  --fuente-cifras: 'JetBrains Mono', ui-monospace, 'SF Mono', monospace; /* sólo cifras en columna */
+  --fuente-ui: 'Manrope Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --fuente-display: 'Manrope Variable', system-ui, sans-serif; /* etiquetas compactas */
+  --fuente-titulo: 'Outfit Variable', 'Manrope Variable', system-ui, sans-serif; /* títulos: geométrica ligera */
+  --peso-titulo: 300; /* títulos medianos y cifras */
+  --peso-titulo-grande: 250; /* h1 y cifras grandes: cuanto más grande, más fino */
+  --fuente-cifras: 'Manrope Variable', system-ui, sans-serif; /* cifras en columna, con tabular-nums */
   --fuente-juego: 'Press Start 2P', monospace; /* sólo dentro del juego */
 
   --texto-xs: 0.8125rem; /* 13px: piso para etiquetas */
@@ -50,8 +58,8 @@
   --texto-md: 1rem; /* 16px: cuerpo */
   --texto-lg: 1.125rem;
   --texto-xl: 1.375rem;
-  --texto-2xl: clamp(1.625rem, 1.3rem + 1.4vw, 2.125rem);
-  --texto-3xl: clamp(2rem, 1.5rem + 2.4vw, 3rem);
+  --texto-2xl: clamp(1.625rem, 1.3rem + 1.4vw, 2.25rem);
+  --texto-3xl: clamp(2.125rem, 1.6rem + 2.2vw, 3.125rem);
   --interlineado: 1.55;
   --interlineado-titulo: 1.12;
   --medida: 65ch;
@@ -69,10 +77,10 @@
   --e-16: 4rem;
 
   /* Radios (los de la marca actual, se conservan). */
-  --r-chip: 6px;
-  --r-control: 10px;
-  --r-tarjeta: 14px;
-  --r-modal: 20px;
+  --r-chip: 8px;
+  --r-control: 12px;
+  --r-tarjeta: 20px;
+  --r-modal: 28px;
   --r-total: 999px;
 
   /* Medidas del marco. */
@@ -83,14 +91,42 @@
   --contenedor: 1120px; /* un solo ancho para todas las secciones */
   --margen-pantalla: 16px;
 
-  /* Sombras neutras con desplazamiento; nunca halos de color. */
-  --sombra-1: 0 1px 2px rgb(0 0 0 / 0.4);
-  --sombra-2: 0 8px 24px rgb(0 0 0 / 0.45);
+  /* Sombras y luz. */
+  --sombra-1: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 14px -6px rgb(0 0 0 / 0.5);
+  --sombra-2: 0 2px 4px rgb(0 0 0 / 0.3), 0 24px 60px -20px rgb(0 0 0 / 0.7);
+  --relieve: linear-gradient(180deg, rgb(242 246 244 / 0.05), rgb(242 246 244 / 0.012) 40%, rgb(242 246 244 / 0) 70%);
+  --brillo-borde: inset 0 1px 0 rgb(242 246 244 / 0.08);
+  --vidrio: rgb(13 18 16 / 0.62);
+
+  /* Cristal líquido (la técnica de Skope, en oscuro): relleno, filo de luz, luz interior y sombra.
+     Las piezas con texto de lectura usan --cristal-tarjeta, casi sólida, para que se lean bien. */
+  --cristal-relleno: linear-gradient(180deg, rgb(236 255 244 / 0.075), rgb(236 255 244 / 0.012));
+  --cristal-filo: linear-gradient(155deg, rgb(236 255 244 / 0.42), rgb(236 255 244 / 0.1) 30%,
+    rgb(236 255 244 / 0.02) 55%, rgb(255 211 107 / 0.32) 100%);
+  --cristal-luz: inset 0 1px 0 rgb(236 255 244 / 0.16), inset 0 0 24px rgb(236 255 244 / 0.035);
+  --cristal-sombra: 0 18px 40px -16px rgb(0 0 0 / 0.7), 0 2px 6px -2px rgb(0 0 0 / 0.4);
+  --cristal-fondo: rgb(15 20 18 / 0.86);
+  --cristal-velo: rgb(12 17 15 / 0.58);
+  --cristal-tarjeta:
+    var(--cristal-relleno) padding-box,
+    linear-gradient(var(--cristal-fondo), var(--cristal-fondo)) padding-box,
+    var(--cristal-filo) border-box;
+  --cristal-desenfoque: blur(28px) saturate(1.7) brightness(1.04);
+  --halo-verde: 0 0 0 1px var(--verde-borde), 0 12px 44px -12px rgb(20 196 87 / 0.45);
+  --halo-oro: 0 0 0 1px var(--oro-borde), 0 12px 44px -14px rgb(255 200 61 / 0.4);
+  /* El fondo tiene que tener algo detrás para que el vidrio se note: auroras esmeralda y champaña. */
+  --luz-ambiente:
+    radial-gradient(70% 45% at 15% 0%, rgb(20 196 87 / 0.16), transparent 70%),
+    radial-gradient(55% 40% at 100% 8%, rgb(255 200 61 / 0.09), transparent 70%),
+    radial-gradient(60% 45% at 85% 100%, rgb(16 140 110 / 0.13), transparent 70%),
+    radial-gradient(50% 40% at 0% 85%, rgb(255 200 61 / 0.05), transparent 70%);
 
   /* Movimiento sólo para cambios de estado. */
-  --dur-rapida: 120ms;
-  --dur-media: 220ms;
+  --dur-rapida: 140ms;
+  --dur-media: 260ms;
+  --dur-lenta: 560ms;
   --curva: cubic-bezier(0.2, 0, 0, 1);
+  --curva-suave: cubic-bezier(0.16, 1, 0.3, 1);
 
   /* Foco visible siempre (P37). */
   --foco: 0 0 0 2px var(--fondo), 0 0 0 4px var(--verde);
@@ -112,5 +148,6 @@
   :root {
     --dur-rapida: 0ms;
     --dur-media: 0ms;
+    --dur-lenta: 0ms;
   }
 }

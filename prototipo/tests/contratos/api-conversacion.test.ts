@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fuente } from '../../src/data/catalogo';
 import type { Escenario, EventoIA } from '../../src/domain/contratos';
 import { IDS } from '../../src/domain/manifiesto';
-import { POST } from '../../src/pages/api/conversaciones/[id]/turnos';
+import { MAX_FLUJOS_IDENTIDAD, MAX_FLUJOS_INSTANCIA, POST } from '../../src/pages/api/conversaciones/[id]/turnos';
 import { eventosTurno } from '../../src/servidor/conversacion';
 import { responderPorEventos } from '../../src/servidor/sse';
 
@@ -150,9 +150,9 @@ it('repite el mismo turno para peticiones simultáneas con el mismo intento', as
       return POST({ url, request, params: { id: 'nueva' } });
     };
     const primero = await enviar(pregunta(), 'normal');
+    expect((await enviar('Una pregunta distinta', 'normal')).status).toBe(409);
     const repetido = await enviar(pregunta(), 'ia-corte');
     const otraCuenta = await enviar(pregunta(), 'normal', IDS.otraIdentidad);
-    expect((await enviar('Una pregunta distinta', 'normal')).status).toBe(409);
     const cuerpos = Promise.all([primero.text(), repetido.text(), otraCuenta.text()]);
     await vi.runAllTimersAsync();
     const [a, b, otro] = await cuerpos;
@@ -160,6 +160,62 @@ it('repite el mismo turno para peticiones simultáneas con el mismo intento', as
     expect(b).toBe(a);
     expect(otro?.match(/"turno":\{"id":"([^"]+)"/)?.[1]).not.toBe(a?.match(/"turno":\{"id":"([^"]+)"/)?.[1]);
   } finally {
+    vi.useRealTimers();
+  }
+});
+
+it('limita los flujos por cuenta e instancia y libera plazas al cancelar, abortar, terminar o vencer', async () => {
+  vi.useFakeTimers();
+  const flujos: Response[] = [];
+  const enviar = async (identidad: string, signal?: AbortSignal) => {
+    const url = new URL('https://example.test/api/conversaciones/nueva/turnos/?escenario=ia-40s');
+    const respuesta = await POST({
+      url,
+      request: new Request(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Identidad-Demo': identidad },
+        body: JSON.stringify({ pregunta: pregunta(), intentoId: crypto.randomUUID() }),
+        signal: signal ?? null,
+      }),
+      params: { id: 'nueva' },
+    });
+    flujos.push(respuesta);
+    return respuesta;
+  };
+  try {
+    // Las cuentas de muestra las comparten todos los visitantes: el tope por cuenta admite a varios a la vez.
+    expect(MAX_FLUJOS_IDENTIDAD).toBeGreaterThanOrEqual(8);
+    expect(MAX_FLUJOS_INSTANCIA).toBeGreaterThan(MAX_FLUJOS_IDENTIDAD);
+    expect(MAX_FLUJOS_INSTANCIA).toBeLessThan(2 * MAX_FLUJOS_IDENTIDAD);
+    const control = new AbortController();
+    const propios = await Promise.all(Array.from({ length: MAX_FLUJOS_IDENTIDAD }, (_, i) =>
+      enviar(IDS.yo, i === 1 ? control.signal : undefined)));
+    expect(propios.every((r) => r.status === 200)).toBe(true);
+    const a = propios[0]!;
+    const porCuenta = await enviar(IDS.yo);
+    expect(porCuenta.status).toBe(429);
+    expect(await porCuenta.json()).toMatchObject({ ok: false, fallo: {
+      codigo: 'temporal', reintentable: true, mensaje: expect.stringContaining('demasiadas preguntas'),
+    } });
+    const otros = await Promise.all(Array.from({ length: MAX_FLUJOS_INSTANCIA - MAX_FLUJOS_IDENTIDAD }, () =>
+      enviar(IDS.otraIdentidad)));
+    expect(otros.every((r) => r.status === 200)).toBe(true);
+    expect((await enviar(IDS.otraIdentidad)).status).toBe(429);
+    await a.body!.cancel();
+    const sinConsumir = await enviar(IDS.otraIdentidad);
+    expect(sinConsumir.status).toBe(200);
+    control.abort();
+    const d = await enviar(IDS.yo);
+    expect(d.status).toBe(200);
+    const lectura = d.text();
+    await vi.advanceTimersByTimeAsync(40_000);
+    expect(await lectura).toContain('"tipo":"fin"');
+    const e = await enviar(IDS.yo);
+    expect(e.status).toBe(200);
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect((await enviar(IDS.otraIdentidad)).status).toBe(200);
+  } finally {
+    await Promise.all(flujos.filter((r) => !r.bodyUsed).map((r) => r.body?.cancel()));
     vi.useRealTimers();
   }
 });

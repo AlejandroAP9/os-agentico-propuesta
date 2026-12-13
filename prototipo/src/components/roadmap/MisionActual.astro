@@ -78,15 +78,22 @@ const compacta = semanaVista !== semana;
 )}
 
 <style>
+  /* La misión en curso: arte grande que se funde con la tarjeta y halo verde, como en Hoy. */
   .actual {
-    display: grid; overflow: hidden; border: 1px solid var(--linea-fuerte); border-radius: var(--r-tarjeta);
-    background: var(--superficie-1);
+    --cristal-filo: linear-gradient(155deg, rgb(190 255 214 / 0.5), rgb(20 196 87 / 0.16) 35%, rgb(20 196 87 / 0.03) 60%, rgb(255 211 107 / 0.3));
+    display: grid; overflow: hidden; border: 1px solid transparent; border-radius: var(--r-modal);
+    background: var(--cristal-tarjeta);
+    box-shadow: var(--cristal-luz), 0 22px 60px -28px rgb(20 196 87 / 0.55);
   }
-  .actual__arte { aspect-ratio: 16 / 8; overflow: hidden; background: var(--superficie-2); }
-  @media (max-width: 599px) { .actual__arte { aspect-ratio: 16 / 5; } }
+  .actual__arte { position: relative; aspect-ratio: 16 / 8; overflow: hidden; background: var(--superficie-2); }
+  @media (max-width: 599px) { .actual__arte { aspect-ratio: 16 / 7; } }
   .actual__arte :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
-  .actual__cuerpo { display: grid; gap: var(--e-3); padding: var(--e-5); align-content: center; }
-  .actual__titulo { font-size: var(--texto-xl); }
+  .actual__arte::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(180deg, transparent 45%, rgb(15 20 18 / 0.95));
+  }
+  .actual__cuerpo { position: relative; display: grid; gap: var(--e-3); padding: var(--e-5); margin-top: calc(-1 * var(--e-10)); align-content: center; }
+  .actual__titulo { font-size: var(--texto-3xl); text-shadow: 0 2px 12px rgb(0 0 0 / 0.6); }
   .actual__meta {
     display: flex; flex-wrap: wrap; gap: var(--e-2) var(--e-4); margin: 0; padding: 0; list-style: none;
     font-size: var(--texto-sm); color: var(--texto-1);
@@ -95,7 +102,7 @@ const compacta = semanaVista !== semana;
   .actual__meta li:has(span:empty) { display: none; }
   .actual__xp { color: var(--oro); font-weight: 600; }
   .actual__paso {
-    padding: var(--e-3) var(--e-4); border-radius: var(--r-control); background: var(--superficie-2);
+    padding: var(--e-3) var(--e-4); border-radius: var(--r-control); background: var(--cristal-relleno), rgb(236 255 244 / 0.03);
     color: var(--texto-0); border-left: 3px solid var(--verde);
   }
   .actual__acciones { display: flex; flex-wrap: wrap; gap: var(--e-2); margin-top: var(--e-1); }
@@ -109,10 +116,18 @@ const compacta = semanaVista !== semana;
   .franja__titulo { font: 600 var(--texto-md) / 1.35 var(--fuente-ui); }
   .franja__detalle { color: var(--texto-1); font-size: var(--texto-sm); }
 
-  @media (min-width: 900px) {
+  /* En el tablero de compu la misión vive en una columna: arte más bajo y título más contenido. */
+  @media (min-width: 1100px) {
+    .actual__arte { aspect-ratio: 16 / 4.4; }
+    .actual__cuerpo { padding: var(--e-5) var(--e-6) var(--e-6); gap: var(--e-3); }
+    .actual__titulo { font-size: var(--texto-xl); }
+  }
+  /* Horizontal sólo cuando su columna es ancha; en el tablero de compu la misión va en una columna y se apila. */
+  @container mision (min-width: 760px) {
     .actual { grid-template-columns: minmax(0, 400px) 1fr; }
     .actual__arte { aspect-ratio: auto; min-height: 100%; }
-    .actual__cuerpo { padding: var(--e-8); gap: var(--e-4); }
+    .actual__arte::after { background: linear-gradient(90deg, transparent 55%, rgb(15 20 18 / 0.95)); }
+    .actual__cuerpo { padding: var(--e-8); gap: var(--e-4); margin-top: 0; }
     .actual__titulo { font-size: var(--texto-2xl); }
     .actual__acciones :global(.boton--principal) { flex: 0 0 auto; min-width: 10rem; }
   }

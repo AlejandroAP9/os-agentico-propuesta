@@ -1,8 +1,6 @@
 /* Estilos globales y clases de escenario. Las variables de diseño se definen en tokens.css. */
-@import '@fontsource-variable/inter/wght.css';
-@import '@fontsource-variable/archivo/wdth.css';
-@import '@fontsource/jetbrains-mono/400.css';
-@import '@fontsource/jetbrains-mono/600.css';
+@import '@fontsource-variable/manrope/wght.css';
+@import '@fontsource-variable/outfit/wght.css';
 @import '@fontsource/press-start-2p/400.css';
 @import './tokens.css';
 
@@ -24,12 +22,13 @@ html {
 body {
   margin: 0;
   overflow-x: clip;
-  background: var(--fondo);
+  background: var(--luz-ambiente) fixed no-repeat, var(--fondo);
   color: var(--texto-0);
   font-family: var(--fuente-ui);
   font-size: var(--texto-md);
   line-height: var(--interlineado);
-  font-feature-settings: 'cv11', 'ss01';
+  font-feature-settings: 'tnum' 0;
+  font-weight: 450;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -39,15 +38,58 @@ body {
   display: none !important;
 }
 
+/* Grano fino sobre todo el lienzo: le quita lo plano a la pantalla, como el papel de un buen impreso. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+}
+body > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Cambio de página suave entre vistas (navegación entre documentos; sin JavaScript). */
+@view-transition {
+  navigation: auto;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--dur-media);
+  animation-timing-function: var(--curva-suave);
+}
+
+/* Entrada escalonada del contenido principal. */
+@keyframes aparecer {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .entrada-suave > * {
+    animation: aparecer var(--dur-lenta) var(--curva-suave) both;
+  }
+  .entrada-suave > *:nth-child(2) { animation-delay: 60ms; }
+  .entrada-suave > *:nth-child(3) { animation-delay: 120ms; }
+  .entrada-suave > *:nth-child(4) { animation-delay: 180ms; }
+  .entrada-suave > *:nth-child(5) { animation-delay: 240ms; }
+  .entrada-suave > *:nth-child(n + 6) { animation-delay: 300ms; }
+}
+
+/* Títulos: serif editorial. La cursiva (<em>) es el acento, en dorado champaña. */
 h1,
 h2,
 h3,
 h4 {
-  font-family: var(--fuente-display);
-  font-stretch: 115%;
-  font-weight: 750;
+  font-family: var(--fuente-titulo);
+  font-weight: var(--peso-titulo);
+  font-synthesis: none;
   line-height: var(--interlineado-titulo);
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
   overflow-wrap: break-word;
   margin: 0;
   text-wrap: balance;
@@ -55,22 +97,32 @@ h4 {
 }
 
 h1 {
-  font-size: var(--texto-2xl);
-  font-stretch: 118%;
-  font-weight: 800;
+  font-size: var(--texto-3xl);
+  font-weight: var(--peso-titulo-grande);
+  letter-spacing: -0.025em;
+  line-height: 1.02;
 }
 h2 {
-  font-size: var(--texto-xl);
+  font-size: var(--texto-2xl);
 }
 h3 {
-  font-size: var(--texto-lg);
-  font-stretch: 112%;
-  font-weight: 700;
+  font-size: var(--texto-xl);
 }
 h4 {
-  font-size: var(--texto-md);
-  font-stretch: 112%;
-  font-weight: 700;
+  font-size: var(--texto-lg);
+}
+/* La serif tiene un solo grosor: ningún peso la engruesa (sin negrita falsa del navegador). */
+[class] {
+  font-synthesis-weight: none;
+}
+:is(h1, h2, h3) em {
+  font-style: normal;
+  font-weight: inherit;
+  background: var(--oro-texto);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-right: 0.06em;
 }
 
 p,

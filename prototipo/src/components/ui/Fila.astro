@@ -15,6 +15,7 @@ const Etiqueta = href ? 'a' : 'div';
 ---
 <Etiqueta href={href} class:list={['fila', href && 'fila--enlace', clase]} {...resto}>
   {icono && <span class="fila__icono"><Icono nombre={icono} tamano={20} /></span>}
+  {Astro.slots.has('inicio') && <span class="fila__inicio"><slot name="inicio" /></span>}
   <span class="fila__textos">
     <span class="fila__titulo">{titulo}</span>
     {detalle && <span class="fila__detalle">{detalle}</span>}
@@ -24,6 +25,7 @@ const Etiqueta = href ? 'a' : 'div';
   {href && <span class="fila__chevron"><Icono nombre="siguiente" tamano={16} /></span>}
 </Etiqueta>
 <style>
+  .fila__inicio { display: grid; flex: none; }
   .fila {
     display: flex;
     align-items: center;

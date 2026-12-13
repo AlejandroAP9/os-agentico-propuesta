@@ -5,6 +5,10 @@
 con sus propios datos. Los atributos que conectan el marcado con la lógica del navegador se describen
 en [Contratos de las islas](islas.md).
 
+Los títulos usan Outfit Variable (`--fuente-titulo`). `--peso-titulo-grande` (250) se usa en titulares y
+cifras grandes, y `--peso-titulo` (300) en los demás títulos. El énfasis de los títulos se muestra en
+redonda con un acento dorado champaña. Manrope Variable se usa en la interfaz y las cifras tabulares.
+
 ## Marco de la demo
 
 ```astro

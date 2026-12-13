@@ -82,7 +82,7 @@ export function montarJefe(raiz: HTMLElement, _datos: DatosOS) {
     (golpe.final ? problema : nota)?.focus();
   });
   for (const campo of campos) campo?.addEventListener('input', () => campo.setCustomValidity(''));
-  form.addEventListener('submit', (evento) => {
+  form.addEventListener('submit', async (evento) => {
     evento.preventDefault();
     const golpe = progreso.golpes.find(({ id }) => id === golpeId);
     if (!golpe) return;
@@ -99,8 +99,8 @@ export function montarJefe(raiz: HTMLElement, _datos: DatosOS) {
     const evidencia = golpe.final && problema && acuerdo
       ? { problema: problema.value, acuerdo: acuerdo.value }
       : nota.value;
-    const aplicado = darGolpe(jefe, golpe.id, evidencia);
     cerrar();
+    const aplicado = await darGolpe(jefe, golpe.id, evidencia);
     texto(raiz, 'aviso', aplicado
       ? progreso.estado === 'vencido' ? 'Venciste al jefe. Ya puedes ver tus recompensas.' : 'Golpe registrado.'
       : 'Este golpe ya está registrado o todavía está bloqueado.');

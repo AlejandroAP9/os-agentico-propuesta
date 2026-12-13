@@ -26,7 +26,7 @@ const nombreDe = (id: string) => PROBLEMAS.find((p) => p.id === id)?.nombre ?? i
     <ul class="cuentas" aria-label="Cuántos hay de cada clase">
       {clases.map((c) => (
         <li class="cuenta">
-          <span class="cuenta__n cifra">{porClase(c).length}</span>
+          <span class="cuenta__n">{porClase(c).length}</span>
           <span class="cuenta__texto">
             <span class="cuenta__nombre">{CLASES[c].nombre}</span>
             <span class="cuenta__detalle">{CLASES[c].descripcion}</span>
@@ -286,8 +286,10 @@ const nombreDe = (id: string) => PROBLEMAS.find((p) => p.id === id)?.nombre ?? i
     align-items: flex-start;
   }
   .cuenta__n {
-    font-size: var(--texto-2xl);
-    font-weight: 600;
+    font-family: var(--fuente-titulo);
+    font-size: var(--texto-3xl);
+    font-weight: var(--peso-titulo-grande);
+    letter-spacing: -0.025em;
     line-height: 1;
     min-width: 2ch;
   }
@@ -327,8 +329,10 @@ const nombreDe = (id: string) => PROBLEMAS.find((p) => p.id === id)?.nombre ?? i
     height: 32px;
     border-radius: var(--r-total);
     border: 1px solid var(--linea-fuerte);
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
+    font-family: var(--fuente-titulo);
+    font-size: var(--texto-xl);
+    font-weight: var(--peso-titulo);
+    letter-spacing: -0.02em;
   }
   .cinco__cuerpo {
     display: grid;
@@ -363,7 +367,7 @@ const nombreDe = (id: string) => PROBLEMAS.find((p) => p.id === id)?.nombre ?? i
   }
   .cinco__rotulo {
     color: var(--texto-0);
-    font-weight: 600;
+    font-weight: 400;
   }
 
   .filtros {
@@ -456,9 +460,7 @@ const nombreDe = (id: string) => PROBLEMAS.find((p) => p.id === id)?.nombre ?? i
     margin-top: var(--e-2);
   }
   .indice__titulo {
-    font-family: var(--fuente-ui);
-    font-size: var(--texto-sm);
-    font-weight: 600;
+    font-size: var(--texto-lg);
   }
   .indice__ids {
     display: flex;
@@ -521,10 +523,7 @@ const nombreDe = (id: string) => PROBLEMAS.find((p) => p.id === id)?.nombre ?? i
     color: var(--texto-0);
   }
   .problema__nombre {
-    font-family: var(--fuente-display);
-    font-stretch: 105%;
-    font-size: var(--texto-lg);
-    font-weight: 700;
+    font-size: var(--texto-xl);
     line-height: 1.25;
     margin: 0;
   }

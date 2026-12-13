@@ -4,7 +4,7 @@ import { paginaDeCursor } from '../domain/manifiesto';
 import { esperar } from './espera';
 
 const estadoPorFallo: Record<CodigoFallo, number> = {
-  invalido: 409,
+  invalido: 400,
   sin_permiso: 403,
   no_existe: 404,
   temporal: 503,

@@ -154,9 +154,9 @@ const archivoIcs = `${s.id}-${s.inicio.slice(0, 10)}.ics`;
     background: var(--en-vivo);
   }
   .ficha__titulo {
-    font-size: var(--texto-2xl);
-    font-stretch: 118%;
-    font-weight: 800;
+    font-size: var(--texto-3xl);
+    font-weight: 520;
+    letter-spacing: -0.025em;
   }
   .ficha__descripcion {
     color: var(--texto-1);
@@ -242,5 +242,28 @@ const archivoIcs = `${s.id}-${s.inicio.slice(0, 10)}.ics`;
     .ficha__acceso :global(.boton) {
       width: 100%;
     }
+  }
+
+  @media (min-width: 1100px) {
+    .ficha {
+      max-width: none;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      align-items: start;
+      gap: var(--e-4) var(--e-6);
+    }
+    .ficha__cabeza { grid-column: 1 / -1; }
+    .ficha__titulo { font-weight: var(--peso-titulo); }
+    .ficha p { max-width: 68ch; }
+    .ficha :global(.chip) { font-size: var(--texto-sm); }
+    .ficha :global(.ficha__datos), .ficha__acceso {
+      padding: var(--e-4);
+      border: 1px solid transparent;
+      border-radius: var(--r-tarjeta);
+      background: var(--cristal-tarjeta);
+      box-shadow: var(--cristal-luz), var(--cristal-sombra);
+    }
+    .ficha__dato { grid-template-columns: minmax(0, 6rem) minmax(0, 1fr); }
+    .ficha__dato:first-child { padding-block-start: 0; }
+    .ficha__dato:last-child { padding-block-end: 0; }
   }
 </style>

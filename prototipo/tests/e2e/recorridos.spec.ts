@@ -55,6 +55,13 @@ test('Buscar, preguntar a BenjaBot, guardar una fuente y volver desde Mis cosas'
   await pulsar(principal.getByRole('link', { name: 'Volver a la conversación', exact: true }));
   await expect(page).toHaveURL(urlConversacion);
   await expect(citada).toBeVisible();
+  await page.goto(rutas.buscar());
+  const hiloReciente = principal.getByRole('complementary', { name: 'Tus conversaciones' })
+    .getByRole('link', { name: consulta, exact: true });
+  await expect(hiloReciente).toHaveAttribute('href', new URL(urlConversacion).pathname + new URL(urlConversacion).search);
+  await pulsar(hiloReciente);
+  await expect(page).toHaveURL(urlConversacion);
+  await expect(citada).toBeVisible();
 });
 
 test('Hoy en vivo abre la sesión, muestra su horario y permite entrar a la sala', async ({ page }) => {

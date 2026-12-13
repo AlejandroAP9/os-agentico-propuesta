@@ -21,10 +21,12 @@ const conCabecera = Boolean(titulo) || Astro.slots.has('acciones');
 </Etiqueta>
 <style>
   .tarjeta {
-    background: var(--superficie-1);
-    border: 1px solid var(--linea);
+    position: relative;
+    background: var(--cristal-tarjeta);
+    box-shadow: var(--cristal-luz), var(--cristal-sombra);
+    border: 1px solid transparent;
     border-radius: var(--r-tarjeta);
-    padding: var(--e-4);
+    padding: var(--e-5);
     min-width: 0;
   }
   .tarjeta__cabecera {
@@ -35,10 +37,10 @@ const conCabecera = Boolean(titulo) || Astro.slots.has('acciones');
     min-height: 32px;
     margin-bottom: var(--e-3);
   }
-  .tarjeta__titulo { font-size: var(--texto-lg); font-stretch: 112%; font-weight: 700; min-width: 0; }
+  .tarjeta__titulo { font-size: var(--texto-2xl); min-width: 0; }
   .tarjeta__acciones { display: flex; align-items: center; gap: var(--e-2); flex: none; }
   .tarjeta__cuerpo { min-width: 0; }
   @media (min-width: 900px) {
-    .tarjeta { padding: var(--e-5); }
+    .tarjeta { padding: var(--e-6); }
   }
 </style>

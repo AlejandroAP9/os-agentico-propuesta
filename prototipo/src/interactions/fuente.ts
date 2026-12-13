@@ -39,7 +39,6 @@ export function montarOrigenGuardados(raiz: HTMLElement) {
     }
   };
   suscribirEstado(proyectar);
-  window.addEventListener('pageshow', proyectar);
   raiz.dataset['montado'] = 'true';
 }
 

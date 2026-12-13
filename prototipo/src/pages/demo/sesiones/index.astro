@@ -99,4 +99,17 @@ const zona = zonaDe(sesiones[0]?.inicio ?? new Date().toISOString());
       grid-column: 1 / -1;
     }
   }
+
+  @media (min-width: 1100px) {
+    :global(.encabezado):has(+ .sesiones) { margin-bottom: var(--e-4); }
+    :global(.encabezado):has(+ .sesiones) :global(.encabezado__titulo) { font-weight: var(--peso-titulo); }
+    .sesiones {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--e-4);
+    }
+    .sesiones :global(.tarjeta) { padding: var(--e-4); }
+    .sesiones :global(.tarjeta__titulo) { font-size: var(--texto-xl); font-weight: var(--peso-titulo); }
+    .sesiones :global(.fila__meta), .sesiones :global(.chip) { font-size: var(--texto-sm); }
+    .sesiones__vacio { max-width: 68ch; }
+  }
 </style>

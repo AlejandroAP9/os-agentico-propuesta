@@ -52,7 +52,7 @@ const entregables = [
 >
   <div class="portada">
     <section class="portada__intro" aria-labelledby="titulo-portada">
-      <h1 id="titulo-portada">El OS Agéntico, rediseñado para volver a lo tuyo</h1>
+      <h1 id="titulo-portada">El OS Agéntico, rediseñado para volver a <em>lo tuyo</em></h1>
       <p class="portada__idea">
         Abres el OS con diez minutos libres: <strong>Hoy</strong> te muestra la sesión en vivo, la misión que dejaste a
         medias y lo que BenjaBot encontró.
@@ -149,20 +149,22 @@ const entregables = [
   }
   .portada__intro h1 {
     max-width: 18ch;
+    font-size: clamp(2.125rem, 1.6rem + 2.2vw, 2.75rem);
   }
   .portada__idea {
     margin-top: var(--e-5);
     max-width: 34ch;
-    font-family: var(--fuente-display);
-    font-stretch: 105%;
-    font-size: var(--texto-xl);
-    font-weight: 500;
+    font-family: var(--fuente-titulo);
+    font-size: clamp(1.625rem, 1.45rem + 0.8vw, 2rem);
+    font-weight: var(--peso-titulo);
+    letter-spacing: -0.015em;
     line-height: 1.35;
     color: var(--texto-0);
     text-wrap: pretty;
   }
   .portada__idea strong {
-    font-weight: 750;
+    font-weight: inherit;
+    color: #ffd36b;
   }
   .portada__contexto {
     margin-top: var(--e-4);
@@ -178,7 +180,7 @@ const entregables = [
   }
 
   .portada__entregables h2 {
-    font-size: var(--texto-xl);
+    font-size: var(--texto-2xl);
   }
   .entregables {
     margin: var(--e-4) 0 0;
@@ -215,11 +217,10 @@ const entregables = [
     height: 36px;
     border-radius: var(--r-total);
     border: 1px solid var(--linea-fuerte);
-    font-family: var(--fuente-display);
-    font-stretch: 115%;
-    font-weight: 750;
-    font-size: var(--texto-lg);
-    font-variant-numeric: tabular-nums;
+    font-family: var(--fuente-titulo);
+    font-weight: var(--peso-titulo);
+    font-size: var(--texto-xl);
+    letter-spacing: -0.02em;
   }
   .entregable__texto {
     display: grid;
@@ -227,10 +228,10 @@ const entregables = [
     min-width: 0;
   }
   .entregable__nombre {
-    font-family: var(--fuente-display);
-    font-stretch: 110%;
-    font-weight: 700;
-    font-size: var(--texto-lg);
+    font-family: var(--fuente-titulo);
+    font-weight: var(--peso-titulo);
+    font-size: var(--texto-xl);
+    letter-spacing: -0.015em;
     color: var(--texto-0);
   }
   .entregable__pedido {

@@ -5,15 +5,19 @@ import { plan } from '../../src/data/roadmap';
 import { IDS } from '../../src/domain/manifiesto';
 import {
   activarIdentidad, aplicarGolpe, cerrarSesion, cerrarWrapped, claveDemo, claveSesion, estadoDemo, estadoInicial,
-  entrarDemo, identidadActual, marcarGuardado, marcarMision, marcarPaso, marcarPrimerPaso, progresoJefe, suscribirEstado, vigilarSalida,
+  entrarDemo, identidadActual, marcarGuardado, marcarPaso, marcarPrimerPaso, progresoJefe, suscribirEstado, vigilarSalida,
 } from '../../src/interactions/estado-demo';
-import { conEvento, estaAlFinal } from '../../src/interactions/conversacion';
+import { conEvento, estaAlFinal, montarConversacion } from '../../src/interactions/conversacion';
 import { lecturas } from '../../src/interactions/regiones';
 import { numeroPagina } from '../../src/interactions/radar';
 import { periodoValido } from '../../src/interactions/ranking';
 import { adaptadorHttp } from '../../src/interactions/adaptador-http';
 import { montarGuardar } from '../../src/interactions/guardar';
 import { montarOrigenGuardados } from '../../src/interactions/fuente';
+import { montarAjustes } from '../../src/interactions/ajustes';
+import { hilosLocales } from '../../src/interactions/hilos';
+import { otraIdentidad, yo } from '../../src/data/catalogo';
+import ajustes from '../../src/pages/demo/perfil/ajustes/index.astro?raw';
 
 function almacenamiento() {
   const valores = new Map<string, string>();
@@ -34,18 +38,17 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('progreso compartido', () => {
-  it('inicia Camila con el Roadmap que ve Hoy y avisa a las islas al guardar, incluso desde otra pestaña', () => {
+  it('inicia Camila con el Roadmap que ve Hoy y avisa a las islas al guardar, incluso desde otra pestaña', async () => {
     const mision = plan.misiones.find((m) => m.id === IDS.misionEnCurso)!;
     const incompleto = mision.pasos.find((p) => !p.hecho)!;
     const recibir = vi.fn();
     const salir = suscribirEstado(recibir);
     expect(estadoDemo().pasosHechos).toEqual(expect.arrayContaining(mision.pasos.filter((p) => p.hecho).map((p) => p.id)));
-    marcarPaso(incompleto.id, true);
+    await marcarPaso(incompleto.id, true, mision);
     expect(recibir).toHaveBeenLastCalledWith(expect.objectContaining({
       pasosHechos: expect.arrayContaining([incompleto.id]),
     }));
-    marcarMision(mision.id, mision.xp);
-    marcarMision(mision.id, mision.xp);
+    expect(await marcarPaso(incompleto.id, true, mision)).toEqual({ aplicado: false, completada: false });
     expect(estadoDemo().xpGanada).toBe(mision.xp);
     localStorage.setItem(claveDemo(IDS.yo), JSON.stringify({ ...estadoDemo(), guardados: ['v-101'] }));
     const evento = Object.assign(new Event('storage'), { key: claveDemo(IDS.yo) });
@@ -53,21 +56,21 @@ describe('progreso compartido', () => {
     expect(recibir).toHaveBeenLastCalledWith(expect.objectContaining({ guardados: ['v-101'] }));
     salir();
     recibir.mockClear();
-    cerrarWrapped();
+    await cerrarWrapped();
     expect(recibir).not.toHaveBeenCalled();
     expect(estadoDemo().wrappedCerrado).toBe(true);
   });
 
-  it('persiste los primeros pasos por identidad y sólo los registra una vez', () => {
+  it('persiste los primeros pasos por identidad y sólo los registra una vez', async () => {
     const pasos = ['pp-buscar', 'pp-guardar', 'pp-roadmap'] as const;
     for (const paso of pasos) {
-      expect(marcarPrimerPaso(paso)).toBe(true);
-      expect(marcarPrimerPaso(paso)).toBe(false);
+      expect(await marcarPrimerPaso(paso)).toBe(true);
+      expect(await marcarPrimerPaso(paso)).toBe(false);
     }
     expect(estadoDemo().primerosPasos).toEqual(pasos);
     activarIdentidad(IDS.otraIdentidad);
     expect(estadoDemo().primerosPasos).toEqual([]);
-    expect(marcarPrimerPaso('pp-buscar', IDS.yo)).toBe(false);
+    expect(await marcarPrimerPaso('pp-buscar', IDS.yo)).toBe(false);
   });
 
   it('acepta los tres golpes en cualquier orden, habilita el final y otorga XP una vez', () => {
@@ -95,15 +98,15 @@ describe('progreso compartido', () => {
     expect(aplicarGolpe(vencido, jefe, final.id, notas)).toBe(vencido);
   });
 
-  it('borra toda la cuenta activa y conserva los datos propios de la otra identidad', () => {
-    marcarGuardado('v-101', true);
+  it('borra toda la cuenta activa y conserva los datos propios de la otra identidad', async () => {
+    await marcarGuardado('v-101', true);
     sessionStorage.setItem(claveSesion(IDS.yo, 'conversacion:c1'), 'turno');
     activarIdentidad(IDS.otraIdentidad);
     expect(estadoDemo().guardados).toEqual([]);
-    expect(marcarGuardado('v-101', true, IDS.yo)).toBe(false);
-    marcarGuardado('cl-105', true);
+    expect(await marcarGuardado('v-101', true, IDS.yo)).toBe(false);
+    await marcarGuardado('cl-105', true);
     activarIdentidad(IDS.yo);
-    cerrarSesion();
+    await cerrarSesion();
     expect(identidadActual()).toBe('sin-sesion');
     expect(localStorage.getItem(claveDemo(IDS.yo))).toBeNull();
     expect(sessionStorage.getItem(claveSesion(IDS.yo, 'conversacion:c1'))).toBeNull();
@@ -200,8 +203,8 @@ describe('lecturas y conversación', () => {
 });
 
 it('resuelve quitas independientes sin reemplazar el aviso más reciente', async () => {
-  marcarGuardado('a', true);
-  marcarGuardado('b', true);
+  await marcarGuardado('a', true);
+  await marcarGuardado('b', true);
   const a = Promise.withResolvers<Resultado<EstadoGuardado>>();
   const b = Promise.withResolvers<Resultado<EstadoGuardado>>();
   const guardar = vi.fn((id: string) => id === 'a' ? a.promise : b.promise);
@@ -221,7 +224,7 @@ it('resuelve quitas independientes sin reemplazar el aviso más reciente', async
 });
 
 it('descarta una respuesta de Mis cosas al salir y volver a la misma identidad', async () => {
-  marcarGuardado('a', true);
+  await marcarGuardado('a', true);
   const peticion = Promise.withResolvers<Resultado<EstadoGuardado>>();
   const cambios = cambiosDeGuardados({ guardar: () => peticion.promise });
   const cancelar = suscribirEstado(({ miembroId }) => cambios.actualizarIdentidad(miembroId));
@@ -236,26 +239,26 @@ it('descarta una respuesta de Mis cosas al salir y volver a la misma identidad',
   cancelar();
 });
 
-it('sigue guardando, cambiando de identidad y cerrando sesión con el almacenamiento bloqueado', () => {
+it('sigue guardando, cambiando de identidad y cerrando sesión con el almacenamiento bloqueado', async () => {
   const bloqueado = () => { throw new Error('Almacenamiento bloqueado'); };
   const fallos = { getItem: bloqueado, setItem: bloqueado, removeItem: bloqueado, key: bloqueado, get length() { return bloqueado(); } };
   vi.stubGlobal('sessionStorage', fallos);
   vi.stubGlobal('localStorage', fallos);
   try {
     activarIdentidad(IDS.yo);
-    expect(marcarGuardado('fuente-local', true)).toBe(true);
+    expect(await marcarGuardado('fuente-local', true)).toBe(true);
     expect(estadoDemo().guardados).toContain('fuente-local');
     activarIdentidad(IDS.otraIdentidad);
     expect(estadoDemo().guardados).not.toContain('fuente-local');
     activarIdentidad(IDS.yo);
-    cerrarSesion();
+    await cerrarSesion();
     expect(identidadActual()).toBe('sin-sesion');
     expect(estadoDemo(IDS.yo).guardados).toEqual([]);
   } finally {
     // Vacía las operaciones pendientes de la simulación en el almacenamiento de prueba.
     vi.stubGlobal('localStorage', almacenamiento());
     activarIdentidad(IDS.yo);
-    marcarGuardado('fuente-local', false);
+    await marcarGuardado('fuente-local', false);
   }
 });
 
@@ -265,4 +268,166 @@ it('sanea campos inválidos de un estado recuperado sin perder los guardados vá
     pasosHechos: null, golpesDados: [null], notasReunion: { problema: false },
   }));
   expect(estadoDemo()).toEqual({ ...estadoInicial(IDS.yo), guardados: ['v-101'] });
+});
+
+it('excluye las contraseñas del envío nativo de Ajustes sin JavaScript', () => {
+  const form = ajustes.match(/id="clave-titulo"[^>]*>[\s\S]*?(<form[^>]*>)([\s\S]*?)<\/form>/);
+  expect(form?.[1]).toContain('method="post" action="#"');
+  const campos = form?.[2]?.match(/<input[^>]+type="password"[^>]*>/g);
+  expect(campos).toHaveLength(2);
+  expect(campos?.every((campo) => !/\sname\s*=/.test(campo))).toBe(true);
+});
+
+it('proyecta la cuenta activa en Ajustes al montar y al cambiar sin perder el borrador en otros cambios', async () => {
+  activarIdentidad(IDS.otraIdentidad);
+  const nombre = { value: '' };
+  const ofrece = { value: '' };
+  const busca = { value: '' };
+  const correo = { textContent: '' };
+  const aviso = { textContent: '' };
+  const form = Object.assign(new EventTarget(), { reset: vi.fn(), querySelector: () => aviso });
+  const campos = new Map([['#aj-nombre', nombre], ['#aj-ofrece', ofrece], ['#aj-busca', busca]]);
+  const raiz = { querySelector: (q: string) => campos.get(q) ?? correo, querySelectorAll: () => [form] };
+  montarAjustes(raiz as unknown as ParentNode);
+  expect(nombre.value).toBe(otraIdentidad.nombre);
+  expect(ofrece.value).toBe(otraIdentidad.ofrece.join(', '));
+  expect(busca.value).toBe(otraIdentidad.busca.join(', '));
+  expect(correo.textContent).toBe(otraIdentidad.correo);
+  nombre.value = 'Borrador';
+  await marcarGuardado('fuente', true);
+  expect(nombre.value).toBe('Borrador');
+
+  const submit = new Event('submit', { cancelable: true });
+  form.dispatchEvent(submit);
+  expect(submit.defaultPrevented).toBe(true);
+  expect(aviso.textContent).toContain('demostración');
+  localStorage.setItem('osa:identidad', IDS.yo);
+  window.dispatchEvent(Object.assign(new Event('storage'), { key: 'osa:identidad' }));
+  expect(nombre.value).toBe(yo.nombre);
+  expect(ofrece.value).toBe(yo.ofrece.join(', '));
+  expect(busca.value).toBe(yo.busca.join(', '));
+  expect(correo.textContent).toBe(yo.correo);
+  expect(aviso.textContent).toBe('');
+  expect(form.reset).toHaveBeenCalledTimes(2);
+});
+
+it('el chat carga el hilo de la nueva identidad y descarta eventos tardíos de la anterior', async () => {
+  const hilo = 'h-0123456789ab';
+  const url = new URL(`https://demo.test/demo/buscar/conversacion/nueva/?hilo=${hilo}`);
+  vi.stubGlobal('location', url);
+  vi.stubGlobal('requestAnimationFrame', (fn: () => void) => fn());
+  vi.stubGlobal('document', { activeElement: null, documentElement: { dataset: {} } });
+  const previo = (pregunta: string) => JSON.stringify({ y: 0, turnos: [
+    { pregunta, respuesta: 'Respuesta', fuentes: [], estado: 'fin' },
+  ] });
+  const claveCamila = claveSesion(IDS.yo, `conversacion:${hilo}`);
+  const claveTomas = claveSesion(IDS.otraIdentidad, `conversacion:${hilo}`);
+  sessionStorage.setItem(claveCamila, previo('Hilo de Camila'));
+  sessionStorage.setItem(claveTomas, previo('Hilo de Tomás'));
+
+  const visibles = new Set<{ pregunta: { textContent: string } }>();
+  const turno = () => {
+    const pregunta = { textContent: '' };
+    const respuesta = { textContent: '' };
+    const nodo = {
+      pregunta,
+      querySelector: (q: string) => q === '[data-region="pregunta"]' ? pregunta :
+        q === '[data-region="respuesta"]' ? respuesta : null,
+      remove: () => visibles.delete(nodo),
+    };
+    return nodo;
+  };
+  const form = new EventTarget();
+  const campo = { value: '' };
+  const enviar = { disabled: false };
+  const caja = Object.assign(new EventTarget(), { scrollTop: 0, scrollHeight: 300, clientHeight: 300, scrollTo: vi.fn() });
+  const historial = { append: (nodo: ReturnType<typeof turno>) => visibles.add(nodo) };
+  const plantilla = { content: { firstElementChild: { cloneNode: turno } } };
+  const elementos = new Map<string, unknown>([
+    ['[data-action="enviar"]', form], ['[data-action="pregunta"]', campo], ['[data-action="enviar-pregunta"]', enviar],
+    ['[data-region="conversacion"]', historial], ['[data-region="turno"]', plantilla], ['[data-region="desplazamiento"]', caja],
+  ]);
+  const raiz = { dataset: { conversacion: 'nueva' }, querySelector: (q: string) => elementos.get(q) ?? null };
+  const demora = Promise.withResolvers<void>();
+  const terminada = vi.fn();
+  const responder = vi.fn(async function* (_id: string, _pregunta: string, _signal: AbortSignal) {
+    try {
+      await demora.promise;
+      yield { seq: 1, tipo: 'texto', fragmento: 'Texto anterior' } as const;
+    } finally {
+      terminada();
+    }
+  });
+  montarConversacion(raiz as unknown as HTMLElement, { responder });
+  const preguntas = () => Array.from(visibles, (nodo) => nodo.pregunta.textContent);
+  expect(preguntas()).toEqual(['Hilo de Camila']);
+  campo.value = 'Pregunta pendiente';
+  form.dispatchEvent(new Event('submit', { cancelable: true }));
+  expect(preguntas()).toEqual(['Hilo de Camila', 'Pregunta pendiente']);
+  const signal = responder.mock.calls[0]?.[2];
+  campo.value = 'Borrador de Camila';
+  localStorage.setItem('osa:identidad', IDS.otraIdentidad);
+  window.dispatchEvent(Object.assign(new Event('storage'), { key: 'osa:identidad' }));
+  expect(signal?.aborted).toBe(true);
+  expect(enviar.disabled).toBe(false);
+  expect(campo.value).toBe('');
+  expect(preguntas()).toEqual(['Hilo de Tomás']);
+  demora.resolve();
+  await vi.waitFor(() => expect(terminada).toHaveBeenCalledOnce());
+  expect(preguntas()).toEqual(['Hilo de Tomás']);
+  expect(sessionStorage.getItem(claveCamila)).toBe(previo('Hilo de Camila'));
+  expect(sessionStorage.getItem(claveTomas)).toBe(previo('Hilo de Tomás'));
+
+  campo.value = 'Pregunta de Tomás';
+  form.dispatchEvent(new Event('submit', { cancelable: true }));
+  await vi.waitFor(() => expect(hilosLocales(IDS.otraIdentidad)).toEqual([{ id: hilo, titulo: 'Hilo de Tomás' }]));
+  expect(hilosLocales(IDS.yo)).toEqual([]);
+});
+
+it('serializa cambios de una misma partida bajo el bloqueo de su identidad', async () => {
+  const abrir = Promise.withResolvers<void>();
+  let cola = abrir.promise;
+  const request = vi.fn((_clave: string, operar: () => boolean) => {
+    const resultado = cola.then(operar);
+    cola = resultado.then(() => undefined);
+    return resultado;
+  });
+  vi.stubGlobal('navigator', { locks: { request } });
+  const guardado = marcarGuardado('a', true);
+  const primerPaso = marcarPrimerPaso('pp-buscar');
+  expect(estadoDemo().guardados).toEqual([]);
+  expect(request.mock.calls.map(([clave]) => clave)).toEqual([claveDemo(IDS.yo), claveDemo(IDS.yo)]);
+  localStorage.setItem(claveDemo(IDS.yo), JSON.stringify({ ...estadoDemo(), guardados: ['b'] }));
+  abrir.resolve();
+  await Promise.all([guardado, primerPaso]);
+  expect(estadoDemo()).toMatchObject({ guardados: ['b', 'a'], primerosPasos: ['pp-buscar'] });
+});
+
+it('sin Web Locks reaplica una mutación sobre el progreso escrito después de la primera lectura', async () => {
+  vi.stubGlobal('navigator', {});
+  const nativo = almacenamiento();
+  const clave = claveDemo(IDS.yo);
+  const deOtraPestaña = JSON.stringify({ ...estadoInicial(IDS.yo), guardados: ['b'] });
+  let lecturas = 0;
+  vi.stubGlobal('localStorage', {
+    ...nativo,
+    getItem(k: string) {
+      const valor = nativo.getItem(k);
+      if (k === clave && ++lecturas === 2) nativo.setItem(clave, deOtraPestaña);
+      return valor;
+    },
+  });
+  await marcarGuardado('a', true);
+  expect(estadoDemo().guardados).toEqual(['b', 'a']);
+});
+
+it('Mis cosas proyecta una sola vez el enlace al restaurar desde la caché', () => {
+  const escribir = vi.fn();
+  const enlace = { set href(valor: string) { escribir(valor); } };
+  const fila = { dataset: { guardado: IDS.fuenteHallazgo }, querySelector: () => enlace };
+  const raiz = { dataset: {}, querySelectorAll: () => [fila] };
+  montarOrigenGuardados(raiz as unknown as HTMLElement);
+  escribir.mockClear();
+  window.dispatchEvent(new Event('pageshow'));
+  expect(escribir).toHaveBeenCalledExactlyOnceWith(`/demo/contenido/${IDS.fuenteHallazgo}/`);
 });

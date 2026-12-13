@@ -7,7 +7,8 @@ import { demoReiniciando } from '../domain/escenario';
 import { IDS, rutas } from '../domain/manifiesto';
 import { clavePregunta } from './buscar';
 import { crearHilo, fuenteDesdeConversacion, leerHilo } from './enlaces';
-import { claveSesion, identidadActual, marcarPrimerPaso } from './estado-demo';
+import { claveSesion, identidadActual, marcarPrimerPaso, suscribirEstado } from './estado-demo';
+import { recordarHilo } from './hilos';
 import { accion, clonar, region, texto } from './regiones';
 import { almacenSeguro } from '../domain/almacenamiento.js';
 
@@ -74,7 +75,7 @@ export function montarConversacion(raiz: HTMLElement, datos: Pick<DatosOS, 'resp
   const espera = region(raiz, 'espera');
   const error = region(raiz, 'error');
   const plantillaFuente = region<HTMLTemplateElement>(raiz, 'fuente');
-  const miembroId = identidadActual();
+  let miembroId = identidadActual();
   const params = new URLSearchParams(location.search);
   let hilo = id === 'nueva' ? leerHilo(params.get('hilo')) : null;
   const clave = () => id === 'nueva' && !hilo ? null : claveSesion(miembroId, `conversacion:${hilo ?? id}`);
@@ -86,7 +87,6 @@ export function montarConversacion(raiz: HTMLElement, datos: Pick<DatosOS, 'resp
   const nodos: HTMLElement[] = [];
   let corriente: AbortController | undefined;
   let sigue = true;
-  let restaurada: number | undefined;
 
   const posicion = () => caja ? caja.scrollTop : window.scrollY;
   const mover = (top: number) => {
@@ -141,10 +141,12 @@ export function montarConversacion(raiz: HTMLElement, datos: Pick<DatosOS, 'resp
     });
   }
 
-  function guardar() {
+  function guardar(actualizarIndice = false) {
     const claveActual = clave();
     if (claveActual && !demoReiniciando() && !esEjemplo && identidadActual() === miembroId) {
       sesion.setItem(claveActual, JSON.stringify({ turnos, y: Math.max(0, posicion()) }));
+      const primero = turnos[0];
+      if (actualizarIndice && hilo && primero) recordarHilo(miembroId, hilo, primero.pregunta);
     }
   }
 
@@ -194,6 +196,8 @@ export function montarConversacion(raiz: HTMLElement, datos: Pick<DatosOS, 'resp
     };
     reloj();
     const intervalo = setInterval(reloj, 1000);
+    const pararReloj = () => clearInterval(intervalo);
+    signal.addEventListener('abort', pararReloj, { once: true });
     dibujar(turno, indice);
     if (seguirAlEnviar) irAlFinal();
     else actualizarDesplazamiento();
@@ -201,11 +205,12 @@ export function montarConversacion(raiz: HTMLElement, datos: Pick<DatosOS, 'resp
     try {
       let seq = -1;
       for await (const evento of datos.responder(hilo ?? id!, pregunta, signal, indice, anterior?.repetirIntento)) {
-        if (signal.aborted || evento.seq <= seq) continue;
+        if (sincronizarIdentidad(identidadActual()) || corriente !== control || signal.aborted) break;
+        if (evento.seq <= seq) continue;
         seq = evento.seq;
         if (evento.tipo === 'en_cola') texto(raiz, 'aviso', `Pregunta en cola. Posición ${evento.posicion}.`);
         if (evento.tipo === 'en_curso') {
-          marcarPrimerPaso('pp-buscar', miembroId);
+          void marcarPrimerPaso('pp-buscar', miembroId);
           texto(raiz, 'aviso', 'BenjaBot está respondiendo.');
           texto(raiz, 'duracion', `unos ${evento.duracionTipicaSeg} s`);
         }
@@ -223,7 +228,13 @@ export function montarConversacion(raiz: HTMLElement, datos: Pick<DatosOS, 'resp
     } catch {
       // El estado terminal se resuelve abajo con el texto que ya llegó.
     } finally {
-      clearInterval(intervalo);
+      pararReloj();
+      signal.removeEventListener('abort', pararReloj);
+      sincronizarIdentidad(identidadActual());
+      if (corriente === control) terminarTurno();
+    }
+
+    function terminarTurno() {
       corriente = undefined;
       if (turno.estado === 'en-curso') {
         turno = { ...turno, estado: signal.aborted ? 'detenido' : 'fallo' };
@@ -234,12 +245,13 @@ export function montarConversacion(raiz: HTMLElement, datos: Pick<DatosOS, 'resp
       if (detener) detener.hidden = true;
       if (espera) espera.hidden = true;
       presentar(turno, true);
-      guardar();
+      guardar(true);
     }
   }
 
   form.addEventListener('submit', (evento) => {
     evento.preventDefault();
+    if (sincronizarIdentidad(identidadActual())) return;
     const pregunta = campo.value.trim();
     if (!pregunta || corriente) return;
     campo.value = '';
@@ -247,6 +259,7 @@ export function montarConversacion(raiz: HTMLElement, datos: Pick<DatosOS, 'resp
   });
   detener?.addEventListener('click', () => corriente?.abort());
   reintentar?.addEventListener('click', () => {
+    if (sincronizarIdentidad(identidadActual())) return;
     const turno = turnos.at(-1);
     if (turno?.estado === 'fallo' && turno.reintentable !== false) {
       campo.focus({ preventScroll: true });
@@ -254,31 +267,48 @@ export function montarConversacion(raiz: HTMLElement, datos: Pick<DatosOS, 'resp
     }
   });
   window.addEventListener('pagehide', () => {
+    if (identidadActual() !== miembroId) return;
     if (corriente) {
       corriente.abort();
       const ultimo = turnos.at(-1);
       if (ultimo?.estado === 'en-curso') ultimo.estado = 'detenido';
     }
-    guardar();
+    guardar(Boolean(corriente));
   });
-  const claveActual = clave();
-  if (!esEjemplo && claveActual) {
-    const anterior = sesion.leerJson(claveActual, esHistorial);
-    if (anterior) {
-      turnos = anterior.turnos.map((turno) => turno.estado === 'en-curso' ? { ...turno, estado: 'detenido' } : turno);
-      restaurada = anterior.y;
-    }
-  }
-  turnos.forEach(dibujar);
-  const ultimo = turnos.at(-1);
-  if (ultimo) presentar(ultimo, false);
-  if (restaurada !== undefined) {
-    const y = restaurada;
-    requestAnimationFrame(() => {
-      mover(y);
+  function cargarHistorial() {
+    const claveActual = clave();
+    const anterior = !esEjemplo && claveActual ? sesion.leerJson(claveActual, esHistorial) : undefined;
+    turnos = anterior?.turnos.map((turno) => turno.estado === 'en-curso' ? { ...turno, estado: 'detenido' } : turno) ?? [];
+    nodos.forEach((nodo) => nodo.remove());
+    nodos.length = 0;
+    turnos.forEach(dibujar);
+    presentar(turnos.at(-1) ?? { pregunta: '', respuesta: '', fuentes: [], estado: 'en-curso' }, false);
+    const cargados = turnos;
+    if (anterior) requestAnimationFrame(() => {
+      if (turnos !== cargados || corriente) return;
+      mover(anterior.y);
       actualizarDesplazamiento();
     });
-  } else actualizarDesplazamiento();
+    else actualizarDesplazamiento();
+  }
+
+  function sincronizarIdentidad(nueva: string) {
+    if (miembroId === nueva) return false;
+    corriente?.abort();
+    corriente = undefined;
+    miembroId = nueva;
+    campo!.value = '';
+    if (enviar) enviar.disabled = false;
+    if (detener) detener.hidden = true;
+    if (espera) espera.hidden = true;
+    texto(raiz, 'aviso', '');
+    mover(0);
+    cargarHistorial();
+    return true;
+  }
+
+  cargarHistorial();
+  suscribirEstado(({ miembroId: actual }) => sincronizarIdentidad(actual));
   raiz.dataset['montado'] = 'true';
   if (id === 'nueva' && hilo && turnos.length === 0) {
     const pendiente = clavePregunta(miembroId, hilo);

@@ -283,4 +283,27 @@ const vistaPorDefecto = rutas.misCosas('guardados');
   @media (min-width: 900px) {
     .aviso-quitar { bottom: var(--e-6); }
   }
+
+  @media (min-width: 1100px) {
+    :global(.encabezado):has(+ .panel) { margin-bottom: var(--e-4); }
+    :global(.encabezado):has(+ .panel) :global(.encabezado__titulo) { font-weight: var(--peso-titulo); }
+    .panel { max-width: none; }
+    .panel :global(p) { max-width: 68ch; }
+    .vacio__titulo { font-family: var(--fuente-titulo); font-weight: var(--peso-titulo); font-size: var(--texto-xl); }
+    .nota__meta, .panel :global(.ff__meta), .panel :global(.pestana__cuenta) { font-size: var(--texto-sm); }
+    .lista {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--e-3);
+    }
+    .nota, .panel .lista > :global([data-guardado]) {
+      min-width: 0;
+      padding: var(--e-3);
+      border: 1px solid transparent;
+      border-radius: var(--r-tarjeta);
+      background: var(--cristal-tarjeta);
+      box-shadow: var(--cristal-luz), var(--cristal-sombra);
+    }
+    .nota + .nota { box-shadow: var(--cristal-luz), var(--cristal-sombra); }
+  }
 </style>

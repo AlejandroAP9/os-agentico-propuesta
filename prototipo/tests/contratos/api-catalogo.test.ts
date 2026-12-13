@@ -2,6 +2,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fuentes, miembros, otraIdentidad, yo } from '../../src/data/catalogo';
 import type { Resultado, TipoFuente } from '../../src/domain/contratos';
 import { cursorDePagina, IDS, paginaDeCursor, POR_PAGINA } from '../../src/domain/manifiesto';
+import { GET as getContenidos } from '../../src/pages/api/contenidos';
+import { GET as getMiembros } from '../../src/pages/api/miembros';
 import { GET as getRanking } from '../../src/pages/api/ranking';
 import {
   buscarContenidos, buscarMiembros, confirmarGuardado, consultarRanking, indiceFuente, palabras,
@@ -199,4 +201,15 @@ describe('parámetros y escenarios de lectura', () => {
       expect(vi.getTimerCount()).toBe(0);
     }
   });
+});
+
+it.each([
+  [getContenidos, 'contenidos/?tipo=inventado'],
+  [getMiembros, 'miembros/?cursor=p0'],
+  [getRanking, 'ranking/?periodo=inventado'],
+] as const)('responde 400 ante parámetros de lectura inválidos en %s', async (leer, consulta) => {
+  const url = new URL(`https://example.test/api/${consulta}`);
+  const respuesta = await leer({ url, request: new Request(url) });
+  expect(respuesta.status).toBe(400);
+  expect(await respuesta.json()).toMatchObject({ ok: false, fallo: { codigo: 'invalido', reintentable: false } });
 });

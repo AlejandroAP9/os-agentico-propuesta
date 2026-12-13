@@ -1,10 +1,10 @@
 /** Estado compartido por las islas. Véase docs/islas.md. */
-import type { EstadoDemo, Id, Jefe, NotasReunion } from '../domain/contratos';
+import type { EstadoDemo, Id, Jefe, Mision, NotasReunion } from '../domain/contratos';
 import { estadoInicial, completarGolpesDeDemo } from '../data/progreso-demo';
 import { almacenSeguro } from '../domain/almacenamiento.js';
 import { identificador, listaDe, numeroNoNegativo, objeto } from '../domain/validacion';
 import { IDS } from '../domain/manifiesto';
-import { CLAVE_ESCENARIO } from '../domain/escenario';
+import { CLAVE_ESCENARIO, demoReiniciando } from '../domain/escenario';
 import { proyectarJefe, xpDeJefe } from '../domain/progreso';
 
 const local = almacenSeguro('localStorage');
@@ -50,14 +50,40 @@ function notificar() {
   window.dispatchEvent(new Event(cambio));
 }
 
+async function conBloqueo<T>(id: Id, operar: () => T): Promise<T> {
+  const bloqueos = globalThis.navigator?.locks;
+  if (!bloqueos) return operar();
+  let dentro = false;
+  try {
+    return await bloqueos.request(claveDemo(id), () => {
+      dentro = true;
+      return operar();
+    });
+  } catch (error) {
+    if (dentro) throw error;
+    return operar();
+  }
+}
+
 function cambiar(actualizar: (estado: EstadoDemo) => EstadoDemo, id = identidadActual()) {
-  if (id === salida || id !== identidadActual()) return false;
-  const anterior = estadoDemo(id);
-  const nuevo = actualizar(anterior);
-  if (nuevo === anterior) return false;
-  local.setItem(claveDemo(id), JSON.stringify(nuevo));
-  notificar();
-  return true;
+  return conBloqueo(id, () => {
+    if (id === salida || id !== identidadActual() || demoReiniciando()) return false;
+    const clave = claveDemo(id);
+    const version = local.getItem(clave);
+    const anterior = estadoDemo(id);
+    let nuevo = actualizar(anterior);
+    // Sin Web Locks, reaplicamos el cambio sobre la última versión visible.
+    // localStorage no ofrece compare-and-swap: aún puede haber una carrera antes de setItem.
+    if (local.getItem(clave) !== version) {
+      const reciente = estadoDemo(id);
+      nuevo = actualizar(reciente);
+      if (nuevo === reciente) return false;
+    } else if (nuevo === anterior) return false;
+    if (id !== identidadActual()) return false;
+    local.setItem(clave, JSON.stringify(nuevo));
+    notificar();
+    return true;
+  });
 }
 
 export function suscribirEstado(fn: (estado: EstadoDemo) => void) {
@@ -81,8 +107,19 @@ function marcar(lista: Id[], id: Id, activo: boolean) {
   return activo ? [...lista, id] : lista.filter((valor) => valor !== id);
 }
 
-export function marcarPaso(id: Id, hecho: boolean) {
-  return cambiar((e) => ({ ...e, pasosHechos: marcar(e.pasosHechos, id, hecho) }));
+export async function marcarPaso(id: Id, hecho: boolean, mision: Pick<Mision, 'id' | 'xp'> & { pasos: readonly { id: Id }[] }) {
+  let completada = false;
+  const aplicado = await cambiar((e) => {
+    completada = false;
+    if (e.misionesHechas.includes(mision.id)) return e;
+    const pasosHechos = marcar(e.pasosHechos, id, hecho);
+    completada = hecho && mision.pasos.every((paso) => pasosHechos.includes(paso.id));
+    if (completada) return {
+      ...e, pasosHechos, misionesHechas: [...e.misionesHechas, mision.id], xpGanada: e.xpGanada + mision.xp,
+    };
+    return pasosHechos === e.pasosHechos ? e : { ...e, pasosHechos };
+  });
+  return { aplicado, completada: aplicado && completada };
 }
 
 export function marcarPrimerPaso(id: 'pp-buscar' | 'pp-guardar' | 'pp-roadmap', miembroId = identidadActual()) {
@@ -97,12 +134,6 @@ export function marcarGuardado(id: Id, activo: boolean, miembroId = identidadAct
 
 export function cerrarWrapped() {
   return cambiar((e) => ({ ...e, wrappedCerrado: true }));
-}
-
-export function marcarMision(id: Id, xp: number) {
-  return cambiar((e) => e.misionesHechas.includes(id) ? e : {
-    ...e, misionesHechas: [...e.misionesHechas, id], xpGanada: e.xpGanada + xp,
-  });
 }
 
 export function progresoJefe(jefe: Jefe, estado = estadoDemo()) {
@@ -145,7 +176,7 @@ export function aplicarGolpe(estado: EstadoDemo, jefe: Jefe, id: Id, evidencia: 
   return { ...nuevo, xpGanada: estado.xpGanada + xpDeJefe(jefe, progresoJefe(jefe, nuevo)) };
 }
 
-export function darGolpe(jefe: Jefe, id: Id, evidencia: EvidenciaGolpe): boolean {
+export function darGolpe(jefe: Jefe, id: Id, evidencia: EvidenciaGolpe) {
   return cambiar((estado) => aplicarGolpe(estado, jefe, id, evidencia));
 }
 
@@ -171,11 +202,13 @@ export function vigilarSalida(alSalir: () => void) {
 
 export function cerrarSesion() {
   const id = identidadActual();
-  if (id === salida) return;
-  local.limpiar(clavesDeIdentidad(id));
-  limpiarPestaña(id);
-  local.setItem(identidad, `${salida}:${id}`);
-  notificar();
+  return conBloqueo(id, () => {
+    if (id === salida || id !== identidadActual()) return;
+    local.limpiar(clavesDeIdentidad(id));
+    limpiarPestaña(id);
+    local.setItem(identidad, `${salida}:${id}`);
+    notificar();
+  });
 }
 
 export function entrarDemo(identidadId: Id): boolean {

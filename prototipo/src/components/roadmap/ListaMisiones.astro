@@ -162,4 +162,8 @@ const jefeQueDesbloquea = (id: string) =>
     font-size: var(--texto-sm); font-weight: 500; white-space: nowrap;
   }
   @media (prefers-reduced-motion: reduce) { .mision__chevron { transition: none; } }
+  /* Compu: con puntero fino, los pasos se compactan (objetivo de 36 px, sobre el mínimo de 24 de WCAG 2.2). */
+  @media (min-width: 1100px) and (pointer: fine) {
+    .paso__etiqueta { min-height: 36px; padding-block: var(--e-1); }
+  }
 </style>

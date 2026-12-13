@@ -5,6 +5,7 @@ import { cursorDePagina, paginaDeCursor, POR_PAGINA, rutas } from '../domain/man
 import { claveSesion, identidadActual } from './estado-demo';
 import { accion, clonar, falloLectura, lecturas, region, regiones, texto, urlDeVista } from './regiones';
 import { almacenSeguro } from '../domain/almacenamiento.js';
+import { tonoDe } from '../domain/tono';
 
 const sesion = almacenSeguro('sessionStorage');
 
@@ -63,6 +64,8 @@ export function montarRadar(raiz: HTMLElement, datos: Pick<DatosOS, 'miembros'>)
           enlace.href = rutas.miembro(miembro.id);
           enlace.textContent = miembro.nombre;
         }
+        texto(item, 'iniciales', miembro.iniciales);
+        region(item, 'avatar')?.style.setProperty('--tono', String(tonoDe(miembro.nombre)));
         texto(item, 'rol', miembro.rol ?? '');
         texto(item, 'ofrece', miembro.ofrece.join(', '));
         texto(item, 'busca', miembro.busca.join(', '));

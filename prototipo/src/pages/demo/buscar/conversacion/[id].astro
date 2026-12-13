@@ -457,26 +457,32 @@ const estilo = [
   }
 
   @media (min-width: 1100px) {
-    .pagina { grid-template-columns: 260px minmax(0, 760px); justify-content: start; gap: var(--e-10); }
+    .pagina { grid-template-columns: minmax(13rem, 0.36fr) minmax(0, 1fr); gap: var(--e-6); }
     .otras {
       display: grid; align-content: start; gap: var(--e-2); position: sticky; top: calc(var(--cabecera) + var(--e-6));
       align-self: start; padding-block-start: var(--e-4); max-height: calc(100dvh - var(--cabecera) - var(--e-8)); overflow: auto;
     }
     .otras__cabecera { display: flex; align-items: center; justify-content: space-between; gap: var(--e-2); }
-    .otras__titulo { font: 600 var(--texto-sm) var(--fuente-ui); color: var(--texto-1); letter-spacing: 0; }
+    .otras__titulo { font: 400 var(--texto-lg) var(--fuente-titulo); color: var(--texto-1); letter-spacing: 0; }
     .otras__nueva {
       display: inline-flex; align-items: center; gap: var(--e-1); min-height: var(--tactil); padding: 0 var(--e-2);
       color: var(--verde-texto); font: 500 var(--texto-sm) var(--fuente-ui); text-decoration: none; border-radius: var(--r-control);
     }
     .otras__lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
     .otra {
-      display: grid; gap: 2px; padding: var(--e-2) var(--e-3); border-radius: var(--r-control); text-decoration: none;
+      display: grid; gap: 2px; min-height: var(--tactil); padding: var(--e-2) var(--e-3);
+      border-radius: var(--r-control); text-decoration: none;
       border-inline-start: 2px solid transparent;
     }
     .otra:hover { background: var(--superficie-2); }
     .otra[aria-current='page'] { background: var(--superficie-2); border-inline-start-color: var(--verde); }
     .otra__titulo { color: var(--texto-0); font-size: var(--texto-sm); font-weight: 500; }
-    .otra__meta { color: var(--texto-2); font-size: var(--texto-xs); }
-    .conv__titulo { font-size: var(--texto-2xl); }
+    .otra__meta { color: var(--texto-2); }
+    .otra__meta, .conv__meta, .modelo__leyenda, .modelo__detalle, .turno__hora, .fuentes-zona__titulo,
+    .cita__meta, .valorar__gracias, .conv__aviso, .compositor__pista { font-size: var(--texto-sm); }
+    .modelo__opcion, .valorar__boton { min-height: var(--tactil); }
+    .valorar__boton { min-width: var(--tactil); }
+    .conv p { max-width: 68ch; }
+    .conv__titulo { font-size: var(--texto-2xl); font-weight: var(--peso-titulo); }
   }
 </style>

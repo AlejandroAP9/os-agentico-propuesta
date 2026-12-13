@@ -11,6 +11,7 @@ import ProyeccionJefes from '../../../../components/roadmap/ProyeccionJefes.astr
 import { plan, ranking } from '../../../../data/catalogo';
 import { IDS, rutas } from '../../../../domain/manifiesto';
 import { puesto, puntos } from '../../../../domain/formato';
+import { tonoDe } from '../../../../domain/tono';
 
 const r = ranking('30d');
 const periodos = [
@@ -21,6 +22,7 @@ const periodos = [
 const jefe = plan.jefes.find((j) => j.id === IDS.jefe);
 ---
 <Demo titulo="Ranking" destino="comunidad" volver={{ ruta: rutas.comunidad(), texto: 'Comunidad' }}>
+  <div class="rk">
   <Encabezado titulo="Ranking" descripcion="Puntos ganados en la comunidad. Tu puesto se ve siempre al pie de la tabla." />
 
   <div class="ranking" data-isla="ranking">
@@ -53,7 +55,10 @@ const jefe = plan.jefes.find((j) => j.id === IDS.jefe);
               {r.top.map((f) => (
                 <tr>
                   <td class="col-puesto" data-region="puesto">{puesto(f.puesto)}</td>
-                  <td class="col-nombre"><a data-region="enlace" href={rutas.miembro(f.miembroId)}>{f.nombre}</a></td>
+                  <td class="col-nombre"><div class="miembro">
+                    <span class="av" data-region="avatar" style={`--tono:${tonoDe(f.nombre)}`} aria-hidden="true"><span data-region="iniciales">{f.iniciales}</span></span>
+                    <a data-region="enlace" href={rutas.miembro(f.miembroId)}>{f.nombre}</a>
+                  </div></td>
                   <td class="col-puntos" data-region="puntos">{puntos(f.puntos)}</td>
                 </tr>
               ))}
@@ -61,7 +66,8 @@ const jefe = plan.jefes.find((j) => j.id === IDS.jefe);
             <tfoot>
               <tr class="tu-fila" data-region="tu-fila">
                 <td class="col-puesto" data-region="puesto">{puesto(r.tuFila.puesto)}</td>
-                <td class="col-nombre"><div class="tu-fila__nombre">
+                <td class="col-nombre"><div class="tu-fila__nombre miembro">
+                  <span class="av" data-region="avatar" style={`--tono:${tonoDe(r.tuFila.nombre)}`} aria-hidden="true"><span data-region="iniciales">{r.tuFila.iniciales}</span></span>
                   <a data-region="enlace" href={rutas.perfil()}>{r.tuFila.nombre}</a>
                   <span class="tu-fila__tu">Tú</span>
                   {jefe && (
@@ -77,7 +83,10 @@ const jefe = plan.jefes.find((j) => j.id === IDS.jefe);
           <template data-region="fila">
             <tr>
               <td class="col-puesto" data-region="puesto"></td>
-              <td class="col-nombre"><a data-region="enlace"></a></td>
+              <td class="col-nombre"><div class="miembro">
+                <span class="av" data-region="avatar" aria-hidden="true"><span data-region="iniciales"></span></span>
+                <a data-region="enlace"></a>
+              </div></td>
               <td class="col-puntos" data-region="puntos"></td>
             </tr>
           </template>
@@ -85,6 +94,7 @@ const jefe = plan.jefes.find((j) => j.id === IDS.jefe);
       </div>
       <p data-region="aviso" role="status" class="solo-lectores"></p>
     </div>
+  </div>
   </div>
   <ProyeccionJefes />
 </Demo>
@@ -96,36 +106,70 @@ const jefe = plan.jefes.find((j) => j.id === IDS.jefe);
 <style>
   .ranking { display: grid; gap: var(--e-4); min-width: 0; }
   .periodos {
-    display: inline-flex; gap: var(--e-1); padding: var(--e-1); border-radius: var(--r-control);
-    background: var(--superficie-1); border: 1px solid var(--linea); justify-self: start; max-width: 100%;
+    display: inline-flex; gap: var(--e-1); padding: 5px; border-radius: var(--r-total);
+    background: var(--cristal-tarjeta); border: 1px solid transparent; justify-self: start; max-width: 100%;
+    box-shadow: var(--cristal-luz), var(--cristal-sombra);
   }
   .periodo {
-    min-height: 40px; padding: 0 var(--e-4); border: 0; border-radius: 8px; background: transparent;
+    min-height: 40px; padding: 0 var(--e-4); border: 0; border-radius: var(--r-total); background: transparent;
     color: var(--texto-1); font: 500 var(--texto-sm) var(--fuente-ui); white-space: nowrap; cursor: pointer;
   }
   .periodo:hover { color: var(--texto-0); }
-  .periodo[aria-selected='true'] { background: var(--superficie-3); color: var(--texto-0); box-shadow: inset 0 -2px 0 var(--verde); }
+  .periodo[aria-selected='true'] {
+    color: var(--texto-0);
+    background: linear-gradient(180deg, rgb(236 255 244 / 0.14), rgb(236 255 244 / 0) 55%), linear-gradient(180deg, rgb(20 196 87 / 0.26), rgb(20 196 87 / 0.1));
+    box-shadow: inset 0 0 0 1px rgb(95 217 138 / 0.3), inset 0 1px 0 rgb(236 255 244 / 0.28), 0 6px 16px -8px rgb(20 196 87 / 0.6);
+  }
   .panel { min-width: 0; }
-  .tabla { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; table-layout: fixed; }
+  .tabla { width: 100%; border-collapse: separate; border-spacing: 0 6px; font-variant-numeric: tabular-nums; table-layout: fixed; }
   .tabla th {
     text-align: left; font: 500 var(--texto-xs) var(--fuente-ui); color: var(--texto-2);
     padding: var(--e-2) var(--e-2); border-bottom: 1px solid var(--linea-fuerte);
   }
-  .tabla td { padding: 0 var(--e-2); height: 52px; border-bottom: 1px solid var(--linea); vertical-align: middle; }
-  .col-puesto { width: 4.5rem; font-family: var(--fuente-cifras); color: var(--texto-1); }
-  .col-puntos { width: 7.5rem;  font-family: var(--fuente-cifras); color: var(--texto-0); white-space: nowrap; }
+  .tabla td {
+    padding: 0 var(--e-2); height: 60px; vertical-align: middle;
+    background: var(--cristal-relleno), var(--cristal-fondo); border-block: 1px solid rgb(236 255 244 / 0.07);
+  }
+  .tabla tbody td { border-top-color: rgb(236 255 244 / 0.13); }
+  .tabla td:first-child { border-left: 1px solid var(--linea); border-radius: var(--r-control) 0 0 var(--r-control); padding-left: var(--e-3); }
+  .tabla td:last-child { border-right: 1px solid var(--linea); border-radius: 0 var(--r-control) var(--r-control) 0; padding-right: var(--e-3); }
+  .miembro { display: flex; align-items: center; gap: var(--e-3); min-width: 0; }
+  .av {
+    flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+    background:
+      radial-gradient(circle at 30% 25%, hsl(var(--tono, 152) 60% 62% / 0.55), transparent 60%),
+      linear-gradient(140deg, hsl(var(--tono, 152) 45% 34%), hsl(calc(var(--tono, 152) + 25) 50% 18%));
+    box-shadow: 0 0 0 2px var(--fondo), 0 0 0 3.5px rgb(242 246 244 / 0.2);
+    font: 600 0.85rem var(--fuente-ui); letter-spacing: 0.01em; color: #fff; text-shadow: 0 1px 2px rgb(0 0 0 / 0.45);
+  }
+  /* Podio: oro, plata y bronce; corona sobre el primero. */
+  tbody tr:nth-child(-n + 3) td { background: var(--relieve), color-mix(in srgb, var(--podio) 9%, var(--superficie-1)); border-color: color-mix(in srgb, var(--podio) 35%, transparent); }
+  tbody tr:nth-child(1) { --podio: var(--oro); }
+  tbody tr:nth-child(2) { --podio: #c9d2ce; }
+  tbody tr:nth-child(3) { --podio: #e0965a; }
+  tbody tr:nth-child(-n + 3) .av { box-shadow: 0 0 0 2px var(--fondo), 0 0 0 3.5px var(--podio); }
+  tbody tr:nth-child(1) td { box-shadow: 0 10px 36px -18px rgb(255 200 61 / 0.6); }
+  tbody tr:nth-child(1) .av { position: relative; }
+  tbody tr:nth-child(1) .av::after {
+    content: ''; position: absolute; top: -13px; left: 50%; width: 20px; height: 14px; transform: translateX(-50%);
+    background: var(--oro); clip-path: polygon(0 100%, 0 25%, 25% 60%, 50% 0, 75% 60%, 100% 25%, 100% 100%);
+  }
+  .col-puesto { width: 4.5rem; font-family: var(--fuente-titulo); font-size: var(--texto-lg); color: var(--texto-2); font-weight: 500; }
+  .col-puntos { width: 7.5rem; font-family: var(--fuente-ui); font-variant-numeric: tabular-nums; color: var(--texto-0); font-weight: 600; white-space: nowrap; }
   .tabla .col-puntos { text-align: right; }
   .col-nombre { overflow: hidden; }
   .col-nombre a {
     display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--texto-0);
-    text-decoration: none; font-weight: 500; line-height: 52px;
+    text-decoration: none; font-weight: 600; line-height: 60px;
   }
   .col-nombre a:hover { color: var(--verde-texto); text-decoration: underline; }
-  tbody tr:nth-child(-n + 3) .col-puesto { color: var(--oro); font-weight: 600; }
+  tbody tr:nth-child(-n + 3) .col-puesto { color: var(--podio); font-size: var(--texto-xl);  font-weight: 600; }
+  tbody tr:nth-child(1) .col-puntos { color: #ffd36b; }
   /* Tu fila siempre a la vista: pegada al pie, sobre la barra inferior en celular (P31). */
   .tu-fila td {
-    position: sticky; bottom: calc(var(--barra-inferior) + env(safe-area-inset-bottom, 0px)); z-index: 1;
-    background: color-mix(in srgb, var(--verde) 14%, var(--superficie-1)); border-top: 2px solid var(--verde-borde); border-bottom: 0;
+    position: sticky; bottom: calc(var(--barra-inferior) + var(--e-6) + env(safe-area-inset-bottom, 0px)); z-index: 1;
+    background: color-mix(in srgb, var(--verde) 16%, var(--superficie-1)); border-color: var(--verde-borde);
+    box-shadow: 0 -10px 30px -12px rgb(20 196 87 / 0.35);
   }
   @media (min-width: 900px) { .tu-fila td { bottom: 0; } }
   .tu-fila__nombre { display: flex; align-items: center; gap: var(--e-2); min-width: 0; }
@@ -137,8 +181,7 @@ const jefe = plan.jefes.find((j) => j.id === IDS.jefe);
   .tu-fila__tu { border: 1px solid var(--verde-borde); color: var(--verde-texto); }
   .insignia { border: 1px solid var(--oro-borde); color: var(--oro); background: var(--oro-suave); }
   .insignia[data-bloqueada='si'] { display: none; }
-  .tu-fila td:first-child { border-radius: var(--r-control) 0 0 var(--r-control); }
-  .tu-fila td:last-child { border-radius: 0 var(--r-control) var(--r-control) 0; }
+  .tu-fila .av { box-shadow: 0 0 0 2px var(--fondo), 0 0 0 3.5px var(--verde); }
   .error { display: flex; gap: var(--e-3); padding: var(--e-4); border: 1px solid var(--aviso); border-radius: var(--r-control); background: var(--aviso-suave); }
   .error[hidden] { display: none; }
   .error > :global(svg) { color: var(--aviso); flex: none; }
@@ -149,8 +192,26 @@ const jefe = plan.jefes.find((j) => j.id === IDS.jefe);
     color: var(--texto-0); font: 500 var(--texto-sm) var(--fuente-ui); cursor: pointer;
   }
   @media (max-width: 480px) {
-    .col-puesto { width: 3.75rem; }
+    .col-puesto { width: 3rem; }
+    .av { width: 34px; height: 34px; font-size: 0.8rem; }
+    .miembro { gap: var(--e-2); }
     .col-puntos { width: 6.5rem; }
     .tu-fila .insignia { display: none; }
   }
+  /* Compu: el título y los periodos a la izquierda, la tabla a la derecha; todo en una pantalla. */
+  @media (min-width: 1100px) {
+    .rk {
+      display: grid; grid-template-columns: minmax(15rem, 20rem) minmax(0, 1fr);
+      grid-template-areas: 'cab tabla' 'periodos tabla' '. tabla';
+      grid-template-rows: auto auto 1fr; gap: var(--e-5) var(--e-10); align-items: start;
+    }
+    .rk > :global(:first-child) { grid-area: cab; margin-bottom: 0; }
+    .ranking { display: contents; }
+    .periodos { grid-area: periodos; }
+    .panel { grid-area: tabla; }
+    .tabla td { height: 52px; }
+    .col-nombre a { line-height: 52px; }
+    .tabla .av { width: 34px; height: 34px; }
+  }
+  .panel > [data-region='aviso'] { margin-top: var(--e-2); font-size: var(--texto-xs); color: var(--texto-2); }
 </style>

@@ -167,7 +167,7 @@ const progreso = progresoMarco(estadoInicial(yo.id));
           </a>
         )}
 
-        <main id="contenido" tabindex="-1" class:list={['contenido', `contenido--${ancho}`]}>
+        <main id="contenido" tabindex="-1" class:list={['contenido', 'entrada-suave', `contenido--${ancho}`]}>
           <slot />
         </main>
       </div>
@@ -233,11 +233,10 @@ const progreso = progresoMarco(estadoInicial(yo.id));
     text-decoration: none;
   }
   .marca__nombre {
-    font-family: var(--fuente-display);
-    font-stretch: 122%;
-    font-weight: 800;
-    font-size: 1.0625rem;
-    letter-spacing: -0.015em;
+    font-family: var(--fuente-titulo);
+    font-weight: 400;
+    font-size: 1.5rem;
+    letter-spacing: 0;
     white-space: nowrap;
   }
 
@@ -262,10 +261,11 @@ const progreso = progresoMarco(estadoInicial(yo.id));
     padding: 0 var(--margen-pantalla);
     padding-top: env(safe-area-inset-top);
     box-sizing: content-box;
-    background: rgb(10 13 12 / 0.92);
-    border-bottom: 1px solid var(--linea);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
+    background: var(--cristal-relleno), rgb(7 10 9 / 0.55);
+    border-bottom: 1px solid rgb(236 255 244 / 0.07);
+    box-shadow: inset 0 -1px 0 rgb(0 0 0 / 0.3);
+    -webkit-backdrop-filter: var(--cristal-desenfoque);
+    backdrop-filter: var(--cristal-desenfoque);
   }
   .cabecera__inicio {
     min-width: 0;
@@ -304,12 +304,13 @@ const progreso = progresoMarco(estadoInicial(yo.id));
     gap: var(--e-2);
     min-height: var(--tactil);
     padding: 0 var(--e-3);
-    border-radius: var(--r-control);
+    border-radius: var(--r-total);
     color: var(--texto-1);
     font-size: var(--texto-sm);
     font-weight: 500;
     text-decoration: none;
     white-space: nowrap;
+    transition: background-color var(--dur-rapida) var(--curva), color var(--dur-rapida) var(--curva);
   }
   .cabecera__estado {
     display: inline-flex;
@@ -331,8 +332,11 @@ const progreso = progresoMarco(estadoInicial(yo.id));
   .cabecera__perfil:focus-visible {
     border-radius: 50%;
   }
+  .cabecera__perfil :global(.avatar) {
+    --tam: 34px !important;
+  }
   .cabecera__perfil[aria-current='page'] :global(.avatar) {
-    border-color: var(--verde);
+    box-shadow: 0 0 0 2px var(--fondo), 0 0 0 3.5px var(--verde);
   }
 
   /* ---------- Franja en vivo ---------- */
@@ -345,14 +349,16 @@ const progreso = progresoMarco(estadoInicial(yo.id));
     gap: var(--e-2);
     min-height: var(--tactil);
     padding: 0 var(--margen-pantalla);
-    background: var(--superficie-1);
-    border-bottom: 1px solid var(--linea);
+    background: linear-gradient(90deg, rgb(255 119 126 / 0.1), rgb(255 119 126 / 0.02) 60%, transparent), rgb(9 12 11 / 0.8);
+    border-bottom: 1px solid rgb(255 119 126 / 0.14);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: blur(18px) saturate(160%);
     color: var(--texto-1);
     font-size: var(--texto-sm);
     text-decoration: none;
   }
   .franja:hover {
-    background: var(--superficie-2);
+    background: linear-gradient(90deg, rgb(255 119 126 / 0.16), rgb(255 119 126 / 0.04) 60%, transparent), rgb(9 12 11 / 0.85);
   }
   .franja:focus-visible {
     border-radius: 0;
@@ -363,6 +369,16 @@ const progreso = progresoMarco(estadoInicial(yo.id));
     height: 8px;
     border-radius: 50%;
     background: var(--en-vivo);
+    box-shadow: 0 0 0 0 rgb(255 119 126 / 0.6);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .punto-en-vivo {
+      animation: latido-marco 2s var(--curva) infinite;
+    }
+  }
+  @keyframes latido-marco {
+    70% { box-shadow: 0 0 0 7px rgb(255 119 126 / 0); }
+    100% { box-shadow: 0 0 0 0 rgb(255 119 126 / 0); }
   }
   .barra__punto {
     position: absolute;
@@ -393,7 +409,7 @@ const progreso = progresoMarco(estadoInicial(yo.id));
     width: 100%;
     margin-inline: auto;
     padding: var(--e-6) var(--margen-pantalla);
-    padding-bottom: calc(var(--barra-inferior) + env(safe-area-inset-bottom) + var(--e-8));
+    padding-bottom: calc(var(--barra-inferior) + env(safe-area-inset-bottom) + var(--e-12));
   }
   .contenido:focus {
     outline: none;
@@ -410,22 +426,42 @@ const progreso = progresoMarco(estadoInicial(yo.id));
   }
 
   /* ---------- Barra inferior (celular) ---------- */
+  /* Barra inferior: una píldora de vidrio que flota sobre el contenido. */
   .barra {
     position: fixed;
-    inset: auto 0 0;
+    inset: auto var(--e-3) calc(var(--e-3) + env(safe-area-inset-bottom));
     z-index: var(--z-barra);
-    background: rgb(14 19 17 / 0.96);
-    border-top: 1px solid var(--linea);
-    padding-bottom: env(safe-area-inset-bottom);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
+    isolation: isolate;
+    border-radius: 28px;
+    background: var(--cristal-relleno), var(--cristal-velo);
+    border: 1px solid transparent;
+    box-shadow: var(--cristal-luz), 0 22px 44px -14px rgb(0 0 0 / 0.85), 0 2px 8px rgb(0 0 0 / 0.4);
+    -webkit-backdrop-filter: var(--cristal-desenfoque);
+    backdrop-filter: var(--cristal-desenfoque);
+  }
+  /* Filo de luz del cristal (arriba a la izquierda, champaña abajo a la derecha). */
+  .barra::before,
+  .lateral::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    z-index: -1;
+    border-radius: inherit;
+    padding: 1px;
+    background: var(--cristal-filo);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
   }
   .barra__lista {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    /* «Comunidad» es la etiqueta más larga: su columna es más ancha para que la lente la contenga entera. */
+    grid-template-columns: 0.9fr 0.95fr 1.05fr 1.3fr 0.8fr;
+    gap: 2px;
     height: var(--barra-inferior);
     margin: 0;
-    padding: 0 var(--e-1);
+    padding: 6px;
     list-style: none;
   }
   .barra__item {
@@ -436,11 +472,14 @@ const progreso = progresoMarco(estadoInicial(yo.id));
     justify-content: center;
     gap: 3px;
     height: 100%;
-    min-width: var(--tactil);
+    border-radius: 22px;
     color: var(--texto-2);
-    font-size: var(--texto-xs);
+    transition: color var(--dur-rapida) var(--curva), background-color var(--dur-media) var(--curva-suave);
+    min-width: 0;
+    padding-inline: 4px;
+    font-size: 0.71875rem;
     font-weight: 500;
-    letter-spacing: -0.005em;
+    letter-spacing: 0;
     line-height: 1;
     text-decoration: none;
     white-space: nowrap;
@@ -449,26 +488,22 @@ const progreso = progresoMarco(estadoInicial(yo.id));
   .barra__item:hover {
     color: var(--texto-1);
   }
+  /* La lente: una gota de cristal esmeralda bajo el destino actual. */
   .barra__item[aria-current='page'] {
     color: var(--texto-0);
     font-weight: 600;
+    background:
+      linear-gradient(180deg, rgb(236 255 244 / 0.14), rgb(236 255 244 / 0) 55%),
+      linear-gradient(180deg, rgb(20 196 87 / 0.26), rgb(20 196 87 / 0.1));
+    box-shadow: inset 0 0 0 1px rgb(95 217 138 / 0.3), inset 0 1px 0 rgb(236 255 244 / 0.28),
+      inset 0 -8px 14px -8px rgb(0 0 0 / 0.35), 0 6px 16px -8px rgb(20 196 87 / 0.6);
   }
   .barra__item[aria-current='page'] :global(.icono) {
-    color: var(--verde);
-  }
-  .barra__item[aria-current='page']::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 50%;
-    width: 24px;
-    height: 2px;
-    translate: -50% 0;
-    border-radius: 0 0 2px 2px;
-    background: var(--verde);
+    color: var(--verde-texto);
+    filter: drop-shadow(0 0 6px rgb(20 196 87 / 0.6));
   }
   .barra__item:focus-visible {
-    border-radius: var(--r-control);
+    border-radius: 18px;
     box-shadow: inset 0 0 0 2px var(--verde);
   }
 
@@ -482,8 +517,8 @@ const progreso = progresoMarco(estadoInicial(yo.id));
       padding: 0;
     }
     .barra__item {
-      font-size: 0.75rem;
-      letter-spacing: -0.02em;
+      font-size: 0.65625rem;
+      padding-inline: 2px;
     }
   }
 
@@ -522,8 +557,8 @@ const progreso = progresoMarco(estadoInicial(yo.id));
       display: none;
     }
     .contenido {
-      padding-top: var(--e-8);
-      padding-bottom: var(--e-16);
+      padding-top: var(--e-6);
+      padding-bottom: var(--e-6);
     }
 
     .lateral {
@@ -533,9 +568,16 @@ const progreso = progresoMarco(estadoInicial(yo.id));
       display: flex;
       flex-direction: column;
       gap: var(--e-4);
-      padding: var(--e-3) var(--e-3) var(--e-4);
-      background: var(--superficie-1);
-      border-right: 1px solid var(--linea);
+      padding: var(--e-4) var(--e-3) var(--e-4);
+      margin: var(--e-3) 0 var(--e-3) var(--e-3);
+      height: calc(100dvh - 2 * var(--e-3));
+      top: var(--e-3);
+      border-radius: var(--r-modal);
+      isolation: isolate;
+      background: var(--cristal-relleno), var(--cristal-velo);
+      box-shadow: var(--cristal-luz), var(--cristal-sombra);
+      -webkit-backdrop-filter: var(--cristal-desenfoque);
+      backdrop-filter: var(--cristal-desenfoque);
       overflow-y: auto;
     }
     .lateral > .marca {
@@ -548,9 +590,8 @@ const progreso = progresoMarco(estadoInicial(yo.id));
       flex: 1;
     }
     .grupo + .grupo {
-      margin-top: var(--e-3);
+      margin-top: var(--e-4);
       padding-top: var(--e-3);
-      border-top: 1px solid var(--linea);
     }
     .grupo__nombre {
       display: flex;
@@ -585,7 +626,7 @@ const progreso = progresoMarco(estadoInicial(yo.id));
       gap: var(--e-3);
       min-height: 40px;
       padding: 0 var(--e-3);
-      border-radius: var(--r-control);
+      border-radius: var(--r-total);
       color: var(--texto-1);
       font-size: 0.9375rem;
       font-weight: 500;
@@ -600,22 +641,17 @@ const progreso = progresoMarco(estadoInicial(yo.id));
       color: var(--texto-0);
     }
     .lateral__item[aria-current='page'] {
-      background: var(--superficie-3);
+      background:
+        linear-gradient(180deg, rgb(236 255 244 / 0.12), rgb(236 255 244 / 0) 60%),
+        linear-gradient(90deg, rgb(20 196 87 / 0.22), rgb(20 196 87 / 0.06));
+      box-shadow: inset 0 0 0 1px rgb(95 217 138 / 0.26), inset 0 1px 0 rgb(236 255 244 / 0.2),
+        0 6px 16px -10px rgb(20 196 87 / 0.6);
       color: var(--texto-0);
       font-weight: 600;
     }
     .lateral__item[aria-current='page'] :global(.icono) {
-      color: var(--verde);
-    }
-    .lateral__item[aria-current='page']::before {
-      content: '';
-      position: absolute;
-      left: -12px;
-      top: 10px;
-      bottom: 10px;
-      width: 3px;
-      border-radius: 0 3px 3px 0;
-      background: var(--verde);
+      color: var(--verde-texto);
+      filter: drop-shadow(0 0 6px rgb(20 196 87 / 0.55));
     }
     .lateral__item:focus-visible {
       border-radius: var(--r-control);
@@ -625,15 +661,17 @@ const progreso = progresoMarco(estadoInicial(yo.id));
       display: grid;
       gap: var(--e-3);
       padding: var(--e-3);
-      border: 1px solid var(--linea);
+      border: 1px solid var(--oro-borde);
       border-radius: var(--r-tarjeta);
-      background: var(--superficie-2);
+      background: radial-gradient(240px 120px at 0% 0%, rgb(255 200 61 / 0.12), transparent 70%), var(--relieve), var(--superficie-1);
+      box-shadow: var(--brillo-borde), 0 14px 34px -18px rgb(255 200 61 / 0.45);
       color: var(--texto-0);
       text-decoration: none;
-      transition: border-color var(--dur-rapida) var(--curva);
+      transition: border-color var(--dur-rapida) var(--curva), transform var(--dur-media) var(--curva-suave);
     }
     .tuyo:hover {
-      border-color: var(--linea-fuerte);
+      border-color: rgb(255 200 61 / 0.55);
+      transform: translateY(-1px);
     }
     .tuyo:focus-visible {
       border-radius: var(--r-tarjeta);
@@ -675,7 +713,8 @@ const progreso = progresoMarco(estadoInicial(yo.id));
       display: block;
       height: 100%;
       border-radius: inherit;
-      background: var(--verde);
+      background: linear-gradient(90deg, #e0a52a, #ffd36b);
+      box-shadow: 0 0 10px rgb(255 200 61 / 0.6);
     }
     .tuyo__faltan {
       font-size: var(--texto-xs);

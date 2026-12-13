@@ -1,10 +1,14 @@
 ---
 /** Iniciales sobre superficie (nunca fotos reales). El nivel va en dorado. */
+import { tonoDe } from '../../domain/tono';
 interface Props { nombre: string; iniciales: string; tamano?: 32 | 40 | 56 | 80 | undefined; nivel?: number | undefined; class?: string | undefined }
 const { nombre, iniciales, tamano = 40, nivel, class: clase } = Astro.props;
 const etiqueta = nivel !== undefined ? `${nombre}, nivel ${nivel}` : nombre;
+// Un tono estable por persona (sin fotos reales): la comunidad se ve poblada y cada miembro se reconoce.
+const tono = tonoDe(nombre);
+const anillo = nivel !== undefined && nivel >= 7 ? 'var(--oro)' : 'rgb(242 246 244 / 0.22)';
 ---
-<span class:list={['avatar', clase]} style={`--tam:${tamano}px`} role="img" aria-label={etiqueta}>
+<span class:list={['avatar', clase]} style={`--tam:${tamano}px; --tono:${tono}; --anillo:${anillo}`} role="img" aria-label={etiqueta}>
   <span class="avatar__iniciales" aria-hidden="true">{iniciales}</span>
   {nivel !== undefined && <span class="avatar__nivel cifra" aria-hidden="true">{nivel}</span>}
 </span>
@@ -17,16 +21,19 @@ const etiqueta = nivel !== undefined ? `${nombre}, nivel ${nivel}` : nombre;
     height: var(--tam);
     flex: none;
     border-radius: 50%;
-    background: var(--superficie-3);
-    border: 1px solid var(--linea-fuerte);
+    background:
+      radial-gradient(circle at 30% 25%, hsl(var(--tono) 60% 62% / 0.55), transparent 60%),
+      linear-gradient(140deg, hsl(var(--tono) 45% 34%), hsl(calc(var(--tono) + 25) 50% 18%));
+    box-shadow: 0 0 0 2px var(--fondo), 0 0 0 3.5px var(--anillo);
   }
   .avatar__iniciales {
-    font-family: var(--fuente-display);
-    font-stretch: 112%;
-    font-weight: 700;
+    font-family: var(--fuente-ui);
+    font-weight: 600;
+    letter-spacing: 0.01em;
     font-size: calc(var(--tam) * 0.38);
     line-height: 1;
-    color: var(--texto-0);
+    color: #fff;
+    text-shadow: 0 1px 2px rgb(0 0 0 / 0.45);
   }
   .avatar__nivel {
     position: absolute;

@@ -1,5 +1,6 @@
 ---
 /** Comunidad: una página con tres salidas (Resumen, Ranking, Radar) y un vistazo de cada una. */
+import Avatar from '../../../components/ui/Avatar.astro';
 import Demo from '../../../layouts/Demo.astro';
 import Encabezado from '../../../components/ui/Encabezado.astro';
 import Tarjeta from '../../../components/ui/Tarjeta.astro';
@@ -31,7 +32,9 @@ const muestra = miembros.slice(1, 4);
       <p class="salida__dato">Últimos 30 días. Vas en el puesto {puesto(top.tuFila.puesto)} con {puntos(top.tuFila.puntos)}.</p>
       <div class="salida__filas">
         {top.top.slice(0, 3).map((f) => (
-          <Fila href={rutas.miembro(f.miembroId)} titulo={f.nombre} meta={`${puesto(f.puesto)}, ${puntos(f.puntos)}`} />
+          <Fila href={rutas.miembro(f.miembroId)} titulo={f.nombre} meta={`${puesto(f.puesto)}, ${puntos(f.puntos)}`}>
+            <Avatar slot="inicio" nombre={f.nombre} iniciales={f.iniciales} tamano={40} />
+          </Fila>
         ))}
       </div>
       <Boton variante="secundario" href={rutas.ranking('30d')} icono="ranking" ancho="completo">Ver el ranking</Boton>
@@ -40,7 +43,11 @@ const muestra = miembros.slice(1, 4);
     <Tarjeta titulo="Radar" class="salida">
       <p class="salida__dato">{miles(miembros.length)} miembros. Búscalos por lo que ofrecen o lo que buscan.</p>
       <div class="salida__filas">
-        {muestra.map((m) => <Fila href={rutas.miembro(m.id)} titulo={m.nombre} detalle={`Ofrece: ${m.ofrece.join(', ')}`} />)}
+        {muestra.map((m) => (
+          <Fila href={rutas.miembro(m.id)} titulo={m.nombre} detalle={`Ofrece: ${m.ofrece.join(', ')}`}>
+            <Avatar slot="inicio" nombre={m.nombre} iniciales={m.iniciales} tamano={40} nivel={m.nivel} />
+          </Fila>
+        ))}
       </div>
       <Boton variante="secundario" href={rutas.radar()} icono="radar" ancho="completo">Abrir el Radar</Boton>
     </Tarjeta>

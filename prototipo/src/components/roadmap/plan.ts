@@ -9,7 +9,6 @@ import mago from '../../assets/arte/wizard.png';
 import dragon from '../../assets/arte/dragon.png';
 
 export const SEMANAS = [1, 2, 3, 4] as const;
-export type NumeroSemana = (typeof SEMANAS)[number];
 
 export const ARTE_CLASE = { guerrero, ninja, mago, dragon } as const;
 export const NOMBRE_CLASE: Record<Plan['clase'], string> = {
@@ -21,8 +20,6 @@ export const ALT_CLASE: Record<Plan['clase'], string> = {
   mago: 'Ilustración de la clase Mago: una figura con capa y bastón que levanta ondas de luz bajo dos lunas.',
   dragon: 'Ilustración de la clase Dragón: una figura frente a una ciudad con un dragón enroscado en la torre.',
 };
-
-export const VISTAS = ['mision', 'jefe', 'ficha', 'historial'] as const;
 
 const DIA = 24 * 60 * 60 * 1000;
 
@@ -71,5 +68,3 @@ export function textoEstadoPlan(estado: EstadoPlan, hechas: number, total: numbe
   if (estado === 'plazo_terminado') return `Terminó el plazo: completaste ${hechas} de ${total} misiones`;
   return `Semana ${semana ?? 1} de 4, en curso`;
 }
-
-export const rutaPaso = (pasoId: string) => `#${pasoId}`;

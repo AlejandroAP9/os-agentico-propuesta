@@ -17,10 +17,13 @@ const { titulo, descripcion } = Astro.props;
     align-items: flex-end;
     justify-content: space-between;
     gap: var(--e-3) var(--e-4);
-    margin-bottom: var(--e-6);
+    margin-bottom: var(--e-8);
   }
   .encabezado__textos { display: grid; gap: var(--e-2); min-width: 0; flex: 1 1 18rem; }
-  .encabezado__titulo { font-size: var(--texto-2xl); font-stretch: 118%; font-weight: 800; letter-spacing: -0.015em; }
-  .encabezado__descripcion { color: var(--texto-1); max-width: var(--medida); }
+  .encabezado__titulo { font-size: var(--texto-3xl); font-weight: 520; letter-spacing: -0.025em; }
+  .encabezado__descripcion { color: var(--texto-1); max-width: 52ch; font-size: var(--texto-md); line-height: 1.6; }
   .encabezado__acciones { display: flex; flex-wrap: wrap; gap: var(--e-2); }
+  @media (min-width: 1100px) {
+    .encabezado { margin-bottom: var(--e-6); }
+  }
 </style>

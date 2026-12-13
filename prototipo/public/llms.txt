@@ -1,6 +1,6 @@
 # OS Agéntico: propuesta de rediseño
 
-> Propuesta para los Juegos Imperiales de Imperio Agéntico (diciembre de 2026). Rediseña el OS Agéntico, la plataforma de miembros, y lo demuestra con una demo que funciona con datos ficticios. Astro 7 y TypeScript estricto, cinco rutas HTTP, conversación con BenjaBot en streaming (SSE), pruebas de contrato (Vitest), recorridos y accesibilidad (Playwright con axe) e integración continua.
+> Propuesta para los Juegos Imperiales de Imperio Agéntico (diciembre de 2026). Rediseña el OS Agéntico, la plataforma de miembros, y lo demuestra con una demo que funciona con datos ficticios. Astro 7 y TypeScript estricto, seis rutas HTTP, conversación con BenjaBot en streaming (SSE), pruebas de contrato (Vitest), recorridos y accesibilidad (Playwright con axe) e integración continua.
 
 ## Los cinco entregables
 - [1. Mapa de secciones y cómo se pasa de una a otra](https://os-agentico-propuesta-weld.vercel.app/mapa/)
@@ -22,4 +22,4 @@
 ## Demo
 - [Hoy](https://os-agentico-propuesta-weld.vercel.app/demo/hoy/): portada del día, con la sesión en vivo, la misión a medias y lo que encontró BenjaBot
 - [Cómo evaluar](https://os-agentico-propuesta-weld.vercel.app/evaluar/): tres recorridos paso a paso y enlaces para forzar cada estado (en vivo, IA lenta, errores, cuenta nueva)
-- [Sistema de diseño](https://os-agentico-propuesta-weld.vercel.app/sistema/)
+- [Sistema de diseño](https://os-agentico-propuesta-weld.vercel.app/sistema/): Outfit Variable en pesos 250 y 300 para títulos, acentos dorados en redonda y Manrope Variable para la interfaz

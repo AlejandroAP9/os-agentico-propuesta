@@ -61,4 +61,26 @@ const jefeVencido = jefe?.estado === 'vencido';
   .filas { display: grid; grid-template-columns: minmax(0, 1fr); border-top: 1px solid var(--linea); }
   .desbloqueo[data-bloqueada='si'] .desbloqueo__si, .desbloqueo[data-bloqueada='no'] .desbloqueo__no { display: none; }
   .desbloqueo, .desbloqueo > div { min-width: 0; }
+
+  @media (min-width: 1100px) {
+    :global(.encabezado):has(+ .vista) { margin-bottom: var(--e-4); }
+    :global(.encabezado):has(+ .vista) :global(.encabezado__titulo) { font-weight: var(--peso-titulo); }
+    .intro { max-width: 68ch; }
+    .vista :global(.pestana__cuenta) { font-size: var(--texto-sm); }
+    .filas {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--e-3);
+      border: 0;
+    }
+    .filas :global(.fila) {
+      margin: 0;
+      border: 1px solid transparent;
+      border-radius: var(--r-tarjeta);
+      background: var(--cristal-tarjeta);
+      box-shadow: var(--cristal-luz), var(--cristal-sombra);
+    }
+    .filas :global(.fila + .fila)::before { content: none; }
+    .filas :global(.fila--enlace):hover { border-color: var(--linea-fuerte); }
+    .filas :global(.fila__meta) { font-size: var(--texto-sm); white-space: normal; }
+  }
 </style>

@@ -203,15 +203,15 @@ export const PROBLEMAS: Problema[] = [
   {
     id: 'P19', nombre: 'No hay sistema de diseño', tema: 'D', gravedad: 'Alta', clase: 'entero',
     cambio:
-      'Los tokens (color, tipografía, espacio y radios) son la única fuente, y un juego corto de componentes se repite en todas las pantallas: región con cuatro estados, espera de IA, pestañas, fila, tarjeta y diálogo.',
+      'Las pantallas comparten tokens de color, espacio, radios y cristal líquido. La tipografía también se define en tokens: Outfit Variable en pesos 250 y 300 para títulos y Manrope Variable para la interfaz. Se reutilizan los componentes de región, espera de IA, pestañas, fila, tarjeta y diálogo.',
     prueba: 'Abre el sistema de diseño y compara cada componente con cualquier pantalla de la demo.',
     enlace: { ruta: rutas.sistema(), texto: 'Sistema de diseño' },
   },
   {
     id: 'P20', nombre: 'Tipografía e iconografía rotas', tema: 'D', gravedad: 'Media', clase: 'entero',
     cambio:
-      'Inter para la interfaz, Archivo para los títulos, JetBrains Mono para las cifras y Press Start 2P sólo para el nombre de los jefes se sirven desde el mismo dominio y cargan de verdad. Un solo set de íconos de línea, sin emojis en la interfaz.',
-    prueba: 'En el sistema de diseño ves las cuatro familias cargadas y el set completo de íconos.',
+      'Outfit Variable da forma a los títulos con pesos 250 y 300 y un acento dorado champaña en redonda. Manrope Variable se usa en la interfaz y alinea las cifras con numerales tabulares. Press Start 2P queda reservada para el juego. Las tres familias se sirven desde el mismo dominio y la interfaz usa un solo set de íconos de línea.',
+    prueba: 'En el sistema de diseño puedes ver la escala tipográfica, las muestras de las tres familias y el set completo de íconos.',
     enlace: { ruta: rutas.sistema(), texto: 'Sistema de diseño' },
   },
   {

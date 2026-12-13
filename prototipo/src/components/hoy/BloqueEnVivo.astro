@@ -40,8 +40,15 @@ const vivo = enVivoCon(sesiones, 'normal')[0];
 )}
 
 <style>
+  /* Lo que está pasando ahora se siente vivo: luz coral de transmisión y un pulso en el punto. */
   .vivo {
-    border-color: var(--verde-borde);
+    position: relative;
+    overflow: hidden;
+    --cristal-filo: linear-gradient(155deg, rgb(255 200 204 / 0.5), rgb(255 119 126 / 0.14) 35%, rgb(255 119 126 / 0.03) 60%, rgb(255 211 107 / 0.3));
+    background:
+      radial-gradient(420px 180px at 0% 0%, rgb(255 119 126 / 0.16), transparent 70%) padding-box,
+      var(--cristal-tarjeta) !important;
+    box-shadow: var(--cristal-luz), 0 18px 50px -26px rgb(255 119 126 / 0.55) !important;
   }
   .vivo__fila {
     display: flex;
@@ -69,9 +76,19 @@ const vivo = enVivoCon(sesiones, 'normal')[0];
     height: 8px;
     border-radius: var(--r-total);
     background: var(--en-vivo);
+    box-shadow: 0 0 0 0 rgb(255 119 126 / 0.6);
+    animation: latido 1.8s var(--curva) infinite;
   }
+  @keyframes latido {
+    70% { box-shadow: 0 0 0 8px rgb(255 119 126 / 0); }
+    100% { box-shadow: 0 0 0 0 rgb(255 119 126 / 0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .vivo__punto { animation: none; }
+  }
+  .vivo__estado { color: var(--en-vivo) !important; }
   .vivo__titulo {
-    font-size: var(--texto-xl);
+    font-size: var(--texto-3xl);
   }
   .vivo__detalle {
     color: var(--texto-1);

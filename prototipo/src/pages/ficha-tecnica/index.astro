@@ -18,7 +18,7 @@ const causas = [
   { p: 'P33', informe: '1.527 fichas en una página de unos 124.000 px.', causa: 'Sin paginación ni virtualización.', solucion: 'Filtrar y ordenar en el servidor, cursor opaco sobre un orden estable con el ID como desempate, 25 por página y la página en la URL.' },
   { p: 'P13, P14', informe: 'Te buscas por nombre; 1 de cada 8 cuentas nuevas sigue sin vincular a las 72 h.', causa: 'La identidad se resuelve por coincidencia de nombre contra el padrón de Skool. El dato no dice la causa del pendiente.', solucion: 'Entrar con correo. Separar identidad, membresía y vinculación; código de un uso con vencimiento, reenvío y límite de intentos; operación idempotente y salida a ayuda.' },
   { p: 'P17', informe: 'Tras salir quedan foto, nombre y borradores.', causa: 'La sesión y los datos locales tienen ciclos de vida distintos.', solucion: 'Revocar la sesión en el servidor, vaciar memoria, almacenamiento y caché del miembro, avisar a las otras pestañas y descartar respuestas en vuelo.' },
-  { p: 'P20', informe: 'Las fuentes nunca cargan.', causa: 'Un @import de fuentes mal ubicado en la hoja de estilos.', solucion: 'Fuentes servidas desde el mismo dominio, con precarga y font-display: swap.' },
+  { p: 'P20', informe: 'Las fuentes nunca cargan.', causa: 'Un @import de fuentes mal ubicado en la hoja de estilos.', solucion: 'Importamos desde Fontsource Outfit Variable para títulos en pesos 250 y 300 con acento dorado en redonda, Manrope Variable para interfaz y cifras tabulares, y Press Start 2P para el juego. El sitio sirve las fuentes desde su propio dominio con font-display: swap.' },
   { p: 'P19', informe: 'Hoja de casi 8.000 líneas con restos de un modo claro.', causa: 'Estilos por sección sin tokens.', solucion: 'Tokens como única fuente y un juego corto de componentes compartidos.' },
 ];
 
@@ -28,7 +28,8 @@ const api = [
   { metodo: 'GET', ruta: '/api/ranking?periodo=', que: 'El top y, aparte, siempre tu fila. El periodo vuelve en la respuesta.', demo: '/api/ranking/?periodo=30d' },
   { metodo: 'PUT', ruta: '/api/yo/guardados/:id', que: 'Recibe el estado deseado ({ activo }) y devuelve el confirmado. Idempotente.', demo: null },
   { metodo: 'POST', ruta: '/api/conversaciones/:id/turnos', que: 'La demo transmite eventos numerados (SSE), permite detener el turno y repite el mismo turno por intentoId mientras el intento siga en la memoria de esa instancia (hasta 5 minutos y 512 intentos). Valida JSON y puede responder 400, 413 o 415. El cliente limita el flujo a 60 s en total y 22 s sin progreso. En el OS real, la idempotencia requiere persistencia compartida entre instancias.', demo: null },
-  { metodo: 'POST', ruta: '/api/forja', que: 'Devuelve un ID de trabajo que se puede consultar después de navegar (estado, inicio, duración típica).', demo: null },
+  { metodo: 'GET', ruta: '/api/yo/hallazgo', que: 'Lo que BenjaBot encontró para ti, con la fuente citada. Hoy lo pide aparte para que un fallo afecte sólo a esa tarjeta.', demo: '/api/yo/hallazgo/' },
+  { metodo: 'POST', ruta: '/api/forja', que: 'De destino, la demo no la implementa. Devuelve un ID de trabajo que se puede consultar después de navegar (estado, inicio, duración típica).', demo: null },
 ];
 
 const modelo = [
@@ -101,7 +102,7 @@ const preguntas = [
     <h2 id="t-codigo">Código y verificación</h2>
     <p class="doc-prosa">
       El código completo de esta propuesta es público: <a href={REPOSITORIO}>{REPOSITORIO.replace('https://', '')}</a>.
-      Empieza por su README. Está escrito en Astro y TypeScript estricto, con cinco rutas HTTP y la conversación con BenjaBot en
+      Empieza por su README. Está escrito en Astro y TypeScript estricto, con seis rutas HTTP y la conversación con BenjaBot en
       streaming (SSE). Cada pieza simulada está detrás de un contrato que el OS real puede implementar sin tocar la interfaz.
     </p>
     <ul class="doc-prosa">

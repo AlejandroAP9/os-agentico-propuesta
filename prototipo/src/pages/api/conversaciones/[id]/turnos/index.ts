@@ -8,6 +8,27 @@ import { registrarIntento } from '../../../../../servidor/intentos';
 
 export const prerender = false;
 
+// Límite de admisión para que un cliente no abra flujos sin fin. En la demo, todos los visitantes comparten las dos
+// cuentas de muestra, así que el tope por cuenta tiene que admitir a varias personas a la vez; en el OS real, con una
+// cuenta por persona, el tope por identidad bajaría a 2.
+export const MAX_FLUJOS_IDENTIDAD = 12;
+export const MAX_FLUJOS_INSTANCIA = 20;
+const flujosPorIdentidad = new Map<string, number>();
+let flujosActivos = 0;
+
+function admitirTurno(identidad: string) {
+  const deLaCuenta = flujosPorIdentidad.get(identidad) ?? 0;
+  if (flujosActivos >= MAX_FLUJOS_INSTANCIA || deLaCuenta >= MAX_FLUJOS_IDENTIDAD) return null;
+  flujosActivos++;
+  flujosPorIdentidad.set(identidad, deLaCuenta + 1);
+  return () => {
+    flujosActivos--;
+    const pendientes = flujosPorIdentidad.get(identidad) ?? 0;
+    if (pendientes <= 1) flujosPorIdentidad.delete(identidad);
+    else flujosPorIdentidad.set(identidad, pendientes - 1);
+  };
+}
+
 export const POST = (async ({ params, request, url }: Pick<APIContext, 'params' | 'request' | 'url'>) => {
   const id = params.id;
   if (!id || (id !== 'nueva' && !/^h-[a-f0-9]{12}$/.test(id) && !conversacion(id))) {
@@ -31,7 +52,16 @@ export const POST = (async ({ params, request, url }: Pick<APIContext, 'params' 
     return errorJson('invalido', 'Vuelve a enviar la pregunta con un identificador de intento válido.', 400);
   }
 
-  const intento = await registrarIntento(identidad, id, cuerpo.intentoId, cuerpo.pregunta.trim(), leerEscenario(url));
-  if (!intento) return errorJson('invalido', 'Ese intento ya corresponde a otra pregunta.', 409);
-  return responderPorEventos(intento.id, intento.pregunta, intento.escenario, request.signal, intento.guion);
+  const liberar = admitirTurno(identidad);
+  if (!liberar) return errorJson('temporal', 'BenjaBot está atendiendo demasiadas preguntas. Espera un momento y vuelve a intentarlo.', 429);
+  let flujoAbierto = false;
+  try {
+    const intento = await registrarIntento(identidad, id, cuerpo.intentoId, cuerpo.pregunta.trim(), leerEscenario(url));
+    if (!intento) return errorJson('invalido', 'Ese intento ya corresponde a otra pregunta.', 409);
+    const respuesta = responderPorEventos(intento.id, intento.pregunta, intento.escenario, request.signal, intento.guion, liberar);
+    flujoAbierto = true;
+    return respuesta;
+  } finally {
+    if (!flujoAbierto) liberar();
+  }
 }) satisfies APIRoute;

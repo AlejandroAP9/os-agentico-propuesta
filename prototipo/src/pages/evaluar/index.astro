@@ -45,7 +45,8 @@ const recorridos = [
     pasos: [
       'En Hoy, toca «Continuar» en la misión que quedó a medias: el Roadmap abre en el paso exacto.',
       'Marca el paso pendiente y baja hasta el jefe de la semana, «Primera reunión con un cliente».',
-      'Da el golpe final, la reunión hecha, con una nota corta sin nombres.',
+      'Da el golpe que falta, «Cita acordada»: con eso se desbloquea el golpe final.',
+      'Da el golpe final, «Reunión hecha», y responde sus dos preguntas: qué problema descubriste y qué acordaron hacer después. Sin nombres de terceros.',
       'Comprueba cada recompensa anunciada: la misión siguiente, la plantilla en Beneficios y la insignia en tu perfil.',
     ],
     extra: [
@@ -64,7 +65,7 @@ const escenarios: { id: Escenario; nombre: string; ves: string; ruta: string; de
   { id: 'error-guardado', nombre: 'Falla el guardado', ves: '«Guardar» vuelve a su estado anterior y te avisa. La fuente sigue disponible y puedes reintentar.', ruta: conEscenario(rutas.fuente(IDS.fuenteHallazgo), 'error-guardado'), destino: 'Fuente' },
   { id: 'error-region', nombre: 'Falla una sola región', ves: 'Sólo «Lo que BenjaBot encontró» muestra el error con «Reintentar»; la misión y la sesión siguen funcionando.', ruta: conEscenario(rutas.hoy(), 'error-region'), destino: 'Hoy' },
   { id: 'vacio', nombre: 'Sin elementos', ves: 'Buscar y Mis cosas vacíos: una frase que dice para qué sirve la sección y una sola acción.', ruta: conEscenario(rutas.misCosas(), 'vacio'), destino: 'Mis cosas' },
-  { id: 'lento', nombre: 'Red lenta', ves: 'Cada lectura tarda 2,5 s: ves el esqueleto de carga en vez de una pantalla en blanco.', ruta: conEscenario(rutas.buscar(), 'lento'), destino: 'Buscar' },
+  { id: 'lento', nombre: 'Red lenta', ves: 'Cada lectura tarda 2,5 s: ves el esqueleto de carga en vez de una pantalla en blanco.', ruta: conEscenario(rutas.buscar({ q: 'primera reunión' }), 'lento'), destino: 'Buscar' },
   { id: 'primera-vez', nombre: 'Cuenta nueva', ves: 'Hoy muestra tres primeros pasos en vez de un tour.', ruta: conEscenario(rutas.hoy(), 'primera-vez'), destino: 'Hoy' },
   { id: 'normal', nombre: 'Volver a la normalidad', ves: 'Quita cualquier escenario activo en esta pestaña.', ruta: conEscenario(rutas.hoy(), 'normal'), destino: 'Hoy' },
 ];
@@ -169,7 +170,7 @@ const escenarios: { id: Escenario; nombre: string; ves: string; ruta: string; de
     align-items: start;
   }
   .recorrido__cabeza h3 {
-    font-size: var(--texto-lg);
+    font-size: var(--texto-xl);
   }
   .recorrido__n {
     display: grid;
@@ -178,7 +179,10 @@ const escenarios: { id: Escenario; nombre: string; ves: string; ruta: string; de
     height: 32px;
     border-radius: var(--r-total);
     border: 1px solid var(--linea-fuerte);
-    font-weight: 700;
+    font-family: var(--fuente-titulo);
+    font-size: var(--texto-xl);
+    font-weight: var(--peso-titulo);
+    letter-spacing: -0.02em;
   }
   .recorrido__pasos {
     display: grid;
@@ -227,9 +231,7 @@ const escenarios: { id: Escenario; nombre: string; ves: string; ruta: string; de
     min-width: 0;
   }
   .escenario__nombre {
-    font-family: var(--fuente-ui);
-    font-size: var(--texto-md);
-    font-weight: 600;
+    font-size: var(--texto-lg);
   }
   .escenario__texto p {
     color: var(--texto-1);

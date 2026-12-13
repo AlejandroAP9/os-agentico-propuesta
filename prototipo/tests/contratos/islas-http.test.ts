@@ -1,14 +1,15 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { conEvento } from '../../src/interactions/conversacion';
 import { responderPorEventos } from '../../src/servidor/sse';
+import type { EventoConversacion } from '../../src/domain/datos';
 import type { EventoIA } from '../../src/domain/contratos';
 import { adaptadorHttp, leerSSE } from '../../src/interactions/adaptador-http';
 
 const encoder = new TextEncoder();
 const trama = (evento: EventoIA) => `id: ${evento.seq}\r\ndata: ${JSON.stringify(evento)}\r\n\r\n`;
 const fragmento: EventoIA = { seq: 1, tipo: 'texto', fragmento: 'Reunión con BenjaBot.' };
-const recolectar = async (eventos: AsyncIterable<EventoIA>) => {
-  const recibidos: EventoIA[] = [];
+const recolectar = async <T extends EventoIA>(eventos: AsyncIterable<T>) => {
+  const recibidos: T[] = [];
   for await (const evento of eventos) recibidos.push(evento);
   return recibidos;
 };
@@ -24,12 +25,14 @@ beforeEach(() => {
   vi.stubGlobal('sessionStorage', {
     getItem: (clave: string) => sesion.get(clave) ?? null,
     setItem: (clave: string, valor: string) => sesion.set(clave, valor),
+    removeItem: (clave: string) => sesion.delete(clave),
   });
   vi.stubGlobal('document', { documentElement: { dataset: { escenario: 'ia-corte' } } });
   vi.stubGlobal('localStorage', { getItem: () => null });
 });
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
   vi.useRealTimers();
 });
 
@@ -38,17 +41,20 @@ it('propaga el escenario, los parámetros, la señal y el estado confirmado', as
     ok: true, dato: { fuenteId: 'v-101', activo: true },
   }));
   vi.stubGlobal('fetch', fetch);
-  const signal = new AbortController().signal;
+  const control = new AbortController();
+  const { signal } = control;
   await adaptadorHttp.buscar('reunión & ventas', 'video', 'p2', signal);
   await adaptadorHttp.miembros('agencia', 'p20', signal);
   await adaptadorHttp.ranking('7d', signal);
   expect(await adaptadorHttp.guardar('v-101', true)).toMatchObject({ ok: true, dato: { activo: true } });
   expect(fetch.mock.calls).toEqual([
-    ['/api/contenidos/?escenario=ia-corte&q=reuni%C3%B3n+%26+ventas&tipo=video&cursor=p2', { signal }],
-    ['/api/miembros/?escenario=ia-corte&q=agencia&cursor=p20', { signal }],
-    ['/api/ranking/?escenario=ia-corte&periodo=7d', { signal }],
+    ['/api/contenidos/?escenario=ia-corte&q=reuni%C3%B3n+%26+ventas&tipo=video&cursor=p2', { signal: expect.any(AbortSignal) }],
+    ['/api/miembros/?escenario=ia-corte&q=agencia&cursor=p20', { signal: expect.any(AbortSignal) }],
+    ['/api/ranking/?escenario=ia-corte&periodo=7d', { signal: expect.any(AbortSignal) }],
     ['/api/yo/guardados/v-101/?escenario=ia-corte', expect.objectContaining({ method: 'PUT', body: '{"activo":true}' })],
   ]);
+  control.abort();
+  for (const [, opciones] of fetch.mock.calls.slice(0, 3)) expect(opciones.signal.aborted).toBe(true);
 });
 
 it('reconstruye eventos SSE aunque UTF-8 y el separador lleguen en fragmentos distintos', async () => {
@@ -103,7 +109,7 @@ it('pide la fila propia del Ranking con la identidad alternativa', async () => {
   const fetch = vi.fn().mockResolvedValue(Response.json({ ok: true, dato: {} }));
   vi.stubGlobal('fetch', fetch);
   await adaptadorHttp.ranking('historico');
-  expect(fetch).toHaveBeenCalledWith('/api/ranking/?escenario=ia-corte&periodo=historico&miembro=m-otra', { signal: null });
+  expect(fetch).toHaveBeenCalledWith('/api/ranking/?escenario=ia-corte&periodo=historico&miembro=m-otra', { signal: expect.any(AbortSignal) });
 });
 
 
@@ -224,26 +230,99 @@ it('rechaza estructuras HTTP incompletas y confirmaciones de otra fuente', async
   expect(await adaptadorHttp.miembros('', null)).toEqual({ ok: true, dato: { elementos: [], siguiente: null } });
 });
 
-it('reutiliza el intento cuando se pierde la confirmación del turno', async () => {
-  const falloServidor: EventoIA = {
-    seq: 1, tipo: 'fallo', textoParcial: '',
-    fallo: { codigo: 'temporal', mensaje: 'Intenta de nuevo.', reintentable: true },
+it.each(['ia-corte', 'ia-falla'])('recupera %s y reintenta en normal con otro ID', async (escenario) => {
+  document.documentElement.dataset['escenario'] = escenario;
+  const falloSimulado: EventoIA = {
+    seq: 2, tipo: 'fallo', textoParcial: fragmento.fragmento,
+    fallo: { codigo: 'temporal', mensaje: 'Fallo simulado.', reintentable: true },
   };
+  const fin: EventoIA = {
+    seq: 2, tipo: 'fin',
+    turno: { id: 'normal', rol: 'benjabot', texto: fragmento.fragmento, fuentes: [], fecha: '2026-12-13T10:00:00Z' },
+  };
+  const sse = (...eventos: EventoIA[]) => new Response(stream(eventos.map((e) => encoder.encode(trama(e)))), {
+    headers: { 'Content-Type': 'text/event-stream' },
+  });
   const fetch = vi.fn()
-    .mockImplementationOnce(() => new Response(stream([]), { headers: { 'Content-Type': 'text/event-stream' } }))
-    .mockImplementationOnce(() => new Response(stream([encoder.encode(trama(falloServidor))]), {
-      headers: { 'Content-Type': 'text/event-stream' },
-    }));
+    .mockImplementationOnce(() => sse(fragmento))
+    .mockImplementationOnce(() => sse(fragmento, falloSimulado))
+    .mockImplementationOnce(() => sse(fragmento, fin));
   vi.stubGlobal('fetch', fetch);
   const { signal } = new AbortController();
   const pregunta = '¿Cómo preparo la reunión?';
-  const corte = await adaptadorHttp.responder('nueva', pregunta, signal, 0).next();
-  if (corte.done || corte.value.tipo !== 'fallo') throw new Error('Se esperaba un fallo de transporte.');
-  const turno = conEvento({ pregunta, respuesta: '', fuentes: [], estado: 'en-curso' }, corte.value);
+  const corte = (await recolectar(adaptadorHttp.responder('nueva', pregunta, signal, 0))).at(-1);
+  if (corte?.tipo !== 'fallo') throw new Error('Se esperaba un fallo de transporte.');
+  const turno = conEvento({ pregunta, respuesta: '', fuentes: [], estado: 'en-curso' }, corte);
   expect(turno.repetirIntento).toMatch(/^[a-f0-9-]{36}$/);
   const eventos = await recolectar(adaptadorHttp.responder('nueva', pregunta, signal, 0, turno.repetirIntento));
+  expect(fetch.mock.calls.map(([url]) => new URL(url, 'https://demo.test').searchParams.get('escenario')))
+    .toEqual([escenario, escenario, 'normal']);
   expect(fetch.mock.calls[0]?.[1].body).toBe(fetch.mock.calls[1]?.[1].body);
-  expect(eventos).toEqual([falloServidor]);
+  expect(fetch.mock.calls[1]?.[1].body).not.toBe(fetch.mock.calls[2]?.[1].body);
+  expect(eventos).toEqual([fragmento, fin]);
+});
+
+it('reproduce el mismo turno normal si se pierde su evento terminal', async () => {
+  document.documentElement.dataset['escenario'] = 'normal';
+  const terminal: EventoIA = { seq: 2, tipo: 'fin', turno: {
+    id: 'mismo-turno', rol: 'benjabot', texto: fragmento.fragmento, fuentes: [], fecha: '2026-12-13T10:00:00Z',
+  } };
+  const respuesta = (eventos: EventoIA[]) => new Response(stream(eventos.map((e) => encoder.encode(trama(e)))), {
+    headers: { 'Content-Type': 'text/event-stream' },
+  });
+  const fetch = vi.fn().mockImplementationOnce(() => respuesta([fragmento]))
+    .mockImplementationOnce(() => respuesta([fragmento, terminal]));
+  vi.stubGlobal('fetch', fetch);
+  const { signal } = new AbortController();
+  const enviar = (intento?: string) => recolectar(adaptadorHttp.responder('nueva', 'Pregunta', signal, 0, intento));
+  const corte = (await enviar()).at(-1);
+  if (corte?.tipo !== 'fallo' || !corte.repetirIntento) throw new Error('Falta el intento a recuperar.');
+  expect(await enviar(corte.repetirIntento)).toEqual([fragmento, terminal]);
+  expect(fetch.mock.calls[1]?.[1].body).toBe(fetch.mock.calls[0]?.[1].body);
+});
+
+it('muestra el mensaje reintentable del 429 y conserva el intento si estaba recuperándolo', async () => {
+  const fallo = { codigo: 'temporal', mensaje: 'BenjaBot está atendiendo demasiadas preguntas.', reintentable: true };
+  const fetch = vi.fn().mockImplementationOnce(() => new Response(stream([]), { headers: { 'Content-Type': 'text/event-stream' } }))
+    .mockImplementationOnce(() => Response.json({ ok: false, fallo }, { status: 429 }));
+  vi.stubGlobal('fetch', fetch);
+  const { signal } = new AbortController();
+  const enviar = (intento?: string) => recolectar<EventoConversacion>(adaptadorHttp.responder('nueva', 'Pregunta', signal, 0, intento));
+  const corte = (await enviar()).at(-1);
+  if (corte?.tipo !== 'fallo' || !corte.repetirIntento) throw new Error('Falta el intento a recuperar.');
+  expect(await enviar(corte.repetirIntento)).toMatchObject([{ tipo: 'fallo', fallo, repetirIntento: corte.repetirIntento }]);
+  expect(fetch).toHaveBeenCalledTimes(2);
+});
+
+it.each([
+  ['Buscar', (signal: AbortSignal) => adaptadorHttp.buscar('reunión', 'todos', null, signal)],
+  ['Radar', (signal: AbortSignal) => adaptadorHttp.miembros('agencia', null, signal)],
+  ['Ranking', (signal: AbortSignal) => adaptadorHttp.ranking('7d', signal)],
+] as const)('%s falla a los 10 s y permite reintentar', async (_nombre, leer) => {
+  vi.useFakeTimers();
+  vi.spyOn(AbortSignal, 'timeout').mockImplementation((ms) => {
+    const plazo = new AbortController();
+    setTimeout(() => plazo.abort(), ms);
+    return plazo.signal;
+  });
+  const esperar = vi.fn((_url: string, { signal }: { signal: AbortSignal }) => new Promise<Response>((_resolver, rechazar) => {
+    signal.addEventListener('abort', () => rechazar(signal.reason), { once: true });
+  }));
+  vi.stubGlobal('fetch', esperar);
+  const caller = new AbortController();
+  const terminado = vi.fn();
+  const peticion = leer(caller.signal).then(terminado);
+  await vi.advanceTimersByTimeAsync(9_999);
+  expect(terminado).not.toHaveBeenCalled();
+  await vi.advanceTimersByTimeAsync(1);
+  await peticion;
+  expect(terminado).toHaveBeenCalledWith(expect.objectContaining({ ok: false, fallo: expect.objectContaining({ reintentable: true }) }));
+  expect(caller.signal.aborted).toBe(false);
+
+  const otra = leer(caller.signal);
+  caller.abort();
+  await otra;
+  expect(esperar).toHaveBeenCalledTimes(2);
 });
 
 it('completa la demo de 40 segundos incluso con el guion de dos fragmentos', async () => {

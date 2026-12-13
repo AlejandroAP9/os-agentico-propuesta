@@ -3,7 +3,7 @@ import type { Escenario } from '../domain/contratos';
 
 export function responderPorEventos(
   turnoId: string, pregunta: string, escenario: Escenario, signal: AbortSignal,
-  guion?: ReturnType<typeof armarGuion>,
+  guion?: ReturnType<typeof armarGuion>, alCerrar?: () => void,
 ) {
   const cancelacion = new AbortController();
   const signalTurno = AbortSignal.any([signal, cancelacion.signal]);
@@ -11,31 +11,57 @@ export function responderPorEventos(
   const encoder = new TextEncoder();
   const latido = encoder.encode(': latido\n\n');
   let intervalo: ReturnType<typeof setInterval> | undefined;
-  const detenerLatidos = () => {
+  let plazo: ReturnType<typeof setTimeout> | undefined;
+  let finalizar: () => void;
+  let cerrado = false;
+
+  function limpiar() {
+    if (cerrado) return;
+    cerrado = true;
     clearInterval(intervalo);
-    signalTurno.removeEventListener('abort', detenerLatidos);
-  };
+    clearTimeout(plazo);
+    signal.removeEventListener('abort', finalizar);
+    cancelacion.abort();
+    alCerrar?.();
+  }
+
   const flujo = new ReadableStream<Uint8Array>({
     start(controller) {
-      if (signalTurno.aborted) return;
+      finalizar = () => {
+        if (cerrado) return;
+        limpiar();
+        controller.close();
+      };
+      if (signal.aborted) {
+        finalizar();
+        return;
+      }
+      signal.addEventListener('abort', finalizar, { once: true });
       intervalo = setInterval(() => {
         if ((controller.desiredSize ?? 0) > 0) controller.enqueue(latido);
       }, 5000);
-      signalTurno.addEventListener('abort', detenerLatidos, { once: true });
+      // El guion más largo dura 40 s. Libera plazas también si un lector deja de consumir.
+      if (alCerrar) plazo = setTimeout(finalizar, 45_000);
     },
     async pull(controller) {
-      const evento = await eventos.next();
-      if (cancelacion.signal.aborted) return;
-      if (evento.done || signal.aborted) {
-        detenerLatidos();
-        controller.close();
-      } else {
-        controller.enqueue(encoder.encode(`id: ${evento.value.seq}\ndata: ${JSON.stringify(evento.value)}\n\n`));
+      try {
+        const evento = await eventos.next();
+        if (cerrado) return;
+        if (evento.done) {
+          finalizar();
+          return;
+        }
+        const { value } = evento;
+        controller.enqueue(encoder.encode(`id: ${value.seq}\ndata: ${JSON.stringify(value)}\n\n`));
+        if (value.tipo === 'fin' || value.tipo === 'fallo' || value.tipo === 'detenido') finalizar();
+      } catch (error) {
+        if (cerrado) return;
+        limpiar();
+        controller.error(error);
       }
     },
     async cancel() {
-      detenerLatidos();
-      cancelacion.abort();
+      limpiar();
       await eventos.return(undefined);
     },
   });

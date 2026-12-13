@@ -4,9 +4,11 @@ import type { DatosOS } from '../domain/datos';
 import { demoReiniciando } from '../domain/escenario';
 import { rutas } from '../domain/manifiesto';
 import { crearHilo, filtroBusqueda, fuenteDesdeBusqueda, rutaConversacion } from './enlaces';
-import { claveSesion, identidadActual } from './estado-demo';
+import { claveSesion, identidadActual, suscribirEstado } from './estado-demo';
 import { accion, clonar, falloLectura, lecturas, region, regiones, texto, urlDeVista } from './regiones';
 import { almacenSeguro } from '../domain/almacenamiento.js';
+
+import { hilosLocales } from './hilos';
 
 const sesion = almacenSeguro('sessionStorage');
 
@@ -20,6 +22,30 @@ export function montarBuscar(raiz: HTMLElement, datos: Pick<DatosOS, 'buscar'>) 
   const lista = region(raiz, 'lista');
   const fila = region<HTMLTemplateElement>(raiz, 'fila');
   if (!campo || !preguntar || !lista || !fila) return;
+  const listaHilos = region(raiz, 'hilos');
+  const plantillaHilo = region<HTMLTemplateElement>(raiz, 'hilo-local');
+  if (listaHilos && plantillaHilo) {
+    const catalogo = Array.from(listaHilos.children);
+    const vacio = region(raiz, 'hilos-vacio');
+    let hilosAnteriores: string | undefined;
+    suscribirEstado(({ miembroId }) => {
+      const hilos = hilosLocales(miembroId);
+      const firma = JSON.stringify([miembroId, hilos]);
+      if (firma === hilosAnteriores) return;
+      hilosAnteriores = firma;
+      const locales = hilos.flatMap(({ id, titulo }) => {
+        const item = clonar(plantillaHilo);
+        const enlace = item && region<HTMLAnchorElement>(item, 'enlace');
+        if (!item || !enlace) return [];
+        enlace.href = rutaConversacion('nueva', id);
+        texto(item, 'titulo', titulo);
+        return [item];
+      });
+      listaHilos.replaceChildren(...locales, ...catalogo);
+      listaHilos.hidden = listaHilos.childElementCount === 0;
+      if (vacio) vacio.hidden = !listaHilos.hidden;
+    });
+  }
   const verMas = accion<HTMLButtonElement>(raiz, 'ver-mas');
   const botones = Array.from(raiz.querySelectorAll<HTMLButtonElement>('[data-action="tipo"]'));
   const mostrar = regiones(raiz);

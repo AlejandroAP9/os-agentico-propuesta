@@ -15,12 +15,12 @@ import { IDS, rutas } from '../../../../domain/manifiesto';
 
   <section class="seccion" id="ficha" aria-labelledby="ficha-titulo">
     <h2 id="ficha-titulo" class="seccion__titulo">Tu ficha en el Radar</h2>
-    <form class="form" data-form-demo>
+    <form class="form" data-form-demo method="post" action="#">
       <div class="campo"><label for="aj-ofrece">Qué ofreces</label>
-        <input id="aj-ofrece" name="ofrece" type="text" value={yo.ofrece.join(', ')} aria-describedby="aj-ofrece-ayuda" />
+        <input id="aj-ofrece" type="text" value={yo.ofrece.join(', ')} aria-describedby="aj-ofrece-ayuda" />
         <p id="aj-ofrece-ayuda" class="ayuda">Separa con comas. Así te encuentran en el Radar.</p></div>
       <div class="campo"><label for="aj-busca">Qué buscas</label>
-        <input id="aj-busca" name="busca" type="text" value={yo.busca.join(', ')} /></div>
+        <input id="aj-busca" type="text" value={yo.busca.join(', ')} /></div>
       <div><Boton variante="secundario" tipo="submit">Guardar ficha</Boton></div>
       <p class="aviso" data-region="aviso" role="status"></p>
     </form>
@@ -28,9 +28,9 @@ import { IDS, rutas } from '../../../../domain/manifiesto';
 
   <section class="seccion" aria-labelledby="nombre-titulo">
     <h2 id="nombre-titulo" class="seccion__titulo">Cambiar nombre</h2>
-    <form class="form" data-form-demo>
+    <form class="form" data-form-demo method="post" action="#">
       <div class="campo"><label for="aj-nombre">Nombre visible</label>
-        <input id="aj-nombre" name="nombre" type="text" value={yo.nombre} required maxlength="80" autocomplete="name" /></div>
+        <input id="aj-nombre" type="text" value={yo.nombre} required maxlength="80" autocomplete="name" /></div>
       <div><Boton variante="secundario" tipo="submit">Guardar nombre</Boton></div>
       <p class="aviso" data-region="aviso" role="status"></p>
     </form>
@@ -38,11 +38,11 @@ import { IDS, rutas } from '../../../../domain/manifiesto';
 
   <section class="seccion" aria-labelledby="clave-titulo">
     <h2 id="clave-titulo" class="seccion__titulo">Cambiar contraseña</h2>
-    <form class="form" data-form-demo>
+    <form class="form" data-form-demo method="post" action="#">
       <div class="campo"><label for="aj-actual">Contraseña actual</label>
-        <input id="aj-actual" name="actual" type="password" required autocomplete="current-password" /></div>
+        <input id="aj-actual" type="password" required autocomplete="current-password" /></div>
       <div class="campo"><label for="aj-nueva">Contraseña nueva</label>
-        <input id="aj-nueva" name="nueva" type="password" required minlength="10" autocomplete="new-password" aria-describedby="aj-nueva-ayuda" />
+        <input id="aj-nueva" type="password" required minlength="10" autocomplete="new-password" aria-describedby="aj-nueva-ayuda" />
         <p id="aj-nueva-ayuda" class="ayuda">Al menos 10 caracteres.</p></div>
       <div><Boton variante="secundario" tipo="submit">Cambiar contraseña</Boton></div>
       <p class="aviso" data-region="aviso" role="status"></p>
@@ -51,8 +51,8 @@ import { IDS, rutas } from '../../../../domain/manifiesto';
 
   <section class="seccion" aria-labelledby="datos-titulo">
     <h2 id="datos-titulo" class="seccion__titulo">Descargar mis datos</h2>
-    <p class="texto">Un archivo con tu perfil, tus guardados, tus notas y tu avance en el Roadmap. Te llega a {yo.correo}.</p>
-    <form class="form" data-form-demo>
+    <p class="texto">Un archivo con tu perfil, tus guardados, tus notas y tu avance en el Roadmap. Te llega a <span id="aj-correo">{yo.correo}</span>.</p>
+    <form class="form" data-form-demo method="post" action="#">
       <div><Boton variante="secundario" tipo="submit" icono="abajo">Pedir mis datos</Boton></div>
       <p class="aviso" data-region="aviso" role="status"></p>
     </form>
@@ -76,13 +76,9 @@ import { IDS, rutas } from '../../../../domain/manifiesto';
   </section>
 </Demo>
 <script>
-  document.querySelectorAll<HTMLFormElement>('form[data-form-demo]').forEach((form) => {
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const aviso = form.querySelector<HTMLElement>('[data-region="aviso"]');
-      if (aviso) aviso.textContent = 'Es una demostración: no se guardó ni se envió nada.';
-    });
-  });
+  import { montarAjustes } from '../../../../interactions/ajustes';
+
+  montarAjustes(document);
 </script>
 <style>
   .seccion { display: grid; gap: var(--e-3); padding: var(--e-6) 0; border-top: 1px solid var(--linea); }
@@ -106,4 +102,34 @@ import { IDS, rutas } from '../../../../domain/manifiesto';
   }
   .cuenta[aria-pressed='true'] { border-color: var(--verde); color: var(--texto-0); box-shadow: inset 0 0 0 1px var(--verde); }
   .cuenta[aria-pressed='true']::after { content: ', activa'; color: var(--verde-texto); }
+
+  @media (min-width: 1100px) {
+    :global(main#contenido):has(> #ficha) {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+      gap: var(--e-3);
+      max-width: calc(var(--contenedor) + 2 * var(--margen-pantalla));
+      padding-block: var(--e-6);
+    }
+    :global(.encabezado):has(+ #ficha) { grid-column: 1 / -1; margin-bottom: var(--e-1); }
+    :global(.encabezado):has(+ #ficha) :global(.encabezado__titulo) { font-weight: var(--peso-titulo); }
+    .seccion {
+      min-width: 0;
+      gap: var(--e-2);
+      padding: var(--e-3) var(--e-4);
+      border: 1px solid transparent;
+      border-radius: var(--r-tarjeta);
+      background: var(--cristal-tarjeta);
+      box-shadow: var(--cristal-luz), var(--cristal-sombra);
+    }
+    .seccion__titulo { font-size: var(--texto-xl); font-weight: var(--peso-titulo); }
+    .form { max-width: 32rem; gap: var(--e-2); }
+    .form:has(> .campo + .campo) { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+    .form > :not(.campo) { grid-column: 1 / -1; }
+    .campo { min-width: 0; gap: var(--e-1); }
+    .ayuda { font-size: var(--texto-sm); }
+    .seccion :global(.dialogo__titulo) { font-weight: var(--peso-titulo); }
+    .texto { max-width: 68ch; overflow-wrap: anywhere; }
+  }
 </style>

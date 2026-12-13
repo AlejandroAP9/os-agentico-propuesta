@@ -85,4 +85,29 @@ const volver = { ruta: rutas.beneficios(VISTA[b.tipo]), texto: NOMBRE[b.tipo] };
   .desbloqueo[data-bloqueada='si'] .desbloqueo__si, .desbloqueo[data-bloqueada='no'] .desbloqueo__no { display: none; }
   .aviso { margin-top: var(--e-3); color: var(--texto-1); font-size: var(--texto-sm); }
   .aviso:empty { display: none; }
+
+  @media (min-width: 1100px) {
+    :global(main#contenido):has(> .volver + :global(.encabezado) + .datos) {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      align-items: start;
+      gap: var(--e-3) var(--e-4);
+      max-width: calc(var(--contenedor) + 2 * var(--margen-pantalla));
+      padding-block: var(--e-6);
+    }
+    .volver { grid-column: 1 / -1; justify-self: start; margin: 0; }
+    .volver + :global(.encabezado) { grid-column: 1 / -1; margin-bottom: var(--e-1); }
+    .volver + :global(.encabezado) :global(.encabezado__titulo) { font-weight: var(--peso-titulo); }
+    .datos, .candado {
+      padding: var(--e-4);
+      border: 1px solid transparent;
+      border-radius: var(--r-tarjeta);
+      background: var(--cristal-tarjeta);
+      box-shadow: var(--cristal-luz), var(--cristal-sombra);
+    }
+    .datos { margin: 0; }
+    .datos dt { font-size: var(--texto-sm); }
+    .datos dd, .candado p, .ganado, .aviso { max-width: 68ch; }
+    .aviso { grid-column: 2; margin: 0; }
+  }
 </style>

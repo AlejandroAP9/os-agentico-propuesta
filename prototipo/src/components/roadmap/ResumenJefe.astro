@@ -42,7 +42,10 @@ const idTitulo = `resumen-${jefe.id}`;
 <style>
   .rjefe {
     display: grid; grid-template-columns: auto 1fr; gap: var(--e-3) var(--e-4); align-items: center;
-    padding: var(--e-4); border: 1px solid var(--linea-fuerte); border-radius: var(--r-tarjeta); background: var(--superficie-1);
+    --cristal-filo: linear-gradient(155deg, rgb(255 200 190 / 0.4), rgb(242 104 90 / 0.14) 35%, rgb(242 104 90 / 0.03) 60%, rgb(255 211 107 / 0.28));
+    padding: var(--e-4); border: 1px solid transparent; border-radius: var(--r-tarjeta);
+    background: radial-gradient(320px 160px at 0% 0%, rgb(242 104 90 / 0.12), transparent 70%) padding-box, var(--cristal-tarjeta);
+    box-shadow: var(--cristal-luz), var(--cristal-sombra);
   }
   .rjefe__sprite {
     display: grid; place-items: center; width: 72px; height: 72px; border-radius: var(--r-control);
@@ -60,6 +63,11 @@ const idTitulo = `resumen-${jefe.id}`;
   .rjefe[data-estado='bloqueado'] .solo-bloqueado { display: flex; }
   .rjefe[data-estado='vencido'] .solo-vencido { display: flex; color: var(--oro); }
   .rjefe__accion { grid-column: 1 / -1; }
+  @media (min-width: 1100px) {
+    .rjefe { gap: var(--e-2) var(--e-4); }
+    .rjefe__sprite { width: 64px; height: 64px; }
+    .rjefe__accion { grid-column: 2; }
+  }
   .rjefe__accion :global(.boton) { width: 100%; }
   .si-inactivo { display: none; }
   .rjefe[data-estado='vencido'] .si-activo, .rjefe[data-estado='bloqueado'] .si-activo { display: none; }
@@ -67,7 +75,8 @@ const idTitulo = `resumen-${jefe.id}`;
   .rjefe__sprite[data-impacto='si'], .rjefe__sprite[data-impacto='final'] { animation: impacto-r 360ms var(--curva); }
   @keyframes impacto-r { 25% { transform: translateX(-4px); } 60% { transform: translateX(3px); } }
   @media (prefers-reduced-motion: reduce) { .rjefe__sprite { animation: none !important; } }
-  @media (min-width: 640px) {
+  /* Tres columnas sólo cuando su lugar es ancho (en el tablero de compu va en una columna angosta). */
+  @container jefe (min-width: 600px) {
     .rjefe { grid-template-columns: auto 1fr auto; padding: var(--e-5); }
     .rjefe__accion { grid-column: auto; }
     .rjefe__accion :global(.boton) { width: auto; }

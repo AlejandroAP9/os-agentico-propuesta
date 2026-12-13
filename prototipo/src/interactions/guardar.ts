@@ -43,12 +43,15 @@ export function montarGuardar(raiz: HTMLElement, datos: Pick<DatosOS, 'guardar'>
     const r = await datos.guardar(fuenteId, deseado).catch(() => ({
       ok: false as const, fallo: { mensaje: 'No pudimos guardar.', reintentable: true },
     }));
-    boton.removeAttribute('aria-busy');
-    if (version !== cambiosDeIdentidad || identidadActual() !== miembroId) return;
+    const sigueActiva = () => version === cambiosDeIdentidad && identidadActual() === miembroId;
+    if (!sigueActiva() || !r.ok) boton.removeAttribute('aria-busy');
+    if (!sigueActiva()) return;
     if (r.ok) {
       recordarOrigenGuardado(r.dato.fuenteId, r.dato.activo, miembroId);
-      marcarGuardado(r.dato.fuenteId, r.dato.activo, miembroId);
-      if (r.dato.activo) marcarPrimerPaso('pp-guardar', miembroId);
+      await marcarGuardado(r.dato.fuenteId, r.dato.activo, miembroId);
+      if (r.dato.activo && sigueActiva()) await marcarPrimerPaso('pp-guardar', miembroId);
+      boton.removeAttribute('aria-busy');
+      if (!sigueActiva()) return;
       if (aviso) aviso.textContent = r.dato.activo ? 'Guardado en Mis cosas.' : 'Quitado de Mis cosas.';
       raiz.dispatchEvent(new CustomEvent('osa:guardado', { bubbles: true, detail: r.dato }));
     } else {

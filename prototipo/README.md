@@ -14,7 +14,7 @@ Incluye los cinco entregables del concurso como páginas, y una demo navegable c
 | Funciona de verdad | Se simula |
 |---|---|
 | Una ruta propia por sección, con Atrás y enlaces que se pueden compartir | La identidad: dos cuentas de muestra, sin contraseña real |
-| Cinco rutas HTTP con contratos tipados (búsqueda paginada, directorio, ranking, guardado y conversación) | La persistencia: el progreso vive en el navegador (localStorage) |
+| Seis rutas HTTP con contratos tipados (búsqueda paginada, directorio, ranking, guardado, hallazgo del día y conversación) | La persistencia: el progreso vive en el navegador (localStorage) |
 | La conversación con BenjaBot en streaming (SSE), con «Detener», texto parcial conservado y reintento | Las respuestas de BenjaBot salen de un catálogo ficticio, no de un modelo |
 | Estados de carga, vacío y error distintos, que se fuerzan con `?escenario=` | Los 500 miembros y las 40 fuentes son inventados |
 | Accesibilidad: foco visible, diálogos con Esc y foco atrapado, contraste medido | |
@@ -48,7 +48,7 @@ src/
   domain/        contratos, manifiesto de rutas, escenarios, reloj y reglas de progreso (TypeScript puro, sin DOM)
   data/          datos ficticios: miembros, fuentes, catálogo de BenjaBot y el plan del Roadmap
   servidor/      lógica de las rutas: búsqueda, conversación SSE, esperas simuladas y respuestas HTTP
-  pages/api/     las cinco rutas HTTP (únicas funciones de servidor)
+  pages/api/     las seis rutas HTTP (funciones de servidor, junto con la redirección de /demo/roadmap/)
   interactions/  islas: el JavaScript de cada interacción, detrás del puerto DatosOS
   components/    componentes Astro (sin lógica de datos)
   pages/         páginas de la propuesta y de la demo, precompiladas
@@ -65,4 +65,4 @@ Vercel con `@astrojs/vercel`. Las páginas salen como HTML estático y sólo las
 
 ## Procedencia
 
-El código lo escribió el autor de la propuesta con asistencia de modelos de IA. Las ilustraciones del Roadmap y la corona son de la marca Imperio Agéntico, entregadas en la carpeta del concurso. Las tipografías (Inter, Archivo, JetBrains Mono y Press Start 2P) tienen licencia SIL Open Font License y se sirven desde el mismo dominio. Ver [../LICENSE.md](../LICENSE.md).
+El código lo escribió el autor de la propuesta con asistencia de modelos de IA. Las ilustraciones del Roadmap y la corona son de la marca Imperio Agéntico, entregadas en la carpeta del concurso. Los títulos usan Outfit Variable en pesos 250 y 300, con acentos dorados en redonda. La interfaz y las cifras tabulares usan Manrope Variable, y el juego usa Press Start 2P. Las tres familias se sirven desde el mismo dominio y tienen licencia SIL Open Font License. Ver [../LICENSE.md](../LICENSE.md).

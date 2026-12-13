@@ -17,7 +17,7 @@ export function montarAvisoWrapped(raiz: HTMLElement, _datos: DatosOS) {
     }
   });
   accion(raiz, 'cerrar-wrapped')?.addEventListener('click', () => {
-    cerrarWrapped();
+    void cerrarWrapped();
     texto(raiz, 'aviso', 'Aviso de Wrapped cerrado.');
   });
   raiz.dataset['montado'] = 'true';

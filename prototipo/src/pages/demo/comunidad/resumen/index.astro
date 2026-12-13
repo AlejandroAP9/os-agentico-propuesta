@@ -83,4 +83,24 @@ const semanas = resumenes.map((r) => r.semana);
     .semana__paso--der { justify-self: end; }
     .semana__paso--fin { white-space: normal; font-size: var(--texto-xs); }
   }
+
+  @media (min-width: 1100px) {
+    :global(.encabezado):has(+ .semana) { margin-bottom: var(--e-4); }
+    :global(.encabezado):has(+ .semana) :global(.encabezado__titulo) { font-weight: var(--peso-titulo); }
+    /* SelectorConsulta controla display; la columna de cifras flota dentro de la semana visible. */
+    .semana { contain: layout; --ancho-cifras: 40%; }
+    .semana__nav { margin-bottom: var(--e-4); }
+    .semana__cifras { float: inline-start; width: var(--ancho-cifras); margin-bottom: 0; gap: var(--e-3); }
+    .semana__titulo, .semana__sub { font-weight: var(--peso-titulo); }
+    .semana__cifras :global(.cifra-bloque) {
+      max-width: 68ch;
+      padding: var(--e-3);
+      border: 1px solid transparent;
+      border-radius: var(--r-tarjeta);
+      background: var(--cristal-tarjeta);
+      box-shadow: var(--cristal-luz), var(--cristal-sombra);
+    }
+    .semana__sub, .semana__filas { margin-inline-start: calc(var(--ancho-cifras) + var(--e-5)); }
+    .semana__filas :global(.fila__meta) { font-size: var(--texto-sm); }
+  }
 </style>

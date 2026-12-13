@@ -2,7 +2,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { plan } from '../../src/data/roadmap';
 import { IDS } from '../../src/domain/manifiesto';
 import { siguienteAccion, totales } from '../../src/domain/progreso';
-import { claveDemo, darGolpe, entrarDemo, estadoDemo, estadoInicial, marcarMision, marcarPaso } from '../../src/interactions/estado-demo';
+import { claveDemo, darGolpe, entrarDemo, estadoDemo, estadoInicial, marcarPaso } from '../../src/interactions/estado-demo';
 import { progresoMarco } from '../../src/interactions/progreso-marco';
 
 const jefe = plan.jefes.find(({ id }) => id === IDS.jefe)!;
@@ -12,7 +12,7 @@ const reunion = { problema: 'El equipo revisa las solicitudes a mano.', acuerdo:
 
 afterEach(() => vi.unstubAllGlobals());
 
-it('pasa del último paso a la propuesta después de vencer y cuenta los 120 XP una vez por identidad', () => {
+it('pasa del último paso a la propuesta después de vencer y cuenta los 120 XP una vez por identidad', async () => {
   const almacen = new Map<string, string>();
   vi.stubGlobal('localStorage', {
     getItem: (clave: string) => almacen.get(clave) ?? null,
@@ -24,8 +24,7 @@ it('pasa del último paso a la propuesta después de vencer y cuenta los 120 XP 
   const accion = siguienteAccion(plan, estadoDemo());
   expect(accion).toMatchObject({ tipo: 'paso', mision, minutosPaso: 3, indice: 4, total: 4 });
   if (accion.tipo !== 'paso') throw new Error('Falta el paso en curso.');
-  marcarPaso(accion.paso.id, true);
-  marcarMision(mision.id, mision.xp);
+  expect(await marcarPaso(accion.paso.id, true, mision)).toMatchObject({ completada: true });
   expect(totales(plan, estadoDemo())).toEqual({ misionesHechas: 6, xpMisiones: 230, xpJefe: 0, xpTotal: 230 });
   expect(progresoMarco(estadoDemo()).meta).toBe('Faltan 580 pts para el nivel 7');
   expect(progresoMarco(estadoDemo()).porcentaje).toBeCloseTo(4920 / 5500 * 100);
@@ -34,15 +33,15 @@ it('pasa del último paso a la propuesta después de vencer y cuenta los 120 XP 
   const jefeConOtroTitulo = { ...jefe, recompensas: jefe.recompensas.map((r) =>
     r.tipo === 'xp' ? { ...r, titulo: 'Experiencia por la reunión' } : r) };
   const planConOtroTitulo = { ...plan, jefes: [jefeConOtroTitulo] };
-  expect(darGolpe(jefeConOtroTitulo, 'g-2-4', reunion)).toBe(false);
-  expect(darGolpe(jefeConOtroTitulo, 'g-2-3', 'Cita acordada para el lunes.')).toBe(true);
-  expect(darGolpe(jefeConOtroTitulo, 'g-2-4', reunion)).toBe(true);
-  expect(darGolpe(jefeConOtroTitulo, 'g-2-4', reunion)).toBe(false);
+  expect(await darGolpe(jefeConOtroTitulo, 'g-2-4', reunion)).toBe(false);
+  expect(await darGolpe(jefeConOtroTitulo, 'g-2-3', 'Cita acordada para el lunes.')).toBe(true);
+  expect(await darGolpe(jefeConOtroTitulo, 'g-2-4', reunion)).toBe(true);
+  expect(await darGolpe(jefeConOtroTitulo, 'g-2-4', reunion)).toBe(false);
   expect(estadoDemo()).toMatchObject({ notasReunion: reunion, xpGanada: 170 });
   expect(siguienteAccion(planConOtroTitulo, estadoDemo())).toEqual({ tipo: 'recompensa', mision: propuesta });
   expect(totales(planConOtroTitulo, estadoDemo())).toEqual({ misionesHechas: 6, xpMisiones: 230, xpJefe: 120, xpTotal: 350 });
   expect(progresoMarco(estadoDemo())).toMatchObject({ meta: 'Faltan 460 pts para el nivel 7' });
-  marcarPaso(propuesta.pasos[0]!.id, true);
+  await marcarPaso(propuesta.pasos[0]!.id, true, propuesta);
   expect(progresoMarco(estadoDemo()).meta).toBe('Faltan 460 pts para el nivel 7');
   expect(siguienteAccion(plan, estadoDemo())).toMatchObject({ tipo: 'paso', mision: propuesta, indice: 2 });
   entrarDemo(IDS.otraIdentidad);

@@ -24,7 +24,8 @@ Además: [antes y después](https://os-agentico-propuesta-weld.vercel.app/antes-
 cd prototipo
 npm ci
 npm run verify        # tipos, pruebas de contrato y compilación
-npm run test:e2e      # recorridos y accesibilidad en Chromium y WebKit
+npx playwright install chromium webkit   # una vez, los navegadores de prueba
+npm run test:e2e      # recorridos, fallos, teclado y accesibilidad en Chromium y WebKit
 ```
 
 [.github/workflows/ci.yml](.github/workflows/ci.yml) corre lo mismo en cada push.
@@ -35,3 +36,5 @@ npm run test:e2e      # recorridos y accesibilidad en Chromium y WebKit
 - [Qué se verifica y cómo](prototipo/docs/verificacion.md)
 - [Contrato de las islas](prototipo/docs/islas.md) y [de los componentes](prototipo/docs/ui.md)
 - [Derechos y licencias](LICENSE.md)
+
+Los títulos usan Outfit Variable en pesos 250 y 300, con acentos dorados en redonda. La interfaz usa Manrope Variable. [Sistema de diseño](https://os-agentico-propuesta-weld.vercel.app/sistema/).

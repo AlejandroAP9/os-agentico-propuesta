@@ -40,30 +40,51 @@ const clases = ['boton', `boton--${variante}`, ancho === 'completo' && 'boton--c
     min-width: var(--tactil);
     padding: 0 var(--e-4);
     border: 1px solid transparent;
-    border-radius: var(--r-control);
+    border-radius: var(--r-total);
+    padding: 0 var(--e-5);
     font: 600 var(--texto-sm) / 1 var(--fuente-ui);
+    letter-spacing: -0.005em;
     white-space: nowrap;
     text-decoration: none;
     cursor: pointer;
     transition: background-color var(--dur-rapida) var(--curva), border-color var(--dur-rapida) var(--curva),
-      color var(--dur-rapida) var(--curva);
+      color var(--dur-rapida) var(--curva), box-shadow var(--dur-media) var(--curva-suave),
+      transform var(--dur-media) var(--curva-suave), filter var(--dur-rapida) var(--curva);
     -webkit-tap-highlight-color: transparent;
   }
   .boton__texto { overflow: hidden; text-overflow: ellipsis; }
   .boton--icono { padding: 0; }
   .boton--completo { display: flex; width: 100%; }
 
-  .boton--principal { background: var(--verde); color: var(--texto-sobre-accion); }
-  .boton--principal:hover { background: var(--verde-hover); }
+  /* Esmeralda con relieve: luz arriba, sombra verde suave abajo. */
+  .boton--principal {
+    background: var(--verde-boton);
+    color: var(--texto-sobre-accion);
+    border-color: rgb(255 255 255 / 0.12);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), inset 0 -1px 0 rgb(0 0 0 / 0.15),
+      0 8px 24px -10px rgb(20 196 87 / 0.7);
+  }
+  .boton--principal:hover {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), inset 0 -1px 0 rgb(0 0 0 / 0.15),
+      0 14px 32px -12px rgb(20 196 87 / 0.8);
+  }
 
-  .boton--secundario { background: var(--superficie-2); border-color: var(--linea-fuerte); color: var(--texto-0); }
-  .boton--secundario:hover { background: var(--superficie-3); }
+  .boton--secundario {
+    --cristal-fondo: rgb(24 31 28 / 0.8);
+    background: var(--cristal-tarjeta);
+    border-color: transparent;
+    color: var(--texto-0);
+    box-shadow: var(--cristal-luz), 0 6px 16px -8px rgb(0 0 0 / 0.6);
+  }
+  .boton--secundario:hover { --cristal-fondo: rgb(30 39 35 / 0.85); transform: translateY(-1px); }
 
   .boton--fantasma { background: transparent; color: var(--texto-1); }
   .boton--fantasma:hover { background: var(--superficie-2); color: var(--texto-0); }
 
-  .boton:active { translate: 0 1px; }
+  .boton:active { transform: scale(0.98); }
   .boton:disabled, .boton[aria-disabled='true'] { opacity: 0.45; cursor: not-allowed; translate: none; }
   .boton[aria-busy='true'] { cursor: progress; opacity: 0.75; }
-  .boton:focus-visible { border-radius: var(--r-control); }
+  .boton:focus-visible { border-radius: var(--r-total); }
 </style>

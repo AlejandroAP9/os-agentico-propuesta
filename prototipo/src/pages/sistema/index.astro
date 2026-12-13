@@ -33,32 +33,33 @@ const contraste = (a: string, b: string) => {
 };
 const fmt = (r: number) => `${r.toLocaleString('es-CL', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}:1`;
 
-const FONDO = '#0a0d0c';
-const SUP3 = '#222c28';
+const FONDO = '#070a09';
+const SUP3 = '#1e2723';
 const superficies = [
   { token: '--fondo', hex: FONDO, uso: 'Fondo de la app' },
-  { token: '--superficie-1', hex: '#121816', uso: 'Tarjetas, menú lateral' },
-  { token: '--superficie-2', hex: '#1a221f', uso: 'Elevado, hover, menús' },
+  { token: '--superficie-1', hex: '#0f1412', uso: 'Superficie base de paneles' },
+  { token: '--superficie-2', hex: '#161d1a', uso: 'Elevado, hover, menús' },
   { token: '--superficie-3', hex: SUP3, uso: 'Activo, campo con foco' },
 ];
 const tintas = [
   { token: '--texto-0', hex: '#f2f6f4', uso: 'Texto principal', piso: 7 },
   { token: '--texto-1', hex: '#c9d2ce', uso: 'Texto de apoyo', piso: 7 },
   { token: '--texto-2', hex: '#8f9996', uso: 'Secundario: el piso', piso: 4.5 },
-  { token: '--verde', hex: '#14c457', uso: 'Acción, selección, en vivo', piso: 3 },
+  { token: '--verde', hex: '#14c457', uso: 'Acción y selección', piso: 3 },
   { token: '--verde-texto', hex: '#5fd98a', uso: 'Enlaces y texto verde', piso: 4.5 },
   { token: '--oro', hex: '#ffc83d', uso: 'Sólo logros, nivel y XP', piso: 4.5 },
+  { token: '--en-vivo', hex: '#ff777e', uso: 'Transmisión en vivo', piso: 4.5 },
   { token: '--aviso', hex: '#f0b35a', uso: 'Errores: borde e ícono', piso: 3 },
 ].map((t) => ({ ...t, sobreFondo: contraste(t.hex, FONDO), sobreSup3: contraste(t.hex, SUP3) }));
-const botonPrincipal = contraste('#0a0d0c', '#14c457');
+const contrasteBoton = contraste('#0a0d0c', '#0fa84a'); // Parada más oscura de --verde-boton.
 ---
 <!doctype html>
 <html lang="es-CL">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#0a0d0c" />
-    <meta name="description" content="Colores con su contraste medido, tipografía y componentes del OS Agéntico rediseñado." />
+    <meta name="theme-color" content={FONDO} />
+    <meta name="description" content="Colores con su contraste medido, cristal líquido, tipografía y componentes del OS Agéntico rediseñado." />
     <title>Sistema de diseño · OS Agéntico</title>
     <link rel="icon" href="/marca/favicon-32.png" sizes="32x32" type="image/png" />
     <script is:inline set:html={SCRIPT_ESCENARIO}></script>
@@ -80,6 +81,7 @@ const botonPrincipal = contraste('#0a0d0c', '#14c457');
       <nav class="indice" aria-label="En esta página">
         <ul>
           <li><a href="#color">Color</a></li>
+          <li><a href="#cristal">Cristal líquido</a></li>
           <li><a href="#tipografia">Tipografía</a></li>
           <li><a href="#iconos">Íconos</a></li>
           <li><a href="#botones">Botones</a></li>
@@ -96,25 +98,33 @@ const botonPrincipal = contraste('#0a0d0c', '#14c457');
         <header class="portada">
           <h1>Sistema de diseño</h1>
           <p class="portada__bajada">
-            Las piezas con que está hecha la demo, cada una en su forma real. Un color de acción, un dorado que sólo
-            premia, superficies que suben por luminosidad y una corona. Todo sale de <code>tokens.css</code>.
+            Imperial nocturno combina cristal líquido sobre un fondo oscuro, títulos en Outfit Variable, esmeralda para las acciones y
+            dorado champaña para los logros y los acentos de los títulos.
+          </p>
+          <p class="nota">
+            Las transiciones entre páginas (<code>@view-transition</code>) y la entrada escalonada respetan
+            <code>prefers-reduced-motion</code>.
           </p>
         </header>
 
         <section id="color" class="seccion" aria-labelledby="t-color">
           <h2 id="t-color">Color</h2>
           <p class="seccion__bajada">
-            Neutros teñidos de verde. La elevación se hace subiendo la luminosidad, no con sombras de color ni halos.
+            Las superficies neutras ganan luminosidad con la elevación. El relieve del botón se acentúa con una luz arriba y una sombra verde suave.
           </p>
           <ol class="superficies">
             {superficies.map((s) => (
-              <li class="superficie" style={`background:${s.hex}`}>
+              <li class="superficie" style={`background:var(${s.token})`}>
                 <span class="superficie__token">{s.token}</span>
                 <span class="superficie__dato cifra">{s.hex.toUpperCase()}</span>
                 <span class="superficie__uso">{s.uso}</span>
               </li>
             ))}
           </ol>
+          <p class="degradado">
+            <span class="muestra muestra--champana" aria-hidden="true"></span>
+            <span><code>--oro-texto</code> · Acento dorado champaña para títulos y logros</span>
+          </p>
 
           <div class="tabla-envoltura" tabindex="0" role="region" aria-labelledby="t-contraste">
             <table class="tabla">
@@ -152,43 +162,61 @@ const botonPrincipal = contraste('#0a0d0c', '#14c457');
                     <span class="muestra muestra--boton" aria-hidden="true">Aa</span>
                     <span>Botón principal</span>
                   </th>
-                  <td>Texto oscuro sobre verde</td>
-                  <td class="num cifra" colspan="2">{fmt(botonPrincipal)}</td>
+                  <td>Texto oscuro sobre <code>--verde-boton</code> (punto más oscuro)</td>
+                  <td class="num cifra" colspan="2">{fmt(contrasteBoton)}</td>
                   <td class="num"><span class="cumple"><Icono nombre="check" tamano={16} /> <span class="cifra">{fmt(4.5)}</span></span></td>
                 </tr>
               </tbody>
             </table>
           </div>
+        </section>
+
+        <section id="cristal" class="seccion" aria-labelledby="t-cristal">
+          <h2 id="t-cristal">Cristal líquido</h2>
+          <p class="seccion__bajada">El cristal adapta al tema oscuro la técnica de Skope y combina cuatro capas.</p>
+          <dl class="capas-cristal">
+            <div><dt>Relleno</dt><dd><code>--cristal-relleno</code> tiñe la superficie con un degradado translúcido.</dd></div>
+            <div><dt>Filo de luz</dt><dd><code>--cristal-filo</code> ilumina el contorno con reflejos claros y champaña.</dd></div>
+            <div><dt>Luz interior</dt><dd><code>--cristal-luz</code> da volumen con reflejos suaves dentro de la pieza.</dd></div>
+            <div><dt>Sombra</dt><dd><code>--cristal-sombra</code> separa la pieza del fondo.</dd></div>
+          </dl>
           <p class="nota">
-            Los grises que hoy usa el OS para texto (#5F6864 y #3D4542) quedan fuera: miden 3,4:1 y 2,0:1 sobre el fondo.
+            La barra inferior flotante, la cabecera y el menú lateral desenfocan lo que queda detrás con
+            <code>backdrop-filter</code> y <code>--cristal-desenfoque</code>. En la barra y el menú lateral, una máscara
+            recorta el reflejo para dejar visible sólo el filo.
+          </p>
+          <p class="nota">
+            Las tarjetas de lectura usan <code>--cristal-tarjeta</code>, con un fondo casi sólido que mantiene
+            el contraste cuando cambia el contenido de atrás.
           </p>
         </section>
 
         <section id="tipografia" class="seccion" aria-labelledby="t-tipo">
           <h2 id="t-tipo">Tipografía</h2>
-          <p class="seccion__bajada">Tres familias para la interfaz y una cuarta sólo para el juego, cada una con un solo trabajo. Todas se sirven desde el mismo dominio.</p>
+          <p class="seccion__bajada">Las fuentes se sirven desde el mismo dominio.</p>
           <div class="tipos">
             <div class="tipo">
-              <p class="tipo__muestra tipo__muestra--display">Semana 2 de 4</p>
-              <p class="tipo__ficha"><strong>Archivo</strong>, ancho 112 a 125 %, peso 700 a 800. Sólo títulos.</p>
+              <h3 class="tipo__muestra" style="font: var(--peso-titulo-grande) var(--texto-3xl)/1 var(--fuente-titulo)">Semana <em>2 de 4</em></h3>
+              <p class="tipo__ficha"><strong>Outfit Variable</strong> en peso 250 para titulares y cifras grandes, y en 300 para los demás títulos. El acento dorado champaña se aplica en redonda.</p>
             </div>
             <div class="tipo">
               <p class="tipo__muestra tipo__muestra--ui">Retoma tu misión, encuentra una clase y entra a la próxima sesión.</p>
-              <p class="tipo__ficha"><strong>Inter</strong>, cuerpo de 16 px, etiquetas desde 13 px. Toda la interfaz.</p>
+              <p class="tipo__ficha"><strong>Manrope Variable</strong> para toda la interfaz, con cuerpo de 16 px y etiquetas desde 13 px.</p>
             </div>
             <div class="tipo">
-              <p class="tipo__muestra tipo__muestra--cifras cifra"><span>18.734 pts</span> <span>214.º</span> <span>+40 XP</span></p>
-              <p class="tipo__ficha"><strong>JetBrains Mono</strong> con numerales tabulares. Sólo cifras.</p>
+              <p class="tipo__muestra tipo__muestra--cifras cifra"><span>18.734 pts</span> <span>214.º</span> <span class="tipo__logro">+40 XP</span></p>
+              <p class="tipo__ficha"><strong>Manrope Variable</strong> con <code>tabular-nums</code> para alinear las cifras de la interfaz.</p>
             </div>
             <div class="tipo">
               <p class="tipo__muestra" style="font: 400 1rem/1.6 var(--fuente-juego)">El Muro del Silencio</p>
-              <p class="tipo__ficha"><strong>Press Start 2P</strong>. Sólo el nombre de los jefes, dentro del juego.</p>
+              <p class="tipo__ficha"><strong>Press Start 2P</strong> se reserva para el juego. Aquí aparece en el nombre de un jefe del Roadmap.</p>
             </div>
           </div>
           <ol class="escala">
-            <li><span class="escala__tam cifra">34</span><span style="font: 800 var(--texto-2xl)/1.1 var(--fuente-display); font-stretch: 118%">Título de página</span></li>
-            <li><span class="escala__tam cifra">22</span><span style="font: 750 var(--texto-xl)/1.2 var(--fuente-display); font-stretch: 115%">Título de sección</span></li>
-            <li><span class="escala__tam cifra">18</span><span style="font: 700 var(--texto-lg)/1.3 var(--fuente-display); font-stretch: 112%">Título de tarjeta</span></li>
+            <li><span class="escala__tam cifra">34–50</span><span style="font: var(--peso-titulo-grande) var(--texto-3xl)/1 var(--fuente-titulo)">Título de página</span></li>
+            <li><span class="escala__tam cifra">26–36</span><span style="font: var(--peso-titulo) var(--texto-2xl)/var(--interlineado-titulo) var(--fuente-titulo)">Título de sección</span></li>
+            <li><span class="escala__tam cifra">22</span><span style="font: var(--peso-titulo) var(--texto-xl)/var(--interlineado-titulo) var(--fuente-titulo)">Título de tarjeta</span></li>
+            <li><span class="escala__tam cifra">18</span><span style="font: var(--peso-titulo) var(--texto-lg)/var(--interlineado-titulo) var(--fuente-titulo)">Subtítulo</span></li>
             <li><span class="escala__tam cifra">16</span><span>Cuerpo de texto para leer sin esfuerzo</span></li>
             <li><span class="escala__tam cifra">14</span><span class="pequeno texto-1">Detalle de una fila</span></li>
             <li><span class="escala__tam cifra">13</span><span style="font-size: var(--texto-xs)" class="texto-2">Etiqueta, en minúscula de oración</span></li>
@@ -212,7 +240,7 @@ const botonPrincipal = contraste('#0a0d0c', '#14c457');
 
         <section id="botones" class="seccion" aria-labelledby="t-botones">
           <h2 id="t-botones">Botones</h2>
-          <p class="seccion__bajada">Un solo botón relleno por vista. Alto mínimo de 44 px y nunca en dos líneas.</p>
+          <p class="seccion__bajada">Un botón principal esmeralda con relieve por vista. Los controles tienen 12 px de radio (<code>--r-control</code>) y los botones miden al menos 44 px de alto.</p>
           <div class="hilera">
             <Boton variante="principal" icono="siguiente">Continuar misión</Boton>
             <Boton variante="secundario" icono="guardar">Guardar</Boton>
@@ -224,7 +252,7 @@ const botonPrincipal = contraste('#0a0d0c', '#14c457');
 
         <section id="contencion" class="seccion" aria-labelledby="t-contencion">
           <h2 id="t-contencion">Tarjetas y filas</h2>
-          <p class="seccion__bajada">Una sola capa de contención. Dentro van filas y divisores, nunca otra tarjeta.</p>
+          <p class="seccion__bajada">Las tarjetas tienen 20 px de radio (<code>--r-tarjeta</code>). Dentro van filas y divisores.</p>
           <div class="grilla" style="--grilla-min: 20rem">
             <Tarjeta titulo="Semana 2" nivel={3}>
               <Boton slot="acciones" variante="fantasma" href={rutas.roadmap()}>Ver plan</Boton>
@@ -244,7 +272,7 @@ const botonPrincipal = contraste('#0a0d0c', '#14c457');
 
         <section id="navegacion" class="seccion" aria-labelledby="t-nav">
           <h2 id="t-nav">Pestañas y chips</h2>
-          <p class="seccion__bajada">Las pestañas son enlaces: cambian la URL y Atrás funciona. En celular se desplazan, nunca se apilan.</p>
+          <p class="seccion__bajada">Las pestañas cambian la URL y se desplazan en celular. Los chips tienen forma de píldora (<code>--r-total</code>, 999 px).</p>
           <Pestanas
             etiqueta="Vistas de Mis cosas (muestra)"
             items={[
@@ -264,7 +292,7 @@ const botonPrincipal = contraste('#0a0d0c', '#14c457');
 
         <section id="cifras" class="seccion" aria-labelledby="t-cifras">
           <h2 id="t-cifras">Cifras y avatares</h2>
-          <p class="seccion__bajada">Cada cifra lleva su unidad y su periodo pegados. El dorado marca el nivel, nada más.</p>
+          <p class="seccion__bajada">Cada cifra lleva su unidad y su periodo. El dorado señala logros como el nivel y la XP.</p>
           <div class="cifras">
             <Cifra valor="4.870 pts" etiqueta="Tus puntos" periodo="últimos 30 días" />
             <Cifra valor="214.º" etiqueta="Tu puesto" periodo="últimos 30 días" />
@@ -385,8 +413,8 @@ const botonPrincipal = contraste('#0a0d0c', '#14c457');
     min-height: var(--tactil);
     color: var(--texto-0);
     text-decoration: none;
-    font: 800 1.0625rem var(--fuente-display);
-    font-stretch: 122%;
+    font: var(--peso-titulo) var(--texto-xl) var(--fuente-titulo);
+    letter-spacing: -0.02em;
     white-space: nowrap;
   }
   .barra-sup__nav {
@@ -435,10 +463,6 @@ const botonPrincipal = contraste('#0a0d0c', '#14c457');
     gap: var(--e-3);
     padding-bottom: var(--e-8);
     border-bottom: 1px solid var(--linea);
-  }
-  .portada h1 {
-    font-size: var(--texto-3xl);
-    font-stretch: 125%;
   }
   .portada__bajada {
     color: var(--texto-1);
@@ -564,16 +588,44 @@ const botonPrincipal = contraste('#0a0d0c', '#14c457');
     width: auto;
     height: auto;
     padding: 2px 6px;
-    background: var(--verde);
+    background: var(--verde-boton);
     color: var(--texto-sobre-accion);
-    font-weight: 700;
+    font-weight: 600;
     font-size: var(--texto-xs);
+  }
+  .muestra--champana {
+    flex: none;
+    margin-right: 0;
+    background: var(--oro-texto);
+  }
+  .degradado {
+    display: flex;
+    align-items: center;
+    gap: var(--e-2);
+    color: var(--texto-1);
+    font-size: var(--texto-sm);
   }
   .cumple {
     display: inline-flex;
     align-items: center;
     gap: 4px;
     color: var(--verde-texto);
+  }
+
+  .capas-cristal {
+    display: grid;
+    gap: var(--e-3);
+    padding: var(--e-5);
+    border: 1px solid transparent;
+    border-radius: var(--r-tarjeta);
+    background: var(--cristal-tarjeta);
+    box-shadow: var(--cristal-luz), var(--cristal-sombra);
+  }
+  .capas-cristal dt {
+    font-weight: 600;
+  }
+  .capas-cristal dd {
+    color: var(--texto-1);
   }
 
   /* Tipografía */
@@ -593,11 +645,6 @@ const botonPrincipal = contraste('#0a0d0c', '#14c457');
     color: var(--texto-0);
     overflow-wrap: anywhere;
   }
-  .tipo__muestra--display {
-    font: 800 var(--texto-3xl) / 1.05 var(--fuente-display);
-    font-stretch: 125%;
-    letter-spacing: -0.02em;
-  }
   .tipo__muestra--ui {
     font-size: var(--texto-xl);
     line-height: 1.35;
@@ -608,10 +655,16 @@ const botonPrincipal = contraste('#0a0d0c', '#14c457');
     flex-wrap: wrap;
     gap: 0 var(--e-5);
     font-size: var(--texto-xl);
-    font-weight: 600;
+    font-feature-settings: normal;
   }
   .tipo__muestra--cifras span {
     white-space: nowrap;
+  }
+  .tipo__logro {
+    background: var(--oro-texto);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
   .tipo__ficha {
     font-size: var(--texto-sm);
@@ -634,7 +687,7 @@ const botonPrincipal = contraste('#0a0d0c', '#14c457');
   }
   .escala__tam {
     flex: none;
-    width: 2.5rem;
+    width: 3rem;
     font-size: var(--texto-xs);
     color: var(--texto-2);
   }

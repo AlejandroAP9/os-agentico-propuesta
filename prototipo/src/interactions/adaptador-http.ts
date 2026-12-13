@@ -1,9 +1,10 @@
 import type { Escenario, EstadoGuardado, Fallo, Resultado } from '../domain/contratos';
 import { esBusqueda, esDetalleHallazgo, esEventoIA, esFallo, esGuardado, esPaginaMiembros, esRanking, objeto } from '../domain/validacion';
 import type { DatosOS, EventoConversacion } from '../domain/datos';
-import { escenarioActual, escenarioParaOperacion } from '../domain/escenario';
+import { esEscenario, escenarioActual, escenarioParaOperacion } from '../domain/escenario';
 import { IDS } from '../domain/manifiesto';
-import { identidadActual } from './estado-demo';
+import { claveSesion, identidadActual } from './estado-demo';
+import { almacenSeguro } from '../domain/almacenamiento.js';
 
 const falloRed: Fallo = {
   codigo: 'temporal',
@@ -35,6 +36,13 @@ function url(ruta: string, valores: Record<string, string | null> = {}, escenari
 
 const tipoContenido = (respuesta: Response) =>
   respuesta.headers.get('Content-Type')?.split(';')[0]?.trim().toLowerCase();
+
+const LIMITE_HTTP_MS = 10_000;
+
+function plazoHttp(signal?: AbortSignal) {
+  const plazo = AbortSignal.timeout(LIMITE_HTTP_MS);
+  return signal ? AbortSignal.any([signal, plazo]) : plazo;
+}
 
 async function resultado<T>(ruta: string, validar: (dato: unknown) => dato is T, opciones: RequestInit): Promise<Resultado<T>> {
   try {
@@ -97,18 +105,18 @@ type DatosHttp = Omit<DatosOS, 'responder'> & {
 
 export const adaptadorHttp: DatosHttp = {
   buscar: (q, tipo, cursor, signal) =>
-    resultado(url('/api/contenidos/', { q, tipo, cursor }), esBusqueda, { signal: signal ?? null }),
+    resultado(url('/api/contenidos/', { q, tipo, cursor }), esBusqueda, { signal: plazoHttp(signal) }),
   miembros: (q, cursor, signal) =>
-    resultado(url('/api/miembros/', { q, cursor }), esPaginaMiembros, { signal: signal ?? null }),
+    resultado(url('/api/miembros/', { q, cursor }), esPaginaMiembros, { signal: plazoHttp(signal) }),
   hallazgo() {
     const escenario = escenarioParaOperacion('hallazgo', 'error-region');
     return resultado(url('/api/yo/hallazgo/', {}, escenario), esDetalleHallazgo, {
-      signal: AbortSignal.timeout(10_000),
+      signal: plazoHttp(),
     });
   },
   ranking(periodo, signal) {
     const miembro = identidadActual() === IDS.otraIdentidad ? IDS.otraIdentidad : null;
-    return resultado(url('/api/ranking/', { periodo, miembro }), esRanking, { signal: signal ?? null });
+    return resultado(url('/api/ranking/', { periodo, miembro }), esRanking, { signal: plazoHttp(signal) });
   },
   guardar(id, activo) {
     const identidad = identidadActual();
@@ -119,85 +127,126 @@ export const adaptadorHttp: DatosHttp = {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json', 'X-Identidad-Demo': identidad },
       body: JSON.stringify({ activo }),
-      signal: AbortSignal.timeout(10_000),
+      signal: plazoHttp(),
     });
   },
   async *responder(id, pregunta, signal, turno, intentoId) {
-    let textoParcial = '';
-    let seq = -1;
-    let fallo = falloRed;
-    let ultimaPosicion = Infinity;
-    let enCurso = false;
-    const fuentes = new Set<string>();
-    const inactividad = new AbortController();
-    const duracion = new AbortController();
-    const signalLectura = AbortSignal.any([signal, inactividad.signal, duracion.signal]);
-    const limite = setTimeout(() => duracion.abort(), LIMITE_TOTAL_MS);
-    let temporizador: ReturnType<typeof setTimeout> | undefined;
-    const progreso = () => {
-      clearTimeout(temporizador);
-      temporizador = setTimeout(() => inactividad.abort(), LIMITE_SIN_PROGRESO_MS);
-    };
-    try {
-      if (!signal.aborted) {
-        const identidad = identidadActual();
-        const operacion = JSON.stringify(['responder', identidad, id, turno ?? pregunta]);
-        const escenario = escenarioParaOperacion(operacion, 'ia-corte', 'ia-falla');
-        progreso();
-        intentoId ??= crypto.randomUUID();
-        const respuesta = await fetch(url(`/api/conversaciones/${encodeURIComponent(id)}/turnos/`, {}, escenario), {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream', 'X-Identidad-Demo': identidad },
-          body: JSON.stringify({ pregunta, intentoId }),
-          signal: signalLectura,
-        });
-        if (respuesta.ok && respuesta.body && tipoContenido(respuesta) === 'text/event-stream') {
-          for await (const evento of leerSSE(respuesta.body, signalLectura)) {
-            if (evento.seq <= seq) continue;
-            seq = evento.seq;
-            if (evento.tipo === 'texto') {
-              textoParcial += evento.fragmento;
-              if (evento.fragmento) progreso();
-            }
-            if (evento.tipo === 'fuente' && !fuentes.has(evento.fuente.id)) {
-              fuentes.add(evento.fuente.id);
-              progreso();
-            }
-            if (evento.tipo === 'en_curso' && !enCurso) {
-              enCurso = true;
-              progreso();
-            }
-            if (evento.tipo === 'en_cola' && !enCurso && evento.posicion < ultimaPosicion) {
-              ultimaPosicion = evento.posicion;
-              progreso();
-            }
-            if (evento.tipo === 'fallo') {
-              yield { seq, tipo: 'fallo', fallo: evento.fallo, textoParcial: evento.textoParcial };
-              return;
-            }
-            yield evento;
-            if (evento.tipo === 'fin' || evento.tipo === 'detenido') return;
-          }
-        } else if (!respuesta.ok && tipoContenido(respuesta) === 'application/json') {
-          const cuerpo: unknown = await respuesta.json();
-          if (objeto(cuerpo) && cuerpo['ok'] === false && esFallo(cuerpo['fallo'])) fallo = cuerpo['fallo'];
-        }
-      }
-    } catch {
-      // Un corte puede llegar como excepción o como fin prematuro del stream.
-    } finally {
-      clearTimeout(temporizador);
-      clearTimeout(limite);
-    }
-    const siguiente = Math.max(1, seq + 1);
     if (signal.aborted) {
-      yield { seq: siguiente, tipo: 'detenido', textoParcial };
+      yield { seq: 1, tipo: 'detenido', textoParcial: '' };
       return;
     }
-    const vencimiento = duracion.signal.aborted ? falloDuracion : inactividad.signal.aborted ? falloInactividad : undefined;
-    yield {
-      seq: siguiente, tipo: 'fallo', fallo: vencimiento ?? fallo, textoParcial,
-      ...((vencimiento || fallo === falloRed) && intentoId && { repetirIntento: intentoId }),
-    };
+    const identidad = identidadActual();
+    const sesion = almacenSeguro('sessionStorage');
+    const operacion = JSON.stringify(['responder', identidad, id, turno ?? pregunta]);
+    const intento = intentoId ?? crypto.randomUUID();
+    const clave = claveSesion(identidad, `intento:${intento}`);
+    const anterior = sesion.getItem(clave);
+    const escenario = esEscenario(anterior) ? anterior : escenarioParaOperacion(operacion, 'ia-corte', 'ia-falla');
+    const recuperarFalloSimulado = Boolean(intentoId) && (escenario === 'ia-corte' || escenario === 'ia-falla');
+
+    let reanudarEnNormal = false;
+    for await (const evento of transmitir(id, pregunta, signal, identidad, intento, escenario, Boolean(intentoId))) {
+      const terminal = evento.tipo === 'fin' || evento.tipo === 'fallo' || evento.tipo === 'detenido';
+      if (evento.tipo === 'fallo' && evento.repetirIntento) sesion.setItem(clave, escenario);
+      else if (terminal) sesion.removeItem(clave);
+
+      // Al recuperar un fallo simulado, el replay sólo confirma el resultado del intento anterior.
+      // El próximo intento es normal y sus eventos empiezan una secuencia nueva para la isla.
+      if (recuperarFalloSimulado && evento.tipo === 'fallo' && !evento.repetirIntento && evento.fallo.reintentable) {
+        reanudarEnNormal = true;
+        break;
+      }
+      if (!recuperarFalloSimulado || terminal) yield evento;
+    }
+    if (reanudarEnNormal) {
+      const siguiente = crypto.randomUUID();
+      const claveSiguiente = claveSesion(identidad, `intento:${siguiente}`);
+      for await (const evento of transmitir(id, pregunta, signal, identidad, siguiente, 'normal', true)) {
+        if (evento.tipo === 'fallo' && evento.repetirIntento) sesion.setItem(claveSiguiente, 'normal');
+        yield evento;
+      }
+    }
   },
 };
+
+async function* transmitir(
+  id: string, pregunta: string, signal: AbortSignal, identidad: string, intentoId: string,
+  escenario: Escenario, recuperando: boolean,
+): AsyncGenerator<EventoConversacion> {
+  let textoParcial = '';
+  let seq = -1;
+  let fallo = falloRed;
+  let falloHttpTransitorio = false;
+  let ultimaPosicion = Infinity;
+  let enCurso = false;
+  const fuentes = new Set<string>();
+  const inactividad = new AbortController();
+  const duracion = new AbortController();
+  const signalLectura = AbortSignal.any([signal, inactividad.signal, duracion.signal]);
+  const limite = setTimeout(() => duracion.abort(), LIMITE_TOTAL_MS);
+  let temporizador: ReturnType<typeof setTimeout> | undefined;
+  const progreso = () => {
+    clearTimeout(temporizador);
+    temporizador = setTimeout(() => inactividad.abort(), LIMITE_SIN_PROGRESO_MS);
+  };
+  try {
+    if (!signal.aborted) {
+      progreso();
+      const respuesta = await fetch(url(`/api/conversaciones/${encodeURIComponent(id)}/turnos/`, {}, escenario), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream', 'X-Identidad-Demo': identidad },
+        body: JSON.stringify({ pregunta, intentoId }),
+        signal: signalLectura,
+      });
+      if (respuesta.ok && respuesta.body && tipoContenido(respuesta) === 'text/event-stream') {
+        for await (const evento of leerSSE(respuesta.body, signalLectura)) {
+          if (evento.seq <= seq) continue;
+          seq = evento.seq;
+          if (evento.tipo === 'texto') {
+            textoParcial += evento.fragmento;
+            if (evento.fragmento) progreso();
+          }
+          if (evento.tipo === 'fuente' && !fuentes.has(evento.fuente.id)) {
+            fuentes.add(evento.fuente.id);
+            progreso();
+          }
+          if (evento.tipo === 'en_curso' && !enCurso) {
+            enCurso = true;
+            progreso();
+          }
+          if (evento.tipo === 'en_cola' && !enCurso && evento.posicion < ultimaPosicion) {
+            ultimaPosicion = evento.posicion;
+            progreso();
+          }
+          if (evento.tipo === 'fallo') {
+            yield { seq, tipo: 'fallo', fallo: evento.fallo, textoParcial: evento.textoParcial };
+            return;
+          }
+          yield evento;
+          if (evento.tipo === 'fin' || evento.tipo === 'detenido') return;
+        }
+      } else if (!respuesta.ok && tipoContenido(respuesta) === 'application/json') {
+        const cuerpo: unknown = await respuesta.json();
+        if (objeto(cuerpo) && cuerpo['ok'] === false && esFallo(cuerpo['fallo'])) {
+          fallo = cuerpo['fallo'];
+          falloHttpTransitorio = fallo.reintentable;
+        }
+      }
+    }
+  } catch {
+    // Un corte puede llegar como excepción o como fin prematuro del stream.
+  } finally {
+    clearTimeout(temporizador);
+    clearTimeout(limite);
+  }
+  const siguiente = Math.max(1, seq + 1);
+  if (signal.aborted) {
+    yield { seq: siguiente, tipo: 'detenido', textoParcial };
+    return;
+  }
+  const vencimiento = duracion.signal.aborted ? falloDuracion : inactividad.signal.aborted ? falloInactividad : undefined;
+  yield {
+    seq: siguiente, tipo: 'fallo', fallo: vencimiento ?? fallo, textoParcial,
+    ...((vencimiento || fallo === falloRed || (recuperando && falloHttpTransitorio)) && { repetirIntento: intentoId }),
+  };
+}
