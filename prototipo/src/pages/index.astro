@@ -6,6 +6,54 @@ import Icono from '../components/ui/Icono.astro';
 import EntrarDemo from '../components/propuesta/EntrarDemo.astro';
 import Captura from '../components/propuesta/Captura.astro';
 import { rutas } from '../domain/manifiesto';
+import QRCode from 'qrcode';
+import { PROBLEMAS, NUEVOS } from '../components/propuesta/problemas';
+import { RESUMEN_ROADMAP_CELULAR } from '../components/propuesta/mediciones';
+import { miles } from '../domain/formato';
+
+const px = miles;
+const roadmapAntes = `${RESUMEN_ROADMAP_CELULAR.antes.alMenos ? 'al menos ' : ''}${px(RESUMEN_ROADMAP_CELULAR.antes.alto)} px`;
+const roadmapAhora = `${px(RESUMEN_ROADMAP_CELULAR.despuesMaximo)} px`;
+
+// QR de la portada publicada, para abrir la propuesta en el celular desde la compu. Se genera al compilar.
+const sitio = (Astro.site ?? new URL('https://os-agentico-propuesta-weld.vercel.app')).href;
+const qr = await QRCode.toString(sitio, { type: 'svg', margin: 0, errorCorrectionLevel: 'M', color: { dark: '#0a0d0c', light: '#00000000' } });
+
+// Cifras que salen del código: los casos y las pruebas que los respaldan se cuentan de problemas.ts.
+const totalCasos = PROBLEMAS.length + NUEVOS.length;
+const totalPruebas = new Set(
+  [...PROBLEMAS, ...NUEVOS].flatMap(({ pruebas }) => pruebas.map(({ archivo, titulo }) => JSON.stringify([archivo, titulo]))),
+).size;
+const numeros = [
+  {
+    cifra: String(totalCasos),
+    nombre: 'casos de usabilidad',
+    detalle: `${PROBLEMAS.length} del informe y ${NUEVOS.length} que el informe no vio, cada uno con su número.`,
+    ruta: rutas.queResolvi(),
+    enlace: 'Ver los casos',
+  },
+  {
+    cifra: String(totalPruebas),
+    nombre: 'pruebas enlazadas',
+    detalle: 'Cada caso demostrado nombra la prueba automática que lo respalda, por archivo y título.',
+    ruta: rutas.porQueAsi(),
+    enlace: 'Ver por qué así',
+  },
+  {
+    cifra: '1',
+    nombre: 'pantalla en compu',
+    detalle: 'Cada sección de la demo cabe entera, sin bajar, de 1280 × 650 a 1920 × 1080. Una prueba lo revisa en cada cambio.',
+    ruta: rutas.pruebaDiseno('tests/e2e/una-pantalla.spec.ts'),
+    enlace: 'Ver la prueba',
+  },
+  {
+    cifra: '97+',
+    nombre: 'Lighthouse en celular',
+    detalle: 'Rendimiento de 97 a 100 y accesibilidad 100 en la portada, Hoy, Buscar y el Roadmap publicados (13 dic 2026). Al abrir, ninguna pasa de 155 KB comprimidos; el tope que revisa la prueba es 300.',
+    ruta: `${REPOSITORIO}/blob/main/prototipo/tests/contratos/presupuesto.test.ts`,
+    enlace: 'Ver el presupuesto de peso',
+  },
+];
 
 const entregables = [
   {
@@ -71,6 +119,13 @@ const entregables = [
           <span>Cómo evaluarla en 5 minutos</span>
         </a>
       </div>
+      <div class="portada__qr">
+        <span class="portada__qr-codigo" set:html={qr} role="img" aria-label={`Código QR de ${sitio}`} />
+        <span class="portada__qr-texto">
+          <strong>Ábrelo en tu celular</strong>
+          Apunta la cámara: la demo está hecha para el teléfono.
+        </span>
+      </div>
     </section>
 
     <section class="portada__entregables" aria-labelledby="titulo-entregables">
@@ -103,6 +158,24 @@ const entregables = [
         El mismo paso en Hoy y en el Roadmap: «Continuar» te deja justo donde quedaste.
       </figcaption>
     </figure>
+
+    <section class="portada__numeros" aria-labelledby="titulo-numeros">
+      <h2 id="titulo-numeros">En números, y cada uno se puede comprobar</h2>
+      <ul class="numeros">
+        {numeros.map((n) => (
+          <li class="numero">
+            <span class="numero__cifra">{n.cifra}</span>
+            <span class="numero__nombre">{n.nombre}</span>
+            <span class="numero__detalle">{n.detalle}</span>
+            <a class="doc-ir numero__ir" href={n.ruta}><span>{n.enlace}</span><Icono nombre="siguiente" tamano={16} /></a>
+          </li>
+        ))}
+      </ul>
+      <p class="numeros__pie">
+        La pantalla más larga del OS, el Roadmap en el celular, pasa de {roadmapAntes} a un tope de {roadmapAhora}.
+        <a href={`${ANTES_Y_DESPUES}#en-numeros`}>Ver las siete mediciones</a>
+      </p>
+    </section>
 
     <section class="portada__mas" aria-labelledby="titulo-mas">
       <h2 id="titulo-mas" class="solo-lectores">Además</h2>
@@ -192,9 +265,10 @@ const entregables = [
     margin: var(--e-4) 0 0;
     padding: 0;
     list-style: none;
-    background: var(--superficie-1);
-    border: 1px solid var(--linea);
+    border: 1px solid transparent;
     border-radius: var(--r-tarjeta);
+    background: var(--cristal-tarjeta);
+    box-shadow: var(--cristal-luz), var(--cristal-sombra);
     overflow: hidden;
   }
   .entregable + .entregable {
@@ -272,6 +346,98 @@ const entregables = [
     margin-top: var(--e-3);
     text-align: center;
   }
+  /* QR: sólo en compu, donde tiene sentido pasar al teléfono. */
+  .portada__qr {
+    display: none;
+  }
+  @media (min-width: 900px) and (pointer: fine) {
+    .portada__qr {
+      display: flex;
+      align-items: center;
+      gap: var(--e-4);
+      margin-top: var(--e-6);
+      max-width: 26rem;
+      padding: var(--e-3);
+      border: 1px solid transparent;
+      border-radius: var(--r-tarjeta);
+      background: var(--cristal-tarjeta);
+      box-shadow: var(--cristal-luz), var(--cristal-sombra);
+    }
+  }
+  .portada__qr-codigo {
+    display: block;
+    flex: none;
+    width: 88px;
+    padding: 8px;
+    border-radius: var(--r-control);
+    background: #f4f7f5;
+  }
+  .portada__qr-codigo :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .portada__qr-texto {
+    display: grid;
+    gap: 2px;
+    color: var(--texto-1);
+    font-size: var(--texto-sm);
+  }
+  .portada__qr-texto strong {
+    color: var(--texto-0);
+    font-weight: 600;
+  }
+
+  /* En números: cuatro piezas de cristal; la cifra en champaña y su enlace a la prueba. */
+  .portada__numeros h2 {
+    font-size: var(--texto-2xl);
+  }
+  .numeros {
+    display: grid;
+    gap: var(--e-4);
+    margin: var(--e-4) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .numero {
+    display: grid;
+    align-content: start;
+    gap: var(--e-1);
+    padding: var(--e-5);
+    border: 1px solid transparent;
+    border-radius: var(--r-tarjeta);
+    background: var(--cristal-tarjeta);
+    box-shadow: var(--cristal-luz), var(--cristal-sombra);
+  }
+  .numero__cifra {
+    font-family: var(--fuente-titulo);
+    font-weight: var(--peso-titulo-grande);
+    font-size: calc(var(--texto-3xl) * 1.4);
+    line-height: 1;
+    letter-spacing: -0.025em;
+    background: var(--oro-texto);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-variant-numeric: tabular-nums;
+  }
+  .numero__nombre {
+    color: var(--texto-0);
+    font-weight: 600;
+  }
+  .numero__detalle {
+    color: var(--texto-2);
+    font-size: var(--texto-sm);
+  }
+  .numeros__pie {
+    margin-top: var(--e-4);
+    color: var(--texto-1);
+    font-size: var(--texto-sm);
+  }
+  .numero__ir {
+    margin-top: var(--e-2);
+    font-size: var(--texto-sm);
+  }
   .mas {
     display: grid;
     gap: var(--e-2) var(--e-6);
@@ -279,12 +445,28 @@ const entregables = [
     padding: 0;
     list-style: none;
   }
+  /* Las páginas de apoyo, como piezas de cristal: en compu, tres por fila bajo la portada. */
   .mas__enlace {
     display: grid;
-    gap: 2px;
-    padding: var(--e-2) 0;
+    align-content: start;
+    gap: var(--e-1);
+    height: 100%;
+    padding: var(--e-4) var(--e-5);
     min-height: var(--tactil);
+    border: 1px solid transparent;
+    border-radius: var(--r-tarjeta);
+    background: var(--cristal-tarjeta);
+    box-shadow: var(--cristal-luz), var(--cristal-sombra);
     text-decoration: none;
+    transition: transform var(--dur-rapida) var(--curva);
+  }
+  .mas__enlace:hover {
+    transform: translateY(-2px);
+  }
+  .mas__nombre {
+    font-family: var(--fuente-titulo);
+    font-weight: var(--peso-titulo);
+    font-size: var(--texto-lg);
   }
   .mas__nombre {
     color: var(--verde-texto);
@@ -316,11 +498,22 @@ const entregables = [
     }
     .portada__entregables {
       grid-column: 2;
-      grid-row: 1 / span 3;
+      grid-row: 1 / span 2;
+    }
+    .portada__numeros {
+      grid-column: 1 / -1;
+      grid-row: 3;
+    }
+    .numeros {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
     .portada__mas {
-      grid-column: 1;
-      grid-row: 3;
+      grid-column: 1 / -1;
+      grid-row: 4;
+    }
+    .mas {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--e-4);
     }
     .entregable__enlace {
       padding: var(--e-5) var(--e-5);

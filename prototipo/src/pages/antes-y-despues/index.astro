@@ -7,8 +7,17 @@
 import type { ImageMetadata } from 'astro';
 import Propuesta from '../../layouts/Propuesta.astro';
 import Captura from '../../components/propuesta/Captura.astro';
+import { REPOSITORIO } from '../../components/propuesta/enlaces';
+import { MEDICIONES } from '../../components/propuesta/mediciones';
 import { PROBLEMAS } from '../../components/propuesta/problemas';
+import { miles } from '../../domain/formato';
 import { rutas } from '../../domain/manifiesto';
+
+const codigo = `${REPOSITORIO}/blob/main/prototipo`;
+const etiquetas = ['Antes (celular)', 'Ahora (celular, tope probado)', 'Antes (compu)', 'Ahora (compu)'];
+const altoAntes = ({ alto, alMenos }: { alto: number; alMenos: boolean }) =>
+  `${alMenos ? 'al menos ' : ''}${miles(alto)} px`;
+const altoAhora = (tope: number) => `hasta ${miles(tope)} px`;
 
 const imagenes = import.meta.glob<ImageMetadata>('../../assets/antes-despues/*.webp', { eager: true, import: 'default' });
 const imagen = (nombre: string) => {
@@ -74,6 +83,38 @@ const pares: Par[] = [
     </p>
   </header>
 
+  <section class="doc-seccion" id="en-numeros" aria-labelledby="t-en-numeros">
+    <h2 id="t-en-numeros">En números</h2>
+    <div class="mediciones">
+      <table class="doc-tabla doc-tabla--apilada" role="table" aria-labelledby="t-en-numeros">
+        <thead role="rowgroup">
+          <tr role="row">
+            <th scope="col" role="columnheader">Pantalla</th>
+            {etiquetas.map((etiqueta) => <th scope="col" role="columnheader">{etiqueta}</th>)}
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          {Object.values(MEDICIONES).map(({ nombre, celular, escritorio, despuesMaximo }) => {
+            const cifras = [
+              altoAntes(celular), altoAhora(despuesMaximo.celular),
+              altoAntes(escritorio), altoAhora(despuesMaximo.escritorio),
+            ];
+            return (
+              <tr role="row">
+                <th scope="row" role="rowheader">{nombre}</th>
+                {cifras.map((cifra, i) => <td role="cell" data-etiqueta={etiquetas[i]}>{cifra}</td>)}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+    <p class="doc-prosa doc-secundario">
+      El antes sale de las capturas del concurso, medido por <a href={`${codigo}/scripts/medir-antes.mjs`}>scripts/medir-antes.mjs</a>;
+      el ahora es un tope que comprueba <a href={`${codigo}/tests/e2e/mediciones.spec.ts`}>tests/e2e/mediciones.spec.ts</a> en cada cambio.
+    </p>
+  </section>
+
   {pares.map((p) => {
     const tieneAntes = !p.clave.startsWith('15-');
     return (
@@ -111,6 +152,24 @@ const pares: Par[] = [
 </Propuesta>
 
 <style>
+  .mediciones {
+    padding: 0 var(--e-4);
+    border: 1px solid var(--linea);
+    border-radius: var(--r-tarjeta);
+    background: var(--cristal-tarjeta);
+  }
+  .mediciones td { font-variant-numeric: tabular-nums; }
+  .mediciones tbody tr:last-child > * { border-bottom: 0; }
+  @media (max-width: 759px) {
+    .mediciones tbody tr {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--e-2);
+    }
+    .mediciones tbody th { grid-column: 1 / -1; }
+    .mediciones td::before { min-height: 2.8em; }
+    .mediciones tbody tr:last-child { border-bottom: 0; }
+  }
   .par__ps {
     display: flex;
     flex-wrap: wrap;

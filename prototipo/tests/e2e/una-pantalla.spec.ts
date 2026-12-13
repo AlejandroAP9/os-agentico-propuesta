@@ -1,23 +1,5 @@
 import { expect, test } from '@playwright/test';
-
-const pantallas = [
-  '/demo/hoy/',
-  '/demo/buscar/',
-  '/demo/roadmap/plan/r1/semana/2/',
-  '/demo/roadmap/plan/r1/semana/2/?vista=jefe',
-  '/demo/comunidad/',
-  '/demo/comunidad/ranking/',
-  '/demo/comunidad/radar/',
-  '/demo/perfil/',
-  '/demo/perfil/ajustes/',
-  '/demo/sesiones/',
-  '/demo/mis-cosas/',
-  '/demo/menu/',
-  '/demo/beneficios/',
-  '/demo/wrapped/2026/',
-  '/demo/primera-vez/',
-  '/demo/ingresar/',
-];
+import { pantallasDemo } from './pantallas-demo';
 
 const tamanos = [
   { width: 1280, height: 650 },
@@ -37,7 +19,7 @@ for (const tamano of tamanos) {
     const limite = tamano.height + 8;
     const desbordes: string[] = [];
 
-    for (const ruta of pantallas) {
+    for (const ruta of pantallasDemo) {
       await page.goto(ruta);
       const alto = await page.evaluate(async () => {
         await document.fonts.ready;

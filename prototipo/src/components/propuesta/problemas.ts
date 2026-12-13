@@ -89,6 +89,10 @@ export const evidencia = {
     archivo: 'tests/e2e/casos.spec.ts',
     titulo: 'En celular ninguna sección se desplaza de lado y los controles miden al menos 24 px',
   },
+  sinDesborde320: {
+    archivo: 'tests/e2e/aceptacion.spec.ts',
+    titulo: 'La demo y la propuesta no se desplazan de lado a 320 px',
+  },
   misionPrimeraPantalla: {
     archivo: 'tests/e2e/casos.spec.ts',
     titulo: 'En celular Hoy y el Roadmap muestran la misión en la primera pantalla',
@@ -201,6 +205,10 @@ export const evidencia = {
     archivo: 'tests/e2e/teclado.spec.ts',
     titulo: 'el diálogo del golpe final encierra el foco en ambos sentidos',
   },
+  focoDialogos: {
+    archivo: 'tests/e2e/aceptacion.spec.ts',
+    titulo: 'Los diálogos de Regenerar plan, Probar estados y el golpe final encierran y devuelven el foco',
+  },
   reintentarApi: {
     archivo: 'tests/e2e/teclado.spec.ts',
     titulo: 'si la API está bloqueada, Buscar y Hoy ofrecen reintentar sin errores no capturados',
@@ -284,6 +292,14 @@ export const evidencia = {
   paginarRadar: {
     archivo: 'tests/contratos/api-catalogo.test.ts',
     titulo: 'recorre los 500 miembros ordenados y permite abrir directamente la página 20',
+  },
+  alturaRoadmap: {
+    archivo: 'tests/e2e/mediciones.spec.ts',
+    titulo: 'Roadmap mide menos de su tope en celular y en compu',
+  },
+  alturaRadar: {
+    archivo: 'tests/e2e/mediciones.spec.ts',
+    titulo: 'Radar mide menos de su tope en celular y en compu',
   },
   flujo40: {
     archivo: 'tests/contratos/islas-http.test.ts',
@@ -398,7 +414,7 @@ export const PROBLEMAS: Problema[] = [
     cambio:
       'Los botones del sistema tienen un mínimo de 44 px. El Roadmap es una lista vertical: sin tablero de 720 px y sin acciones que sólo aparecen al pasar el mouse.',
     prueba: 'Abre el Roadmap en el teléfono: la semana se lee de arriba abajo, sin desplazar de lado, y cada acción tiene su nombre a la vista.',
-    pruebas: [evidencia.retomarMision, evidencia.focoJefe, evidencia.sinDesborde, evidencia.barraCelular],
+    pruebas: [evidencia.retomarMision, evidencia.focoJefe, evidencia.sinDesborde, evidencia.sinDesborde320, evidencia.barraCelular],
     enlace: { ruta: rutas.roadmap(), texto: 'Roadmap' },
     queda: 'El radar animado con puntos que hoy sólo informan con hover queda fuera de la demo.',
   },
@@ -407,7 +423,7 @@ export const PROBLEMAS: Problema[] = [
     cambio:
       'Cada pantalla abre con su objeto principal. El Roadmap empieza con la misión actual, su arte y un botón; debajo va la semana en filas y el jefe al final. La ficha se edita desde el encabezado y el Radar se pagina de 25 en 25.',
     prueba: 'Abre el Roadmap: la misión de hoy y su «Continuar» están en la primera pantalla, en compu y en un celular desde 360 × 740 px (en uno más bajo, como el iPhone SE, hay que bajar un poco).',
-    pruebas: [evidencia.alturaEscritorio, evidencia.retomarMision, evidencia.misionPrimeraPantalla, evidencia.unaPantalla],
+    pruebas: [evidencia.alturaEscritorio, evidencia.retomarMision, evidencia.misionPrimeraPantalla, evidencia.unaPantalla, evidencia.alturaRoadmap],
     enlace: { ruta: rutas.roadmap(), texto: 'Roadmap' },
   },
 
@@ -588,7 +604,7 @@ export const PROBLEMAS: Problema[] = [
     cambio:
       'Una sola forma de cambiar de semana. «Regenerar» va aparte, con confirmación y diciendo qué se pierde. El alta pide tres preguntas y el resto es opcional en «Afinar mi ficha», sin porcentajes técnicos.',
     prueba: 'Cambia de semana en el Roadmap y toca «Regenerar»: te pide confirmar y te dice qué pierdes.',
-    pruebas: [evidencia.montaje, evidencia.regenerarDialogo],
+    pruebas: [evidencia.montaje, evidencia.regenerarDialogo, evidencia.focoDialogos],
     enlace: { ruta: rutas.roadmap(), texto: 'Roadmap' },
     queda: 'El formulario original de 21 campos y regenerar con datos reales.',
   },
@@ -597,7 +613,7 @@ export const PROBLEMAS: Problema[] = [
     cambio:
       'El Radar abre con la búsqueda y se pagina de 25 en 25 con cursor. Cada página tiene su dirección, así que la página 20 se abre directo.',
     prueba: 'Abre la página 20 del Radar: trae los últimos 25 miembros, sin repetidos.',
-    pruebas: [evidencia.paginarRadar],
+    pruebas: [evidencia.paginarRadar, evidencia.alturaRadar],
     enlace: { ruta: rutas.radar({ pagina: 20 }), texto: 'Radar, página 20' },
     queda: 'La explicación de la señal y el radar animado.',
   },
@@ -635,7 +651,7 @@ export const PROBLEMAS: Problema[] = [
     cambio:
       'Un h1 por página y encabezados en orden, el destino activo anunciado, foco visible, y diálogos que atrapan el foco, se cierran con Esc y lo devuelven al control que los abrió.',
     prueba: 'Recorre una pantalla con Tab: el foco se ve siempre. Abre «Cerrar sesión» en el Menú y ciérralo con Esc.',
-    pruebas: [evidencia.primerTab, evidencia.cerrarConEsc, evidencia.focoJefe, evidencia.axeBuscar],
+    pruebas: [evidencia.primerTab, evidencia.cerrarConEsc, evidencia.focoJefe, evidencia.focoDialogos, evidencia.axeBuscar],
     enlace: { ruta: rutas.menu(), texto: 'Menú' },
   },
   {

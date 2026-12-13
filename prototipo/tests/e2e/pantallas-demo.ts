@@ -1,0 +1,18 @@
+export const pantallasDemo = [
+  '/demo/hoy/',
+  '/demo/buscar/',
+  '/demo/roadmap/plan/r1/semana/2/',
+  '/demo/roadmap/plan/r1/semana/2/?vista=jefe',
+  '/demo/comunidad/',
+  '/demo/comunidad/ranking/',
+  '/demo/comunidad/radar/',
+  '/demo/perfil/',
+  '/demo/perfil/ajustes/',
+  '/demo/sesiones/',
+  '/demo/mis-cosas/',
+  '/demo/menu/',
+  '/demo/beneficios/',
+  '/demo/wrapped/2026/',
+  '/demo/primera-vez/',
+  '/demo/ingresar/',
+];

@@ -124,6 +124,30 @@ const totalPaginas = Math.ceil(miembros.length / POR_PAGINA);
   .ficha__rol { font-size: var(--texto-sm); color: var(--texto-1); }
   .ficha__dato { font-size: var(--texto-sm); color: var(--texto-1); overflow-wrap: anywhere; }
   .ficha__etq { color: var(--texto-2); }
+  /* En el celular, el directorio es una sola pieza de cristal con filas: 25 miembros sin bajar por una pared de
+     tarjetas. Cada fila muestra nombre, rol y lo que ofrece en una línea; lo que busca queda en su perfil. */
+  @media (max-width: 899px) {
+    .lista {
+      gap: 0;
+      border: 1px solid transparent;
+      border-radius: var(--r-tarjeta);
+      background: var(--cristal-tarjeta);
+      box-shadow: var(--cristal-luz), var(--cristal-sombra);
+      overflow: hidden;
+    }
+    .ficha {
+      grid-template-columns: 36px minmax(0, 1fr);
+      padding: var(--e-2) var(--e-4);
+      border-radius: 0;
+      background: none;
+      box-shadow: none;
+    }
+    .ficha + .ficha { border-top: 1px solid var(--linea); }
+    .av { width: 36px; height: 36px; grid-row: 1 / span 3; font-size: 0.8rem; }
+    .ficha__nombre { min-height: 28px; }
+    .ficha__dato { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ficha__dato:last-child { display: none; }
+  }
   .vacio { display: grid; gap: var(--e-2); color: var(--texto-1); padding: var(--e-4) 0; }
   .vacio[hidden] { display: none; }
   .error { display: flex; gap: var(--e-3); padding: var(--e-4); border: 1px solid var(--aviso); border-radius: var(--r-control); background: var(--aviso-suave); }

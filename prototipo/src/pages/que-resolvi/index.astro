@@ -333,7 +333,12 @@ const nombreDe = (id: string) => PROBLEMAS.find((p) => p.id === id)?.nombre ?? i
   }
   .cuenta__n {
     font-family: var(--fuente-titulo);
-    font-size: var(--texto-3xl);
+    font-size: calc(var(--texto-3xl) * 1.4);
+    background: var(--oro-texto);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-variant-numeric: tabular-nums;
     font-weight: var(--peso-titulo-grande);
     letter-spacing: -0.025em;
     line-height: 1;
@@ -375,9 +380,10 @@ const nombreDe = (id: string) => PROBLEMAS.find((p) => p.id === id)?.nombre ?? i
     margin: var(--e-4) 0 0;
     padding: 0;
     list-style: none;
-    background: var(--superficie-1);
-    border: 1px solid var(--linea);
+    border: 1px solid transparent;
     border-radius: var(--r-tarjeta);
+    background: var(--cristal-tarjeta);
+    box-shadow: var(--cristal-luz), var(--cristal-sombra);
   }
   .cinco__fila {
     display: grid;

@@ -1,0 +1,93 @@
+[
+  {
+    "id": "que-me-perdi",
+    "nombre": "Qué me perdí",
+    "celular": {
+      "alto": 2766,
+      "alMenos": false
+    },
+    "escritorio": {
+      "alto": 1408,
+      "alMenos": false
+    },
+    "fuente": "captura del concurso 20-que-me-perdi-completa.png"
+  },
+  {
+    "id": "leaderboard",
+    "nombre": "Ranking",
+    "celular": {
+      "alto": 3641,
+      "alMenos": false
+    },
+    "escritorio": {
+      "alto": 2355,
+      "alMenos": false
+    },
+    "fuente": "captura del concurso 40-leaderboard-completa.png"
+  },
+  {
+    "id": "beneficios-catalogo",
+    "nombre": "Beneficios, catálogo",
+    "celular": {
+      "alto": 7000,
+      "alMenos": true
+    },
+    "escritorio": {
+      "alto": 6424,
+      "alMenos": false
+    },
+    "fuente": "captura del concurso 50-beneficios-catalogo-completa.png"
+  },
+  {
+    "id": "beneficios-templates",
+    "nombre": "Beneficios, plantillas",
+    "celular": {
+      "alto": 5000,
+      "alMenos": true
+    },
+    "escritorio": {
+      "alto": 4282,
+      "alMenos": false
+    },
+    "fuente": "captura del concurso 51-beneficios-templates-completa.png"
+  },
+  {
+    "id": "roadmap-plan",
+    "nombre": "Roadmap",
+    "celular": {
+      "alto": 7000,
+      "alMenos": true
+    },
+    "escritorio": {
+      "alto": 4315,
+      "alMenos": false
+    },
+    "fuente": "captura del concurso 60-roadmap-plan-completa.png"
+  },
+  {
+    "id": "radar",
+    "nombre": "Radar",
+    "celular": {
+      "alto": 4200,
+      "alMenos": true
+    },
+    "escritorio": {
+      "alto": 4200,
+      "alMenos": true
+    },
+    "fuente": "captura del concurso 70-radar-completa.png"
+  },
+  {
+    "id": "mi-perfil",
+    "nombre": "Mi perfil",
+    "celular": {
+      "alto": 3214,
+      "alMenos": false
+    },
+    "escritorio": {
+      "alto": 2591,
+      "alMenos": false
+    },
+    "fuente": "captura del concurso 80-mi-perfil-completa.png"
+  }
+]
