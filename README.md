@@ -1,0 +1,33 @@
+# OS Agéntico: propuesta de rediseño
+
+Propuesta para los Juegos Imperiales (Imperio Agéntico, diciembre de 2026): rediseño del OS Agéntico con los cinco entregables del concurso y una demo que funciona.
+
+- **Propuesta:** https://os-agentico-propuesta-weld.vercel.app
+- **Demo:** https://os-agentico-propuesta-weld.vercel.app/demo/hoy/
+- **Código:** [`prototipo/`](prototipo/). Empieza por [prototipo/README.md](prototipo/README.md).
+
+| Entregable | Dónde |
+|---|---|
+| 1. Mapa de secciones y cómo se pasa de una a otra | [/mapa/](https://os-agentico-propuesta-weld.vercel.app/mapa/) |
+| 2. Navegación en compu y celu (menú, sesiones en vivo, perfil) | [/navegacion/](https://os-agentico-propuesta-weld.vercel.app/navegacion/) |
+| 3. Pantallas de entrada (primera vez e inicio de sesión) | [/entrada/](https://os-agentico-propuesta-weld.vercel.app/entrada/) |
+| 4. Buscar con BenjaBot, Roadmap y Hoy, en compu y celu | [/pantallas/](https://os-agentico-propuesta-weld.vercel.app/pantallas/) |
+| 5. Qué problemas del informe se resolvieron (P01 a P38) | [/que-resolvi/](https://os-agentico-propuesta-weld.vercel.app/que-resolvi/) |
+
+## Verificación
+
+```bash
+cd prototipo
+npm ci
+npm run verify        # tipos, pruebas de contrato y compilación
+npm run test:e2e      # recorridos y accesibilidad en Chromium y WebKit
+```
+
+[.github/workflows/ci.yml](.github/workflows/ci.yml) corre lo mismo en cada push.
+
+## Documentos técnicos
+- [Arquitectura y decisiones](prototipo/docs/arquitectura.md)
+- [Cómo llevarlo al OS real](prototipo/docs/integracion-os-real.md)
+- [Qué se verifica y cómo](prototipo/docs/verificacion.md)
+- [Contrato de las islas](prototipo/docs/islas.md) y [de los componentes](prototipo/docs/ui.md)
+- [Derechos y licencias](LICENSE.md)

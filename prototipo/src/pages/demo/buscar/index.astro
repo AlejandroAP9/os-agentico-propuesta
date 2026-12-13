@@ -1,0 +1,404 @@
+---
+/**
+ * Buscar (entregable 4). La isla de búsqueda gestiona las consultas, los filtros y el envío a BenjaBot.
+ * El HTML estático trae el estado sin texto (conversaciones, sugerencias y filtros); la isla lee ?q= y ?tipo=,
+ * busca mientras escribes y llena las cuatro regiones. Marcado según docs/islas.md § Buscar.
+ */
+import Demo from '../../../layouts/Demo.astro';
+import Icono from '../../../components/ui/Icono.astro';
+import Esqueleto from '../../../components/ui/Esqueleto.astro';
+import { conversaciones, plan } from '../../../data/catalogo';
+import { IDS, rutas } from '../../../domain/manifiesto';
+import { relativo } from '../../../domain/formato';
+import { fuentesQueCoinciden, palabras } from '../../../servidor/catalogo';
+import { ICONO_TIPO, mascara, PLURAL_TIPO, TIPOS } from '../../../components/buscar/fuentes';
+
+const recientes = [...conversaciones]
+  .sort((a, b) => Number(b.fijada) - Number(a.fijada) || b.actualizada.localeCompare(a.actualizada))
+  .slice(0, 6);
+
+// Sólo se sugiere lo que trae resultados en el catálogo de la demo.
+const candidatas = ['primer cliente', 'prospectos', 'n8n', 'agente de voz', 'propuesta', 'piloto', 'duplicados'];
+const sugerencias = candidatas.filter((q) => fuentesQueCoinciden(palabras(q)).length > 0).slice(0, 6);
+const mision = plan.misiones.find((m) => m.id === IDS.misionEnCurso);
+
+const glosario = [
+  ['BenjaBot', 'El asistente del Imperio. Responde con clases, videos y posts que puedes abrir.'],
+  ['Fuente', 'La clase, el video, el post o el comentario de donde sale una respuesta.'],
+  ['Roadmap', 'Tu plan de cuatro semanas. Cada tarea es una misión.'],
+  ['Misión', 'Una tarea del Roadmap con su tiempo estimado y su XP.'],
+  ['Jefe', 'El reto que cierra cada semana. Se vence con pruebas de trabajo real.'],
+  ['XP', 'Experiencia que ganas al cumplir misiones y vencer jefes. Sube tu nivel.'],
+  ['Radar', 'El directorio de miembros: qué ofrece y qué busca cada uno.'],
+] as const;
+
+const estilo = [
+  `--i-preguntar: ${mascara('comentario')}`,
+  `--i-siguiente: ${mascara('siguiente')}`,
+  `--i-error: ${mascara('error')}`,
+  `--i-check: ${mascara('check')}`,
+  ...TIPOS.map((t) => `--i-${t}: ${mascara(ICONO_TIPO[t])}`),
+].join('; ');
+---
+<Demo titulo="Buscar" destino="buscar">
+  <div class="buscar" data-isla="buscar" style={estilo}>
+    <div class="buscar__principal">
+      <h1 class="buscar__titulo"><label for="buscar-q">Buscar</label></h1>
+      <form class="consulta" data-action="buscar" action={rutas.buscar()} method="get" role="search" aria-label="Buscar en el Imperio">
+        <span class="consulta__lupa"><Icono nombre="buscar" tamano={20} /></span>
+        <input
+          id="buscar-q" class="consulta__entrada" data-action="consulta" name="q" type="search" maxlength="2000"
+          placeholder="Clases, videos, posts o una pregunta" autocomplete="off" enterkeyhint="search"
+        />
+        <button type="submit" data-action="enviar-busqueda" class="consulta__enviar" aria-label="Buscar"><Icono nombre="siguiente" tamano={20} /></button>
+      </form>
+      <p class="ayuda">
+        <button type="button" class="ayuda__glosario" popovertarget="glosario">¿Un término que no entiendes? Glosario Imperial</button>
+      </p>
+
+      <div class="filtros" role="group" aria-label="Tipo de fuente">
+        <button type="button" class="filtro" data-action="tipo" data-tipo="todos" aria-pressed="true">Todo</button>
+        {TIPOS.map((t) => (
+          <button type="button" class="filtro" data-action="tipo" data-tipo={t} aria-pressed="false">
+            <Icono nombre={ICONO_TIPO[t]} tamano={16} />
+            {PLURAL_TIPO[t]}
+            <span class="filtro__n cifra" data-faceta={t}></span>
+          </button>
+        ))}
+      </div>
+
+      <a class="preguntar" data-action="preguntar" href={rutas.conversacion('nueva')} hidden>Preguntarle a BenjaBot</a>
+
+      <section class="resultados" aria-labelledby="resultados-titulo" data-region="resultados" aria-busy="false" data-estado="lleno">
+        <h2 id="resultados-titulo" class="solo-lectores">Resultados</h2>
+        <p class="resultados__aviso" data-region="aviso" role="status"></p>
+        <div class="estado-cargando" data-region="cargando" hidden>
+          {[0, 1, 2].map(() => <div class="esqueleto-fila"><Esqueleto lineas={3} /></div>)}
+        </div>
+        <div class="estado" data-region="vacio" hidden>
+          <p class="estado__titulo">No hay coincidencias</p>
+          <p class="estado__texto" data-region="mensaje-vacio">Prueba con otras palabras.</p>
+          <button type="button" class="estado__accion" data-action="quitar-filtro" hidden>Quitar el filtro</button>
+        </div>
+        <div class="estado estado--error" data-region="error" hidden>
+          <p class="estado__titulo">No pudimos buscar</p>
+          <p class="estado__texto" data-region="mensaje-error"></p>
+          <button type="button" class="estado__accion" data-action="reintentar">
+            <Icono nombre="reintentar" tamano={20} />Reintentar
+          </button>
+        </div>
+        <div data-region="lleno">
+          <ol class="lista" data-region="lista"></ol>
+          <button type="button" class="estado__accion ver-mas" data-action="ver-mas" hidden>Ver más resultados</button>
+          <template data-region="fila"><li class="res"><span class="res__tipo" data-region="tipo-fuente"></span><a class="res__enlace" data-region="enlace" href="#"></a><p class="res__extracto" data-region="extracto"></p></li></template>
+        </div>
+      </section>
+
+      <div class="inicio">
+        {mision && (
+          <section class="bloque" aria-labelledby="mision-titulo">
+            <h2 id="mision-titulo" class="bloque__titulo">Para tu misión en curso</h2>
+            <a class="sugerida" href={rutas.buscar({ q: mision.consultaBenjaBot })}>
+              <Icono nombre="roadmap" tamano={20} />
+              <span class="sugerida__texto"><span class="sugerida__titulo">{mision.consultaBenjaBot.charAt(0).toUpperCase() + mision.consultaBenjaBot.slice(1)}</span><span class="sugerida__meta">{mision.titulo}</span></span>
+            </a>
+          </section>
+        )}
+        {sugerencias.length > 0 && (
+          <section class="bloque" aria-labelledby="sugerencias-titulo">
+            <h2 id="sugerencias-titulo" class="bloque__titulo">Prueba con</h2>
+            <ul class="sugerencias">
+              {sugerencias.map((q) => <li><a class="sugerencia" href={rutas.buscar({ q })}>{q}</a></li>)}
+            </ul>
+          </section>
+        )}
+      </div>
+    </div>
+
+    <script is:inline>
+      // Antes de pintar y antes de que monte la isla: el campo y los filtros reflejan la URL, y si hay consulta se
+      // ve «cargando» en vez de una lista vacía o del inicio.
+      (() => {
+        const p = new URLSearchParams(location.search);
+        const q = p.get('q') || '';
+        const tipo = p.get('tipo') || 'todos';
+        const campo = document.getElementById('buscar-q');
+        if (campo && q) campo.value = q;
+        const botones = document.querySelectorAll('.buscar [data-action="tipo"]');
+        if ([...botones].some((b) => b.dataset.tipo === tipo)) {
+          botones.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tipo === tipo)));
+        }
+        if (q || tipo !== 'todos') {
+          const panel = document.querySelector('.buscar [data-region="resultados"]');
+          if (!panel) return;
+          panel.dataset.estado = 'cargando';
+          panel.setAttribute('aria-busy', 'true');
+          for (const nombre of ['cargando', 'vacio', 'error', 'lleno']) {
+            const nodo = panel.querySelector('[data-region="' + nombre + '"]');
+            if (nodo) nodo.hidden = nombre !== 'cargando';
+          }
+        }
+      })();
+    </script>
+    <aside class="lateral" aria-labelledby="conversaciones-titulo">
+      <div class="lateral__cabecera">
+        <h2 id="conversaciones-titulo" class="bloque__titulo">Tus conversaciones</h2>
+        <a class="lateral__nueva" href={rutas.conversacion('nueva')}><Icono nombre="mas" tamano={16} />Nueva</a>
+      </div>
+      {recientes.length > 0 ? (
+        <ul class="conversaciones">
+          {recientes.map((c) => (
+            <li>
+              <a class="conversacion" href={rutas.conversacion(c.id)}>
+                <span class="conversacion__titulo">{c.titulo}</span>
+                <span class="conversacion__meta">{c.fijada ? 'Fijada, ' : ''}{relativo(c.actualizada)}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="lateral__vacio">Cuando le preguntes algo a BenjaBot, la conversación queda aquí para retomarla.</p>
+      )}
+    </aside>
+  </div>
+
+  <div id="glosario" class="glosario" popover aria-labelledby="glosario-titulo">
+    <div class="glosario__cabecera">
+      <h2 id="glosario-titulo" class="glosario__titulo">Glosario Imperial</h2>
+      <button type="button" class="glosario__cerrar" popovertarget="glosario" popovertargetaction="hide" aria-label="Cerrar el glosario">
+        <Icono nombre="cerrar" tamano={20} />
+      </button>
+    </div>
+    <dl class="glosario__lista">
+      {glosario.map(([termino, def]) => <div><dt>{termino}</dt><dd>{def}</dd></div>)}
+    </dl>
+  </div>
+</Demo>
+
+<script>
+  import { montarBuscar } from '../../../interactions/buscar';
+  import { adaptador } from '../../../interactions/adaptador';
+  document.querySelectorAll<HTMLElement>('[data-isla="buscar"]').forEach((el) => montarBuscar(el, adaptador));
+</script>
+
+<style>
+  .buscar { display: grid; gap: var(--e-8); }
+  .buscar__principal { min-width: 0; display: grid; gap: var(--e-3); align-content: start; }
+  .buscar__titulo { font-size: var(--texto-xl); }
+  .buscar__titulo label { cursor: pointer; }
+
+  /* Campo: lo primero de la pantalla. Sin halo: borde y luminosidad. */
+  .consulta {
+    position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center;
+    min-height: 52px; border: 1px solid var(--linea-fuerte); border-radius: var(--r-control);
+    background: var(--superficie-1); padding-inline: var(--e-1);
+  }
+  .consulta:focus-within { border-color: var(--verde); background: var(--superficie-2); }
+  .consulta__lupa { display: grid; place-items: center; color: var(--texto-2); }
+  .consulta__entrada {
+    min-width: 0; height: 50px; border: 0; background: none; color: var(--texto-0);
+    font: 400 var(--texto-md) var(--fuente-ui); outline: none;
+  }
+  .consulta__entrada::placeholder { color: var(--texto-2); opacity: 1; }
+  .consulta__entrada::-webkit-search-cancel-button { filter: grayscale(1) brightness(1.6); cursor: pointer; }
+  .consulta__enviar {
+    width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: var(--r-chip);
+    background: none; color: var(--texto-1); cursor: pointer;
+  }
+  .consulta__enviar:hover { background: var(--superficie-3); color: var(--texto-0); }
+
+  .ayuda {
+    display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--e-3);
+    font-size: var(--texto-xs); color: var(--texto-2);
+  }
+  .ayuda > span { padding-block: var(--e-1); }
+  .ayuda__glosario {
+    min-height: var(--tactil); padding: 0; border: 0; background: none; cursor: pointer;
+    color: var(--texto-1); font: inherit; text-decoration: underline; text-decoration-color: var(--linea-fuerte);
+    text-underline-offset: 3px; text-align: start;
+  }
+  .ayuda__glosario:hover { color: var(--texto-0); text-decoration-color: currentColor; }
+
+  /* Filtros: una fila que se desplaza; nunca dos líneas. */
+  .filtros {
+    display: flex; gap: var(--e-2); overflow-x: auto; scrollbar-width: none;
+    margin-inline: calc(-1 * var(--margen-pantalla)); padding: 2px var(--margen-pantalla);
+    mask-image: linear-gradient(to right, transparent 0, #000 var(--margen-pantalla), #000 calc(100% - 24px), transparent);
+  }
+  .filtros::-webkit-scrollbar { display: none; }
+  .filtro {
+    flex: none; display: inline-flex; align-items: center; gap: var(--e-2); min-height: 40px; padding: 0 var(--e-3);
+    border: 1px solid var(--linea-fuerte); border-radius: var(--r-total); background: none; color: var(--texto-1);
+    font: 500 var(--texto-sm) var(--fuente-ui); white-space: nowrap; cursor: pointer;
+    position: relative;
+  }
+  .filtro::before { content: ''; position: absolute; inset: -2px 0; } /* zona táctil de 44 px */
+  .filtro:hover { color: var(--texto-0); background: var(--superficie-2); }
+  .filtro[aria-pressed='true'] { border-color: var(--verde-borde); background: var(--verde-suave); color: var(--texto-0); }
+  .filtro[aria-pressed='true']::after {
+    content: ''; width: 14px; height: 14px; margin-inline-start: -2px; order: -1; background: var(--verde-texto);
+    -webkit-mask: var(--i-check) center / contain no-repeat; mask: var(--i-check) center / contain no-repeat;
+  }
+  .filtro__n { color: var(--texto-2); font-size: var(--texto-xs); }
+  .filtro__n:empty { display: none; }
+
+  /* Primera fila: preguntarle a BenjaBot con el texto escrito. La isla reescribe el texto: íconos por máscara. */
+  .preguntar {
+    display: grid; grid-template-columns: 24px minmax(0, 1fr) 20px; align-items: center; gap: var(--e-3);
+    min-height: 56px; padding: var(--e-2) var(--e-4); border: 1px solid var(--verde-borde); border-radius: var(--r-control);
+    background: var(--verde-suave); color: var(--texto-0); font-weight: 600; text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .preguntar[hidden] { display: none; }
+  .preguntar::before, .preguntar::after {
+    content: ''; width: 20px; height: 20px; background: var(--verde-texto);
+    -webkit-mask: var(--i-preguntar) center / contain no-repeat; mask: var(--i-preguntar) center / contain no-repeat;
+  }
+  .preguntar::after { -webkit-mask-image: var(--i-siguiente); mask-image: var(--i-siguiente); background: var(--texto-1); }
+  .preguntar:hover { border-color: var(--verde); }
+
+  /* Resultados: la isla alterna las cuatro regiones con [hidden]. */
+  .resultados { min-width: 0; }
+  .resultados [hidden] { display: none !important; }
+  .resultados__aviso { font-size: var(--texto-xs); color: var(--texto-2); min-height: 1.4em; margin-block-end: var(--e-1); }
+  .resultados:is([data-estado='vacio'], [data-estado='error']) .resultados__aviso {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+  .lista { list-style: none; margin: 0; padding: 0; }
+  .res {
+    position: relative; display: grid; gap: 2px; padding: var(--e-3) var(--e-2);
+    border-radius: var(--r-control);
+  }
+  .res + .res { box-shadow: inset 0 1px 0 var(--linea); border-radius: 0; }
+  .res:hover { background: var(--superficie-2); }
+  .res__tipo {
+    display: inline-flex; align-items: center; gap: var(--e-1); font-size: var(--texto-xs); color: var(--texto-2);
+  }
+  .res[data-tipo] .res__tipo {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+  .res[data-tipo] .res__tipo::before {
+    content: ''; width: 16px; height: 16px; background: currentColor;
+    -webkit-mask: var(--icono-tipo) center / contain no-repeat; mask: var(--icono-tipo) center / contain no-repeat;
+  }
+  .res[data-tipo='post'] { --icono-tipo: var(--i-post); }
+  .res[data-tipo='comentario'] { --icono-tipo: var(--i-comentario); }
+  .res[data-tipo='clase'] { --icono-tipo: var(--i-clase); }
+  .res[data-tipo='video'] { --icono-tipo: var(--i-video); }
+  .res__enlace { color: var(--texto-0); font-weight: 600; text-decoration: none; overflow-wrap: anywhere; line-height: 1.35; }
+  .res__enlace::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+  /* Foco: outline propio de la fila, independiente de los divisores (box-shadow) y visible en colores forzados. */
+  .res__enlace:focus-visible { box-shadow: none; outline: none; }
+  .res:has(.res__enlace:focus-visible) { outline: 2px solid var(--verde); outline-offset: 2px; border-radius: var(--r-control); }
+  @media (forced-colors: active) {
+    .res:has(.res__enlace:focus-visible) { outline-color: Highlight; }
+    .res__enlace:focus-visible { outline: 2px solid Highlight; }
+  }
+  .res__extracto {
+    color: var(--texto-1); font-size: var(--texto-sm);
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  /* Si la isla ordena por tipo y marca data-tipo, cada grupo lleva su encabezado. */
+  .buscar:has([data-tipo='todos'][aria-pressed='true']) .res[data-tipo]:not([data-tipo='post'] + [data-tipo='post'], [data-tipo='comentario'] + [data-tipo='comentario'], [data-tipo='clase'] + [data-tipo='clase'], [data-tipo='video'] + [data-tipo='video'])::before {
+    /* El encabezado del grupo queda fuera de la caja de la fila: el foco rodea sólo el resultado. */
+    position: absolute; inset-inline: 0; bottom: calc(100% + var(--e-1)); padding-block-end: var(--e-2);
+    border-block-end: 1px solid var(--linea); color: var(--texto-0); font: 600 var(--texto-sm) / 1.3 var(--fuente-ui);
+  }
+  .buscar:has([data-tipo='todos'][aria-pressed='true']) .res[data-tipo='post']:not([data-tipo='post'] + .res)::before { content: 'Posts'; }
+  .buscar:has([data-tipo='todos'][aria-pressed='true']) .res[data-tipo='comentario']:not([data-tipo='comentario'] + .res)::before { content: 'Comentarios'; }
+  .buscar:has([data-tipo='todos'][aria-pressed='true']) .res[data-tipo='clase']:not([data-tipo='clase'] + .res)::before { content: 'Clases'; }
+  .buscar:has([data-tipo='todos'][aria-pressed='true']) .res[data-tipo='video']:not([data-tipo='video'] + .res)::before { content: 'Videos'; }
+  .buscar:has([data-tipo='todos'][aria-pressed='true']) .res[data-tipo]:not([data-tipo='post'] + [data-tipo='post'], [data-tipo='comentario'] + [data-tipo='comentario'], [data-tipo='clase'] + [data-tipo='clase'], [data-tipo='video'] + [data-tipo='video']) { box-shadow: none; margin-block-start: calc(var(--e-6) + 1.3em); }
+
+  .ver-mas { margin-block-start: var(--e-3); }
+  .esqueleto-fila { padding: var(--e-3) var(--e-2); }
+  .esqueleto-fila + .esqueleto-fila { box-shadow: inset 0 1px 0 var(--linea); }
+  .estado { display: grid; gap: var(--e-2); justify-items: start; padding: var(--e-6) var(--e-2); }
+  .estado__titulo { font-weight: 600; color: var(--texto-0); }
+  .estado__texto { color: var(--texto-1); }
+  .estado--error { border-inline-start: 3px solid var(--aviso); padding-inline-start: var(--e-4); }
+  .estado--error .estado__titulo::before {
+    content: ''; display: inline-block; vertical-align: -3px; width: 18px; height: 18px; margin-inline-end: var(--e-2);
+    background: var(--aviso); -webkit-mask: var(--i-error) center / contain no-repeat; mask: var(--i-error) center / contain no-repeat;
+  }
+  .estado__accion {
+    display: inline-flex; align-items: center; gap: var(--e-2); min-height: var(--tactil); padding: 0 var(--e-4);
+    border: 1px solid var(--linea-fuerte); border-radius: var(--r-control); background: var(--superficie-2);
+    color: var(--texto-0); font: 500 var(--texto-sm) var(--fuente-ui); white-space: nowrap; cursor: pointer;
+  }
+  .estado__accion:hover { background: var(--superficie-3); }
+
+  /* Sin texto ni filtro: se ve el inicio y no los resultados. Con texto: al revés. */
+  .inicio { display: none; gap: var(--e-6); padding-block-start: var(--e-2); }
+  .buscar:has(.consulta__entrada:placeholder-shown):has([data-tipo='todos'][aria-pressed='true']) .inicio { display: grid; }
+  .buscar:has(.consulta__entrada:placeholder-shown):has([data-tipo='todos'][aria-pressed='true']) .resultados { display: none; }
+
+  .bloque { display: grid; gap: var(--e-2); }
+  .bloque__titulo { font: 600 var(--texto-sm) var(--fuente-ui); color: var(--texto-1); letter-spacing: 0; }
+  .sugerida {
+    display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: var(--e-3); align-items: start;
+    padding: var(--e-3); border: 1px solid var(--linea); border-radius: var(--r-control);
+    color: var(--texto-1); text-decoration: none;
+  }
+  .sugerida:hover { background: var(--superficie-2); }
+  .sugerida__texto { display: grid; gap: 2px; min-width: 0; }
+  .sugerida__titulo { color: var(--texto-0); font-weight: 600; }
+  .sugerida__meta { font-size: var(--texto-xs); color: var(--texto-2); }
+  .sugerencias { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--e-2); }
+  .sugerencia {
+    display: inline-flex; align-items: center; min-height: var(--tactil); padding: 0 var(--e-4);
+    border: 1px solid var(--linea-fuerte); border-radius: var(--r-total); color: var(--texto-0);
+    text-decoration: none; font-size: var(--texto-sm); white-space: nowrap;
+  }
+  .sugerencia:hover { background: var(--superficie-2); }
+
+  /* Conversaciones: columna secundaria en escritorio; en celular, sólo sin texto. */
+  .lateral { min-width: 0; display: grid; gap: var(--e-2); align-content: start; }
+  .buscar:not(:has(.consulta__entrada:placeholder-shown)) .lateral { display: none; }
+  .lateral__cabecera { display: flex; align-items: center; justify-content: space-between; gap: var(--e-3); }
+  .lateral__nueva {
+    display: inline-flex; align-items: center; gap: var(--e-1); min-height: var(--tactil); padding: 0 var(--e-2);
+    color: var(--verde-texto); font: 500 var(--texto-sm) var(--fuente-ui); text-decoration: none; white-space: nowrap;
+  }
+  .lateral__vacio { color: var(--texto-2); font-size: var(--texto-sm); }
+  .conversaciones { list-style: none; margin: 0; padding: 0; }
+  .conversaciones li + li { box-shadow: inset 0 1px 0 var(--linea); }
+  .conversacion {
+    display: grid; gap: 2px; min-height: var(--tactil); padding: var(--e-3) var(--e-2); border-radius: var(--r-control);
+    text-decoration: none;
+  }
+  .conversacion:hover { background: var(--superficie-2); }
+  .conversacion__titulo { color: var(--texto-0); font-weight: 500; overflow-wrap: anywhere; }
+  .conversacion__meta { color: var(--texto-2); font-size: var(--texto-xs); }
+
+  @media (min-width: 1100px) {
+    .buscar { grid-template-columns: minmax(0, 1fr) 300px; gap: var(--e-10); padding-block-start: var(--e-8); }
+    .lateral, .buscar:not(:has(.consulta__entrada:placeholder-shown)) .lateral {
+      display: grid; position: sticky; top: calc(var(--cabecera) + var(--e-6));
+      padding-inline-start: var(--e-6); border-inline-start: 1px solid var(--linea);
+    }
+    .buscar__titulo { font-size: var(--texto-2xl); }
+    .filtros { margin-inline: 0; padding-inline: 0; mask-image: none; flex-wrap: wrap; overflow: visible; }
+    .res__extracto { -webkit-line-clamp: 3; }
+  }
+
+  /* Glosario Imperial: ayuda en contexto (popover nativo, cierra con Esc). */
+  .glosario {
+    width: min(560px, calc(100vw - 2 * var(--margen-pantalla))); max-height: min(80vh, 640px); overflow: auto;
+    margin: auto; padding: var(--e-5); border: 1px solid var(--linea-fuerte); border-radius: var(--r-modal);
+    background: var(--superficie-1); color: var(--texto-0); box-shadow: var(--sombra-2);
+  }
+  .glosario::backdrop { background: rgb(0 0 0 / 0.6); }
+  .glosario__cabecera { display: flex; align-items: center; justify-content: space-between; gap: var(--e-3); margin-block-end: var(--e-2); }
+  .glosario__titulo { font-size: var(--texto-xl); }
+  .glosario__cerrar {
+    width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: var(--r-control);
+    background: none; color: var(--texto-1); cursor: pointer;
+  }
+  .glosario__cerrar:hover { background: var(--superficie-2); }
+  .glosario__lista { margin: 0; display: grid; }
+  .glosario__lista > div { padding-block: var(--e-3); }
+  .glosario__lista > div + div { border-block-start: 1px solid var(--linea); }
+  .glosario__lista dt { font-weight: 600; }
+  .glosario__lista dd { margin: 2px 0 0; color: var(--texto-1); font-size: var(--texto-sm); }
+</style>

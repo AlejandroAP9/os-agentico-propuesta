@@ -1,0 +1,694 @@
+---
+/**
+ * Marco de la demo. Dueño: Opus · sistema y marco. Contrato congelado en docs/ui.md.
+ * Celular (< 900 px): cabecera de 56 px, franja «En vivo», barra inferior de 5 destinos.
+ * Escritorio (≥ 900 px): menú lateral con grupos, cabecera con Sesiones y perfil, un solo ancho de contenido.
+ */
+import '../styles/base.css';
+import EsperaIslas from '../components/ui/EsperaIslas.astro';
+import Corona from '../components/ui/Corona.astro';
+import Icono from '../components/ui/Icono.astro';
+import Avatar from '../components/ui/Avatar.astro';
+import type { NombreIcono } from '../components/ui/iconos';
+import { SCRIPT_ESCENARIO } from '../domain/escenario';
+import { DESTINOS_PRINCIPALES, GRUPOS_MENU, rutas } from '../domain/manifiesto';
+import Probar from '../components/demo/Probar.astro';
+import { otraIdentidad, sesiones, yo } from '../data/catalogo';
+import { hora } from '../domain/formato';
+import { ahoraDemo, momentoSesion } from '../domain/reloj';
+import { estadoInicial } from '../interactions/estado-demo';
+import { progresoMarco } from '../interactions/progreso-marco';
+
+type Destino = 'hoy' | 'buscar' | 'roadmap' | 'comunidad' | 'menu';
+interface Props {
+  titulo: string;
+  destino: Destino | null;
+  volver?: { ruta: string; texto: string } | undefined;
+  sinFranjaEnVivo?: boolean | undefined;
+  ancho?: 'normal' | 'ancho' | 'lectura' | undefined;
+  descripcion?: string | undefined;
+}
+const { titulo, destino, volver, sinFranjaEnVivo = false, ancho = 'normal', descripcion } = Astro.props;
+
+const ahora = ahoraDemo();
+const enVivo = sesiones.find((sesion) => momentoSesion(sesion, ahora) === 'en-vivo');
+const identidades = [yo, otraIdentidad];
+const ruta = Astro.url.pathname;
+const sinConsulta = (r: string) => r.split('?')[0] ?? r;
+
+/* Ítem activo del menú lateral: el prefijo de ruta más largo; si no hay, el destino. */
+const itemsLaterales = GRUPOS_MENU.flatMap((g) => g.items.map((i) => sinConsulta(i.ruta)));
+const coincidencia = itemsLaterales
+  .filter((r) => r !== '/' && ruta.startsWith(r))
+  .sort((a, b) => b.length - a.length)[0];
+const rutaDeDestino: Partial<Record<Destino, string>> = {
+  hoy: sinConsulta(rutas.hoy()),
+  buscar: sinConsulta(rutas.buscar()),
+  roadmap: sinConsulta(rutas.roadmap()),
+};
+const activoLateral = coincidencia ?? (destino ? rutaDeDestino[destino] : undefined);
+const comunidadActiva = !coincidencia && destino === 'comunidad';
+const actual = (r: string) => (sinConsulta(r) === activoLateral ? 'page' : undefined);
+
+const progreso = progresoMarco(estadoInicial(yo.id));
+---
+<!doctype html>
+<html lang="es-CL">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a0d0c" />
+    <meta name="robots" content="noindex" />
+    {descripcion && <meta name="description" content={descripcion} />}
+    <title>{`${titulo} · OS Agéntico`}</title>
+    <link rel="icon" href="/marca/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/marca/apple-touch-icon.png" />
+    <script is:inline set:html={SCRIPT_ESCENARIO}></script>
+  </head>
+  <body class="demo">
+    <EsperaIslas />
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+    <div class="marco">
+      <aside class="lateral" aria-label="Menú principal">
+        <a class="marca" href={rutas.hoy()}>
+          <Corona tamano={30} />
+          <span class="marca__nombre">OS Agéntico</span>
+        </a>
+
+        <nav class="lateral__nav" aria-label="Secciones">
+          {GRUPOS_MENU.map((grupo) => (
+            <div class="grupo">
+              {grupo.nombre === 'Comunidad' ? (
+                <a href={rutas.comunidad()} class="grupo__nombre grupo__nombre--enlace" aria-current={comunidadActiva ? 'page' : undefined}>
+                  {grupo.nombre}
+                </a>
+              ) : (
+                grupo.nombre && <p class="grupo__nombre">{grupo.nombre}</p>
+              )}
+              <ul class="grupo__lista">
+                {grupo.items.map((item) => (
+                  <li>
+                    <a href={item.ruta} class="lateral__item" aria-current={actual(item.ruta)}>
+                      <Icono nombre={item.icono as NombreIcono} tamano={20} />
+                      <span>{item.nombre}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </nav>
+
+        <a class="tuyo" href={rutas.perfil()}>
+          <span class="tuyo__fila">
+            {identidades.map((miembro) => (
+              <span data-avatar-demo={miembro.id} hidden={miembro.id !== yo.id}>
+                <Avatar nombre={miembro.nombre} iniciales={miembro.iniciales} tamano={40} />
+              </span>
+            ))}
+            <span class="tuyo__textos">
+              <span class="tuyo__nombre" data-progreso-nombre>{yo.nombre}</span>
+              <span class="tuyo__nivel" data-progreso-nivel>{progreso.nivel}</span>
+            </span>
+          </span>
+          <span class="tuyo__meta">
+            <span class="tuyo__barra" aria-hidden="true"><span data-progreso-barra style={`width:${progreso.porcentaje}%`}></span></span>
+            <span class="tuyo__faltan" data-progreso-meta>{progreso.meta}</span>
+          </span>
+        </a>
+      </aside>
+
+      <div class="columna">
+        <header class="cabecera">
+          <div class="cabecera__inicio">
+            {volver ? (
+              <a class="volver" href={volver.ruta}>
+                <Icono nombre="anterior" tamano={20} />
+                <span>{volver.texto}</span>
+              </a>
+            ) : (
+              <a class="marca marca--cabecera" href={rutas.hoy()} aria-label="OS Agéntico">
+                <Corona tamano={26} />
+                <span class="marca__nombre">OS Agéntico</span>
+              </a>
+            )}
+          </div>
+          <div class="cabecera__fin">
+            <a class="cabecera__sesiones" href={rutas.sesiones()} aria-current={ruta.startsWith(sinConsulta(rutas.sesiones())) ? 'page' : undefined}>
+              <span class:list={['cabecera__estado', enVivo && 'no-sesion-en-vivo']}>
+                <Icono nombre="sesiones" tamano={16} /> Sesiones
+              </span>
+              {enVivo && (
+                <span class="cabecera__estado si-sesion-en-vivo">
+                  <span class="punto-en-vivo" aria-hidden="true"></span> En vivo
+                </span>
+              )}
+            </a>
+            <Probar />
+            <a class="cabecera__perfil" href={rutas.perfil()} aria-current={ruta.startsWith(sinConsulta(rutas.perfil())) ? 'page' : undefined}>
+              <span class="solo-lectores">Mi perfil: </span>
+              {identidades.map((miembro) => (
+                <span data-avatar-demo={miembro.id} hidden={miembro.id !== yo.id} aria-hidden="true">
+                  <Avatar nombre={miembro.nombre} iniciales={miembro.iniciales} tamano={32} />
+                </span>
+              ))}
+            </a>
+          </div>
+        </header>
+
+        {!sinFranjaEnVivo && enVivo && (
+          <a class="franja si-sesion-en-vivo" href={rutas.sesion(enVivo.id)}>
+            <span class="punto-en-vivo" aria-hidden="true"></span>
+            <span class="franja__texto">
+              <strong>En vivo:</strong> {enVivo.titulo}, hasta las <span class="cifra">{hora(enVivo.fin)}</span>.
+            </span>
+            <span class="franja__entrar">Entrar</span>
+          </a>
+        )}
+
+        <main id="contenido" tabindex="-1" class:list={['contenido', `contenido--${ancho}`]}>
+          <slot />
+        </main>
+      </div>
+    </div>
+
+    <nav class="barra" aria-label="Destinos principales">
+      <ul class="barra__lista">
+        {DESTINOS_PRINCIPALES.map((d) => (
+          <li>
+            <a href={d.ruta} class="barra__item" aria-current={destino === d.id ? 'page' : undefined}>
+              <Icono nombre={d.icono as NombreIcono} tamano={24} />
+              <span>{d.nombre}</span>
+              {enVivo && d.id === 'menu' && <span class="barra__punto punto-en-vivo si-sesion-en-vivo" aria-hidden="true"></span>}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <!-- Isla «sesion» del marco: aplica el cierre de sesión al volver con Atrás o desde otra pestaña (docs/islas.md). -->
+    <div data-isla="sesion" data-marco hidden></div>
+    <script>
+      import { montarProgresoMarco } from '../interactions/progreso-marco';
+      import { montarSesion } from '../interactions/sesion';
+      import { adaptador } from '../interactions/adaptador';
+      // Si la página trae su propia isla «sesion» (Menú, Ajustes), se monta ésa; si no, la vacía del marco.
+      const islas = Array.from(document.querySelectorAll<HTMLElement>('[data-isla="sesion"]'));
+      const propias = islas.filter((el) => !el.hasAttribute('data-marco'));
+      const marco = islas.find((el) => el.hasAttribute('data-marco'));
+      if (propias.length) marco?.remove();
+      for (const el of propias.length ? propias : islas) montarSesion(el, adaptador);
+      montarProgresoMarco(document);
+    </script>
+  </body>
+</html>
+
+<style>
+  /* ---------- Saltar ---------- */
+  .saltar {
+    position: fixed;
+    top: var(--e-2);
+    left: var(--e-2);
+    z-index: var(--z-aviso);
+    padding: var(--e-3) var(--e-4);
+    border-radius: var(--r-control);
+    background: var(--verde);
+    color: var(--texto-sobre-accion);
+    font-weight: 600;
+    text-decoration: none;
+    translate: 0 -200%;
+  }
+  .saltar:focus-visible {
+    translate: 0 0;
+  }
+
+  /* ---------- Marca ---------- */
+  .marca {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: var(--tactil);
+    color: var(--texto-0);
+    text-decoration: none;
+  }
+  .marca__nombre {
+    font-family: var(--fuente-display);
+    font-stretch: 122%;
+    font-weight: 800;
+    font-size: 1.0625rem;
+    letter-spacing: -0.015em;
+    white-space: nowrap;
+  }
+
+  /* ---------- Estructura ---------- */
+  .marco {
+    min-height: 100dvh;
+  }
+  .columna {
+    min-width: 0;
+  }
+
+  /* ---------- Cabecera ---------- */
+  .cabecera {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-cabecera);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--e-3);
+    height: var(--cabecera);
+    padding: 0 var(--margen-pantalla);
+    padding-top: env(safe-area-inset-top);
+    box-sizing: content-box;
+    background: rgb(10 13 12 / 0.92);
+    border-bottom: 1px solid var(--linea);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+  .cabecera__inicio {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+  }
+  .cabecera__fin {
+    display: flex;
+    align-items: center;
+    gap: var(--e-1);
+    flex: none;
+  }
+  .volver {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    min-height: var(--tactil);
+    padding-right: var(--e-3);
+    margin-left: -6px;
+    color: var(--texto-0);
+    font-weight: 500;
+    text-decoration: none;
+    min-width: 0;
+  }
+  .volver span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .volver:hover {
+    color: var(--verde-texto);
+  }
+  .cabecera__sesiones {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--e-2);
+    min-height: var(--tactil);
+    padding: 0 var(--e-3);
+    border-radius: var(--r-control);
+    color: var(--texto-1);
+    font-size: var(--texto-sm);
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .cabecera__estado {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--e-1);
+  }
+  .cabecera__sesiones:hover,
+  .cabecera__sesiones[aria-current='page'] {
+    color: var(--texto-0);
+    background: var(--superficie-2);
+  }
+  .cabecera__perfil {
+    display: grid;
+    place-items: center;
+    width: var(--tactil);
+    height: var(--tactil);
+    border-radius: 50%;
+  }
+  .cabecera__perfil:focus-visible {
+    border-radius: 50%;
+  }
+  .cabecera__perfil[aria-current='page'] :global(.avatar) {
+    border-color: var(--verde);
+  }
+
+  /* ---------- Franja en vivo ---------- */
+  .franja {
+    position: sticky;
+    top: calc(var(--cabecera) + env(safe-area-inset-top));
+    z-index: var(--z-cabecera);
+    display: flex;
+    align-items: center;
+    gap: var(--e-2);
+    min-height: var(--tactil);
+    padding: 0 var(--margen-pantalla);
+    background: var(--superficie-1);
+    border-bottom: 1px solid var(--linea);
+    color: var(--texto-1);
+    font-size: var(--texto-sm);
+    text-decoration: none;
+  }
+  .franja:hover {
+    background: var(--superficie-2);
+  }
+  .franja:focus-visible {
+    border-radius: 0;
+  }
+  .punto-en-vivo {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--en-vivo);
+  }
+  .barra__punto {
+    position: absolute;
+    top: 12px;
+    left: calc(50% + 10px);
+    width: 6px;
+    height: 6px;
+  }
+  .franja__texto {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .franja__texto strong {
+    color: var(--texto-0);
+    font-weight: 600;
+  }
+  .franja__entrar {
+    flex: none;
+    color: var(--verde-texto);
+    font-weight: 600;
+  }
+
+  /* ---------- Contenido ---------- */
+  .contenido {
+    width: 100%;
+    margin-inline: auto;
+    padding: var(--e-6) var(--margen-pantalla);
+    padding-bottom: calc(var(--barra-inferior) + env(safe-area-inset-bottom) + var(--e-8));
+  }
+  .contenido:focus {
+    outline: none;
+    box-shadow: none;
+  }
+  .contenido--normal {
+    max-width: calc(var(--contenedor) + 2 * var(--margen-pantalla));
+  }
+  .contenido--lectura {
+    max-width: calc(var(--medida) + 2 * var(--margen-pantalla));
+  }
+  .contenido--ancho {
+    max-width: none;
+  }
+
+  /* ---------- Barra inferior (celular) ---------- */
+  .barra {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: var(--z-barra);
+    background: rgb(14 19 17 / 0.96);
+    border-top: 1px solid var(--linea);
+    padding-bottom: env(safe-area-inset-bottom);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+  .barra__lista {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    height: var(--barra-inferior);
+    margin: 0;
+    padding: 0 var(--e-1);
+    list-style: none;
+  }
+  .barra__item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    height: 100%;
+    min-width: var(--tactil);
+    color: var(--texto-2);
+    font-size: var(--texto-xs);
+    font-weight: 500;
+    letter-spacing: -0.005em;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .barra__item:hover {
+    color: var(--texto-1);
+  }
+  .barra__item[aria-current='page'] {
+    color: var(--texto-0);
+    font-weight: 600;
+  }
+  .barra__item[aria-current='page'] :global(.icono) {
+    color: var(--verde);
+  }
+  .barra__item[aria-current='page']::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 24px;
+    height: 2px;
+    translate: -50% 0;
+    border-radius: 0 0 2px 2px;
+    background: var(--verde);
+  }
+  .barra__item:focus-visible {
+    border-radius: var(--r-control);
+    box-shadow: inset 0 0 0 2px var(--verde);
+  }
+
+  /* ---------- Menú lateral (escritorio) ---------- */
+  .lateral {
+    display: none;
+  }
+
+  @media (max-width: 374px) {
+    .barra__lista {
+      padding: 0;
+    }
+    .barra__item {
+      font-size: 0.75rem;
+      letter-spacing: -0.02em;
+    }
+  }
+
+  @media (max-width: 399px) {
+    .cabecera {
+      gap: var(--e-1);
+      padding-inline: var(--e-2);
+    }
+    .cabecera__fin {
+      gap: 0;
+    }
+    .cabecera__sesiones {
+      padding-inline: var(--e-1);
+    }
+  }
+
+  @media (max-width: 359px) {
+    .marca--cabecera {
+      min-width: var(--tactil);
+      justify-content: center;
+    }
+    .marca--cabecera .marca__nombre {
+      display: none;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .marco {
+      display: grid;
+      grid-template-columns: var(--menu-lateral) minmax(0, 1fr);
+    }
+    .barra {
+      display: none;
+    }
+    .marca--cabecera {
+      display: none;
+    }
+    .contenido {
+      padding-top: var(--e-8);
+      padding-bottom: var(--e-16);
+    }
+
+    .lateral {
+      position: sticky;
+      top: 0;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      gap: var(--e-4);
+      padding: var(--e-3) var(--e-3) var(--e-4);
+      background: var(--superficie-1);
+      border-right: 1px solid var(--linea);
+      overflow-y: auto;
+    }
+    .lateral > .marca {
+      height: calc(var(--cabecera) - var(--e-3));
+      padding: 0 var(--e-3);
+    }
+    .lateral__nav {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    .grupo + .grupo {
+      margin-top: var(--e-3);
+      padding-top: var(--e-3);
+      border-top: 1px solid var(--linea);
+    }
+    .grupo__nombre {
+      display: flex;
+      align-items: center;
+      min-height: 32px;
+      padding: 0 var(--e-3);
+      font-size: var(--texto-xs);
+      font-weight: 600;
+      color: var(--texto-2);
+      text-decoration: none;
+    }
+    .grupo__nombre--enlace {
+      border-radius: var(--r-chip);
+    }
+    .grupo__nombre--enlace:hover {
+      color: var(--texto-0);
+    }
+    .grupo__nombre--enlace[aria-current='page'] {
+      color: var(--verde-texto);
+    }
+    .grupo__lista {
+      display: grid;
+      gap: 2px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .lateral__item {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: var(--e-3);
+      min-height: 40px;
+      padding: 0 var(--e-3);
+      border-radius: var(--r-control);
+      color: var(--texto-1);
+      font-size: 0.9375rem;
+      font-weight: 500;
+      text-decoration: none;
+      transition: background-color var(--dur-rapida) var(--curva), color var(--dur-rapida) var(--curva);
+    }
+    .lateral__item :global(.icono) {
+      color: var(--texto-2);
+    }
+    .lateral__item:hover {
+      background: var(--superficie-2);
+      color: var(--texto-0);
+    }
+    .lateral__item[aria-current='page'] {
+      background: var(--superficie-3);
+      color: var(--texto-0);
+      font-weight: 600;
+    }
+    .lateral__item[aria-current='page'] :global(.icono) {
+      color: var(--verde);
+    }
+    .lateral__item[aria-current='page']::before {
+      content: '';
+      position: absolute;
+      left: -12px;
+      top: 10px;
+      bottom: 10px;
+      width: 3px;
+      border-radius: 0 3px 3px 0;
+      background: var(--verde);
+    }
+    .lateral__item:focus-visible {
+      border-radius: var(--r-control);
+    }
+
+    .tuyo {
+      display: grid;
+      gap: var(--e-3);
+      padding: var(--e-3);
+      border: 1px solid var(--linea);
+      border-radius: var(--r-tarjeta);
+      background: var(--superficie-2);
+      color: var(--texto-0);
+      text-decoration: none;
+      transition: border-color var(--dur-rapida) var(--curva);
+    }
+    .tuyo:hover {
+      border-color: var(--linea-fuerte);
+    }
+    .tuyo:focus-visible {
+      border-radius: var(--r-tarjeta);
+    }
+    .tuyo__fila {
+      display: flex;
+      align-items: center;
+      gap: var(--e-3);
+      min-width: 0;
+    }
+    .tuyo__textos {
+      display: grid;
+      min-width: 0;
+    }
+    .tuyo__nombre {
+      font-weight: 600;
+      font-size: var(--texto-sm);
+      line-height: 1.3;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .tuyo__nivel {
+      font-size: var(--texto-xs);
+      color: var(--oro);
+    }
+    .tuyo__meta {
+      display: grid;
+      gap: 6px;
+    }
+    .tuyo__barra {
+      display: block;
+      height: 4px;
+      border-radius: var(--r-total);
+      background: var(--superficie-3);
+      overflow: hidden;
+    }
+    .tuyo__barra span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--verde);
+    }
+    .tuyo__faltan {
+      font-size: var(--texto-xs);
+      color: var(--texto-2);
+    }
+  }
+
+  @media print {
+    .barra,
+    .lateral,
+    .cabecera,
+    .franja {
+      display: none;
+    }
+  }
+</style>

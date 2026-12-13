@@ -1,0 +1,10 @@
+---
+/** Datos del plan para la proyección del lado del navegador (ver proyeccion.ts). Uno por página. */
+import { plan } from '../../data/catalogo';
+const json = JSON.stringify(plan).replaceAll('<', '\\u003c');
+---
+<script type="application/json" id="datos-plan" set:html={json}></script>
+<script>
+  import { montarProyeccion } from './proyeccion';
+  montarProyeccion();
+</script>

@@ -1,0 +1,110 @@
+---
+/**
+ * Ajustes: ficha, nombre, contraseña, descargar mis datos y cerrar sesión con confirmación (P03, P17).
+ * Formularios de demostración: no envían nada. La isla `sesion` la monta el marco (Demo.astro); aquí va su marcado.
+ * Opus · pantallas C.
+ */
+import Demo from '../../../../layouts/Demo.astro';
+import Encabezado from '../../../../components/ui/Encabezado.astro';
+import Boton from '../../../../components/ui/Boton.astro';
+import Dialogo from '../../../../components/ui/Dialogo.astro';
+import { otraIdentidad, yo } from '../../../../data/catalogo';
+import { IDS, rutas } from '../../../../domain/manifiesto';
+---
+<Demo titulo="Ajustes" destino={null} volver={{ ruta: rutas.perfil(), texto: 'Mi perfil' }} ancho="lectura">
+  <Encabezado titulo="Ajustes" descripcion="Tu ficha y tu cuenta. En esta demo los formularios no envían nada." />
+
+  <section class="seccion" id="ficha" aria-labelledby="ficha-titulo">
+    <h2 id="ficha-titulo" class="seccion__titulo">Tu ficha en el Radar</h2>
+    <form class="form" data-form-demo>
+      <div class="campo"><label for="aj-ofrece">Qué ofreces</label>
+        <input id="aj-ofrece" name="ofrece" type="text" value={yo.ofrece.join(', ')} aria-describedby="aj-ofrece-ayuda" />
+        <p id="aj-ofrece-ayuda" class="ayuda">Separa con comas. Así te encuentran en el Radar.</p></div>
+      <div class="campo"><label for="aj-busca">Qué buscas</label>
+        <input id="aj-busca" name="busca" type="text" value={yo.busca.join(', ')} /></div>
+      <div><Boton variante="secundario" tipo="submit">Guardar ficha</Boton></div>
+      <p class="aviso" data-region="aviso" role="status"></p>
+    </form>
+  </section>
+
+  <section class="seccion" aria-labelledby="nombre-titulo">
+    <h2 id="nombre-titulo" class="seccion__titulo">Cambiar nombre</h2>
+    <form class="form" data-form-demo>
+      <div class="campo"><label for="aj-nombre">Nombre visible</label>
+        <input id="aj-nombre" name="nombre" type="text" value={yo.nombre} required maxlength="80" autocomplete="name" /></div>
+      <div><Boton variante="secundario" tipo="submit">Guardar nombre</Boton></div>
+      <p class="aviso" data-region="aviso" role="status"></p>
+    </form>
+  </section>
+
+  <section class="seccion" aria-labelledby="clave-titulo">
+    <h2 id="clave-titulo" class="seccion__titulo">Cambiar contraseña</h2>
+    <form class="form" data-form-demo>
+      <div class="campo"><label for="aj-actual">Contraseña actual</label>
+        <input id="aj-actual" name="actual" type="password" required autocomplete="current-password" /></div>
+      <div class="campo"><label for="aj-nueva">Contraseña nueva</label>
+        <input id="aj-nueva" name="nueva" type="password" required minlength="10" autocomplete="new-password" aria-describedby="aj-nueva-ayuda" />
+        <p id="aj-nueva-ayuda" class="ayuda">Al menos 10 caracteres.</p></div>
+      <div><Boton variante="secundario" tipo="submit">Cambiar contraseña</Boton></div>
+      <p class="aviso" data-region="aviso" role="status"></p>
+    </form>
+  </section>
+
+  <section class="seccion" aria-labelledby="datos-titulo">
+    <h2 id="datos-titulo" class="seccion__titulo">Descargar mis datos</h2>
+    <p class="texto">Un archivo con tu perfil, tus guardados, tus notas y tu avance en el Roadmap. Te llega a {yo.correo}.</p>
+    <form class="form" data-form-demo>
+      <div><Boton variante="secundario" tipo="submit" icono="abajo">Pedir mis datos</Boton></div>
+      <p class="aviso" data-region="aviso" role="status"></p>
+    </form>
+  </section>
+
+  <section class="seccion" data-isla="sesion" aria-labelledby="sesion-titulo">
+    <h2 id="sesion-titulo" class="seccion__titulo">Sesión</h2>
+    <p class="texto">Para probar que salir no deja rastros, la demo tiene dos cuentas. Elige con cuál entrar.</p>
+    <div class="cuentas" role="group" aria-label="Cuenta de la demo">
+      <button type="button" class="cuenta" data-action="identidad" data-miembro={IDS.yo} aria-pressed="false">{yo.nombre}</button>
+      <button type="button" class="cuenta" data-action="identidad" data-miembro={IDS.otraIdentidad} aria-pressed="false">{otraIdentidad.nombre}</button>
+    </div>
+    <div><Boton variante="secundario" icono="salir" data-action="cerrar-sesion" aria-haspopup="dialog">Cerrar sesión</Boton></div>
+    <Dialogo id="confirmar-salida" titulo="¿Cerrar sesión?" data-region="confirmacion" aria-describedby="confirmar-salida-aviso">
+      <p id="confirmar-salida-aviso">Se borran de este navegador tus guardados, tu avance y tus notas de la demo. Para volver tendrás que ingresar otra vez.</p>
+      <Fragment slot="acciones">
+        <Boton variante="secundario" data-action="cancelar" autofocus>Seguir aquí</Boton>
+        <Boton variante="secundario" data-action="confirmar-salida" icono="salir">Cerrar sesión</Boton>
+      </Fragment>
+    </Dialogo>
+  </section>
+</Demo>
+<script>
+  document.querySelectorAll<HTMLFormElement>('form[data-form-demo]').forEach((form) => {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const aviso = form.querySelector<HTMLElement>('[data-region="aviso"]');
+      if (aviso) aviso.textContent = 'Es una demostración: no se guardó ni se envió nada.';
+    });
+  });
+</script>
+<style>
+  .seccion { display: grid; gap: var(--e-3); padding: var(--e-6) 0; border-top: 1px solid var(--linea); }
+  .seccion__titulo { font-size: var(--texto-lg); }
+  .form { display: grid; gap: var(--e-4); }
+  .campo { display: grid; gap: var(--e-2); }
+  .campo label { font-size: var(--texto-sm); font-weight: 500; }
+  .campo input {
+    min-height: var(--tactil); padding: 0 var(--e-3); border-radius: var(--r-control); border: 1px solid var(--linea-fuerte);
+    background: var(--superficie-1); color: var(--texto-0); font: var(--texto-md) var(--fuente-ui); width: 100%;
+  }
+  .ayuda { font-size: var(--texto-xs); color: var(--texto-2); }
+  .texto { color: var(--texto-1); }
+  .aviso { font-size: var(--texto-sm); color: var(--texto-1); }
+  .aviso:empty { display: none; }
+  .cuentas { display: flex; flex-wrap: wrap; gap: var(--e-2); }
+  .cuenta {
+    min-height: var(--tactil); padding: 0 var(--e-4); border-radius: var(--r-control); border: 1px solid var(--linea-fuerte);
+    background: var(--superficie-1); color: var(--texto-1); font: 500 var(--texto-sm) var(--fuente-ui); cursor: pointer;
+    max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .cuenta[aria-pressed='true'] { border-color: var(--verde); color: var(--texto-0); box-shadow: inset 0 0 0 1px var(--verde); }
+  .cuenta[aria-pressed='true']::after { content: ', activa'; color: var(--verde-texto); }
+</style>

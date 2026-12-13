@@ -1,0 +1,53 @@
+---
+/**
+ * Presupuesto de tiempo de la semana: «4 h 30 min de 10 h disponibles» con una barra segmentada (un tramo por
+ * misión, ancho proporcional a sus minutos). El tramo cambia de estado con las casillas (proyeccion.ts).
+ */
+import type { Mision, Plan } from '../../domain/contratos';
+import { duracion } from '../../domain/formato';
+import { presupuestoTexto, sumaMinutos } from './plan';
+
+interface Props { plan: Plan; misiones: Mision[] }
+const { plan, misiones } = Astro.props;
+const total = sumaMinutos(misiones);
+const hechos = sumaMinutos(misiones.filter((m) => m.estado === 'hecha'));
+const libre = Math.max(0, plan.minutosSemana - total);
+const pct = (min: number) => `${(min / Math.max(plan.minutosSemana, total)) * 100}%`;
+---
+<div class="presupuesto">
+  <p class="presupuesto__texto"><strong>{presupuestoTexto(plan, misiones)}</strong></p>
+  <div class="presupuesto__barra" role="img"
+    aria-label={`Tiempo de la semana: ${duracion(total)} en misiones de ${duracion(plan.minutosSemana)} disponibles; ${duracion(hechos)} ya hechos.`}>
+    {misiones.map((m) => (
+      <span class="presupuesto__tramo" style={`width:${pct(m.minutos)}`} data-proy-seg-mision={m.id} data-estado={m.estado}
+        title={`${m.titulo}: ${duracion(m.minutos)}`}></span>
+    ))}
+  </div>
+  <ul class="presupuesto__leyenda">
+    <li><span class="muestra muestra--hecha" aria-hidden="true"></span>Hecho</li>
+    <li><span class="muestra muestra--curso" aria-hidden="true"></span>En curso</li>
+    <li><span class="muestra muestra--pendiente" aria-hidden="true"></span>Pendiente</li>
+    {libre > 0 && <li><span class="muestra" aria-hidden="true"></span>Libre: {duracion(libre)}</li>}
+  </ul>
+</div>
+<style>
+  .presupuesto { display: grid; gap: var(--e-2); font-variant-numeric: tabular-nums; }
+  .presupuesto__texto { font-size: var(--texto-sm); color: var(--texto-1); }
+  .presupuesto__texto strong { color: var(--texto-0); font-weight: 600; font-size: var(--texto-md); }
+  .presupuesto__barra {
+    display: flex; gap: 3px; height: 14px; padding: 2px; border-radius: 6px;
+    background: var(--fondo); box-shadow: inset 0 0 0 1px var(--linea-fuerte);
+  }
+  .presupuesto__tramo { border-radius: 3px; background: var(--superficie-3); transition: background-color var(--dur-media) var(--curva); }
+  .presupuesto__tramo[data-estado='hecha'] { background: var(--verde); }
+  .presupuesto__tramo[data-estado='en_curso'] { background: var(--verde-borde); }
+  .presupuesto__leyenda {
+    display: flex; flex-wrap: wrap; gap: var(--e-1) var(--e-4); margin: 0; padding: 0; list-style: none;
+    font-size: var(--texto-xs); color: var(--texto-2);
+  }
+  .presupuesto__leyenda li { display: inline-flex; align-items: center; gap: var(--e-2); }
+  .muestra { width: 12px; height: 12px; border-radius: 3px; background: var(--fondo); box-shadow: inset 0 0 0 1px var(--linea-fuerte); }
+  .muestra--hecha { background: var(--verde); box-shadow: none; }
+  .muestra--curso { background: var(--verde-borde); box-shadow: none; }
+  .muestra--pendiente { background: var(--superficie-3); box-shadow: none; }
+</style>

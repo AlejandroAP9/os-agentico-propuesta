@@ -1,0 +1,22 @@
+---
+/** La corona de la marca. Una sola en todo el OS: pixel art nítido, sin suavizado. Decorativa (la acompaña su texto). */
+import { Image } from 'astro:assets';
+import corona from '../../assets/corona.png';
+interface Props { tamano?: number | undefined; class?: string | undefined }
+const { tamano = 28, class: clase } = Astro.props;
+const alto = Math.round((tamano * corona.height) / corona.width);
+---
+<Image
+  src={corona}
+  alt=""
+  width={tamano}
+  height={alto}
+  widths={[tamano, tamano * 2, tamano * 3]}
+  sizes={`${tamano}px`}
+  class:list={['corona', clase]}
+  loading="eager"
+  decoding="async"
+/>
+<style>
+  .corona { image-rendering: pixelated; flex: none; display: block; }
+</style>

@@ -1,0 +1,88 @@
+---
+/** Ficha del plan, editable desde el encabezado. Formulario de demostración: no envía nada. */
+import { Image } from 'astro:assets';
+import type { Plan } from '../../domain/contratos';
+import { rutas } from '../../domain/manifiesto';
+import { duracion } from '../../domain/formato';
+import Boton from '../ui/Boton.astro';
+import { ALT_CLASE, ARTE_CLASE, NOMBRE_CLASE } from './plan';
+
+interface Props { plan: Plan; semana: number }
+const { plan, semana } = Astro.props;
+const clases = Object.keys(ARTE_CLASE) as Plan['clase'][];
+const horas = [300, 600, 900];
+---
+<section class="ficha" aria-labelledby="ficha-titulo">
+  <h2 id="ficha-titulo" class="ficha__titulo">Ficha del plan</h2>
+  <p class="ficha__desc">Sólo tu meta es obligatoria. La clase y el tiempo vienen sugeridos según tu actividad; cámbialos si no te sirven. Si los cambias, el plan se ajusta desde la semana siguiente y lo que ya hiciste se queda.</p>
+  <form class="ficha__form" data-form-demo>
+    <div class="campo">
+      <label for="ficha-meta">¿Qué quieres lograr en 4 semanas? <span class="campo__req">Obligatoria</span></label>
+      <input id="ficha-meta" name="meta" type="text" value={plan.titulo} required maxlength="120" aria-describedby="ficha-meta-ayuda" />
+      <p id="ficha-meta-ayuda" class="campo__ayuda">Una meta que se pueda comprobar, por ejemplo «Conseguir mis tres primeros clientes».</p>
+    </div>
+    <fieldset class="campo clases">
+      <legend>Clase <span class="campo__sug">Sugerida</span></legend>
+      <div class="clases__lista">
+        {clases.map((c) => (
+          <label class="clase">
+            <input type="radio" name="clase" value={c} checked={c === plan.clase} />
+            <Image src={ARTE_CLASE[c]} alt="" widths={[160, 320]} sizes="160px" class="clase__arte" />
+            <span class="clase__nombre">{NOMBRE_CLASE[c]}</span>
+            <span class="solo-lectores">{ALT_CLASE[c]}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+    <div class="campo">
+      <label for="ficha-horas">Tiempo por semana <span class="campo__sug">Sugerido</span></label>
+      <select id="ficha-horas" name="horas">
+        {horas.map((h) => <option value={h} selected={h === plan.minutosSemana}>{duracion(h)}</option>)}
+      </select>
+    </div>
+    <div class="ficha__acciones">
+      <Boton variante="principal" tipo="submit">Guardar ficha</Boton>
+      <Boton variante="fantasma" href={rutas.roadmap({ semana })}>Volver a la semana {semana}</Boton>
+    </div>
+    <p class="ficha__aviso" data-region="aviso" role="status"></p>
+  </form>
+</section>
+<script>
+  document.querySelectorAll<HTMLFormElement>('form[data-form-demo]').forEach((form) => {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const aviso = form.querySelector<HTMLElement>('[data-region="aviso"]');
+      if (aviso) aviso.textContent = 'Es una demostración: la ficha no se guarda ni se envía.';
+    });
+  });
+</script>
+<style>
+  .ficha { display: grid; gap: var(--e-4); max-width: 44rem; }
+  .ficha__titulo { font-size: var(--texto-xl); }
+  .ficha__desc { color: var(--texto-1); max-width: var(--medida); }
+  .ficha__form { display: grid; gap: var(--e-5); }
+  .campo { display: grid; gap: var(--e-2); border: 0; margin: 0; padding: 0; min-width: 0; }
+  .campo > label, .campo > legend { font-size: var(--texto-sm); font-weight: 500; color: var(--texto-0); padding: 0; margin-bottom: var(--e-2); }
+  .campo input[type='text'], .campo select {
+    min-height: var(--tactil); padding: 0 var(--e-3); border-radius: var(--r-control); border: 1px solid var(--linea-fuerte);
+    background: var(--superficie-1); color: var(--texto-0); font: var(--texto-md) var(--fuente-ui); width: 100%;
+  }
+  .campo__req, .campo__sug { font-weight: 400; font-size: var(--texto-xs); color: var(--texto-2); margin-left: var(--e-2); }
+  .campo__req { color: var(--texto-1); }
+  .campo__ayuda { font-size: var(--texto-xs); color: var(--texto-2); }
+  .clases__lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-3); }
+  .clase {
+    position: relative; display: grid; gap: var(--e-2); padding: var(--e-2); border-radius: var(--r-control);
+    border: 1px solid var(--linea-fuerte); cursor: pointer; background: var(--superficie-1);
+  }
+  .clase:has(input:checked) { border-color: var(--verde); box-shadow: inset 0 0 0 1px var(--verde); }
+  .clase:has(input:focus-visible) { box-shadow: var(--foco); }
+  .clase input { position: absolute; opacity: 0; pointer-events: none; }
+  .clase :global(.clase__arte) { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 6px; }
+  .clase__nombre { font-weight: 600; font-size: var(--texto-sm); padding: 0 var(--e-1) var(--e-1); }
+  .clase:has(input:checked) .clase__nombre::after { content: ', elegida'; color: var(--verde-texto); font-weight: 500; }
+  .ficha__acciones { display: flex; flex-wrap: wrap; gap: var(--e-2); }
+  .ficha__aviso { color: var(--texto-1); font-size: var(--texto-sm); }
+  .ficha__aviso:empty { display: none; }
+  @media (min-width: 640px) { .clases__lista { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+</style>

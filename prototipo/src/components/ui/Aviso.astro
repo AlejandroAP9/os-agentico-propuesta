@@ -1,0 +1,35 @@
+---
+/** Aviso en línea con ícono. Error = borde ámbar e ícono, nunca rojo. */
+import type { HTMLAttributes } from 'astro/types';
+import Icono from './Icono.astro';
+interface Props extends HTMLAttributes<'div'> { tono?: 'info' | 'exito' | 'error' | undefined; titulo?: string | undefined }
+const { tono = 'info', titulo, class: clase, ...resto } = Astro.props;
+const icono = tono === 'exito' ? 'check' : tono === 'error' ? 'error' : 'info';
+---
+<div class:list={['aviso', `aviso--${tono}`, clase]} {...resto}>
+  <span class="aviso__icono"><Icono nombre={icono} tamano={20} /></span>
+  <div class="aviso__textos">
+    {titulo && <p class="aviso__titulo">{titulo}</p>}
+    <div class="aviso__cuerpo"><slot /></div>
+  </div>
+</div>
+<style>
+  .aviso {
+    display: flex;
+    gap: var(--e-3);
+    align-items: flex-start;
+    padding: var(--e-3) var(--e-4);
+    border: 1px solid var(--linea-fuerte);
+    border-radius: var(--r-control);
+    background: var(--superficie-1);
+    color: var(--texto-1);
+    font-size: var(--texto-sm);
+  }
+  .aviso__icono { flex: none; padding-top: 1px; color: var(--texto-1); }
+  .aviso__textos { display: grid; gap: 2px; min-width: 0; }
+  .aviso__titulo { font-weight: 600; color: var(--texto-0); font-size: var(--texto-md); }
+  .aviso--exito { border-color: var(--verde-borde); background: var(--verde-suave); }
+  .aviso--exito .aviso__icono { color: var(--verde-texto); }
+  .aviso--error { border-color: var(--aviso); background: var(--aviso-suave); color: var(--texto-0); }
+  .aviso--error .aviso__icono { color: var(--aviso); }
+</style>

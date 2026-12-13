@@ -1,0 +1,46 @@
+---
+/**
+ * Espera de una respuesta de IA (patrón de la forja, P26): reloj transcurrido y «suele tardar …».
+ * Para islas: `data-region="espera"`, `data-region="tiempo"` (la isla escribe «0:12») y `data-region="duracion"`.
+ */
+import Icono from './Icono.astro';
+interface Props { titulo: string; duracionTipica: string; class?: string | undefined; hidden?: boolean | undefined }
+const { titulo, duracionTipica, class: clase, hidden } = Astro.props;
+---
+<div class:list={['espera', clase]} data-region="espera" hidden={hidden}>
+  <span class="espera__punto" aria-hidden="true"></span>
+  <div class="espera__textos">
+    <p class="espera__titulo">{titulo}</p>
+    <p class="espera__detalle">
+      <Icono nombre="reloj" tamano={16} />
+      <span><span class="cifra" data-region="tiempo">0:00</span> transcurridos, suele tardar <span data-region="duracion">{duracionTipica}</span></span>
+    </p>
+  </div>
+</div>
+<style>
+  .espera {
+    display: flex;
+    gap: var(--e-3);
+    align-items: flex-start;
+    padding: var(--e-3) var(--e-4);
+    border: 1px solid var(--linea);
+    border-radius: var(--r-control);
+    background: var(--superficie-2);
+  }
+  .espera[hidden] { display: none; }
+  .espera__punto {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    margin-top: 8px;
+    border-radius: 50%;
+    background: var(--verde);
+    animation: espera 1.2s ease-in-out infinite;
+  }
+  .espera__textos { display: grid; gap: 2px; min-width: 0; }
+  .espera__titulo { font-weight: 500; }
+  .espera__detalle { display: flex; align-items: center; gap: 6px; font-size: var(--texto-sm); color: var(--texto-2); }
+  .espera__detalle .cifra { color: var(--texto-1); }
+  @keyframes espera { 50% { opacity: 0.25; } }
+  @media (prefers-reduced-motion: reduce) { .espera__punto { animation: none; } }
+</style>

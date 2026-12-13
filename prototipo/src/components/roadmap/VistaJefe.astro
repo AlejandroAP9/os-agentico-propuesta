@@ -1,0 +1,290 @@
+---
+import type { Recompensa } from '../../domain/contratos';
+import { xp as xpTexto } from '../../domain/formato';
+/**
+ * El jefe de la semana como isla `jefe` (lógica: src/interactions/jefe.ts, Sol). Aspecto: Opus · pantallas C.
+ * Marcado según docs/islas.md. La barra de vida por golpes, la nota de cada golpe y el impacto los proyecta
+ * src/components/roadmap/proyeccion.ts a partir de estadoDemo + progresoJefe (no toca las regiones de la isla).
+ */
+import type { Jefe } from '../../domain/contratos';
+import { rutas } from '../../domain/manifiesto';
+import Icono from '../ui/Icono.astro';
+import SpriteJefe from './SpriteJefe.astro';
+import BarraVida from './BarraVida.astro';
+
+interface Props { jefe: Jefe; semana: number }
+const { jefe, semana } = Astro.props;
+
+const ICONO_RECOMPENSA = { mision: 'espada', beneficio: 'beneficios', insignia: 'escudo', xp: 'xp' } as const;
+const previos = jefe.golpes.filter((g) => !g.final);
+const finalBloqueado = previos.some((g) => g.estado !== 'dado');
+const dados = jefe.golpes.filter((g) => g.estado === 'dado').length;
+const idTitulo = `jefe-${jefe.id}-titulo`;
+const tituloRecompensa = (r: Recompensa) => (r.tipo === 'xp' && r.cantidad !== undefined ? xpTexto(r.cantidad) : r.titulo);
+---
+<section class="jefe" data-isla="jefe" data-jefe={jefe.id} data-estado={jefe.estado} data-proy-jefe={jefe.id}
+  aria-labelledby={idTitulo}>
+  <div class="jefe__arena">
+    <div class="jefe__sprite" data-proy-impacto>
+      <SpriteJefe tamano={120} />
+      <span class="jefe__sello" aria-hidden="true"><Icono nombre="check" tamano={24} /></span>
+    </div>
+    <div class="jefe__cabeza">
+      <h2 id={idTitulo} class="jefe__nombre">{jefe.apodo ?? jefe.nombre}</h2>
+      {jefe.apodo && <p class="jefe__mision">Para vencerlo: <strong>{jefe.nombre.toLowerCase().replace(/^primera/, 'consigue tu primera')}</strong>.</p>}
+      <p class="jefe__desc">{jefe.descripcion}</p>
+      <p class="jefe__estado"><span data-region="estado" class="jefe__chip">{
+        jefe.estado === 'vencido' ? 'Vencido' : jefe.estado === 'herido' ? 'Herido' : jefe.estado === 'bloqueado' ? 'Bloqueado' : 'Disponible'
+      }</span> <span>Jefe de la semana {semana}</span></p>
+    </div>
+  </div>
+
+  <div class="jefe__vida">
+    <div class="jefe__vida-texto">
+      <span>Vida del jefe</span>
+      <span class="num">Le quedan <span data-proy="restantes">{jefe.golpes.length - dados}</span> de {jefe.golpes.length} golpes</span>
+    </div>
+    <div data-region="vida" role="progressbar" aria-label="Vida del jefe" aria-valuemin="0"
+      aria-valuemax={jefe.vidaMax} aria-valuenow={jefe.vida}>
+      <progress data-region="nivel-vida" class="jefe__progress" aria-hidden="true" max={jefe.vidaMax} value={jefe.vida}></progress>
+      <BarraVida jefe={jefe} grande />
+    </div>
+    <p class="jefe__cuenta"><span data-proy="dados">{dados}</span> de {jefe.golpes.length} golpes dados</p>
+  </div>
+
+  <div class="jefe__ayuda">
+    <p class="solo-disponible">Está entero. Los tres primeros golpes van en el orden que quieras; la reunión hecha lo vence.</p>
+    <p class="solo-herido">Está herido.</p>
+    <p class="solo-herido jefe__retirada"><strong>Retirarte no te cuesta nada.</strong> Si la semana termina antes de vencerlo, sigue herido: conserva la vida que le quitaste y retomas donde quedaste. Si te cancelan la reunión, lo que preparaste no se pierde.</p>
+    <p class="solo-vencido">Lo venciste. Sus recompensas ya están en tu plan, tu perfil y Beneficios.</p>
+    <p class="solo-bloqueado">Se abre cuando llegues a la semana {semana}.</p>
+  </div>
+  <p data-region="aviso" role="status" class="jefe__aviso"></p>
+
+  <h3 class="jefe__subtitulo jefe__orden-golpes">Golpes</h3>
+  <ol class="golpes jefe__orden-golpes">
+    {jefe.golpes.map((g, i) => (
+      <li class:list={['golpe', { 'golpe--final': g.final }]} data-golpe-fila={g.id}>
+        <span class="golpe__numero" aria-hidden="true">{i + 1}</span>
+        <div class="golpe__cuerpo">
+          <h4 class="golpe__titulo">{g.titulo}</h4>
+          <p class="golpe__prueba">Prueba: {g.prueba}</p>
+          <p class="golpe__dano num">−{g.dano} de vida</p>
+          {g.final && <p class="golpe__candado" data-proy-candado><Icono nombre="candado" tamano={16} /> Se abre cuando des los otros tres golpes.</p>}
+          <p class="golpe__evidencia" data-proy-evidencia={g.id} hidden={!g.evidencia}>
+            <span>Tu nota:</span> <span data-proy-nota>{g.evidencia ?? ''}</span>
+          </p>
+          <div class="golpe__acciones">
+            <button type="button" class="jefe-boton" data-action="golpear" data-golpe={g.id}
+              aria-pressed={g.estado === 'dado' ? 'true' : 'false'} aria-haspopup="dialog"
+              disabled={g.estado === 'dado' || jefe.estado === 'bloqueado' || (g.final && finalBloqueado)}>
+              <span class="jefe-boton__no"><Icono nombre="espada" tamano={20} /> Dar el golpe</span>
+              <span class="jefe-boton__si"><Icono nombre="check" tamano={20} /> Golpe dado</span>
+            </button>
+            <a class="jefe-enlace" href={rutas.buscar({ q: g.consultaBenjaBot })}>Hazlo con BenjaBot</a>
+          </div>
+        </div>
+      </li>
+    ))}
+  </ol>
+
+  <div class="recompensas">
+    <h3 class="jefe__subtitulo"><span class="si-no-vencido">Al vencerlo</span><span class="si-vencido">Tus recompensas</span></h3>
+    <ul class="recompensas__lista recompensas__vista-previa">
+      {jefe.recompensas.map((r) => (
+        <li><Icono nombre="candado" tamano={16} /><span>{tituloRecompensa(r)}<span class="solo-lectores">, bloqueada</span></span></li>
+      ))}
+    </ul>
+    <ul data-region="recompensas" class="recompensas__lista recompensas__ganadas" hidden>
+      {jefe.recompensas.map((r) => (
+        <li><Icono nombre={ICONO_RECOMPENSA[r.tipo]} tamano={20} /><a href={r.ruta}>{tituloRecompensa(r)}</a></li>
+      ))}
+    </ul>
+  </div>
+
+  <dialog data-region="evidencia" class="evidencia" aria-labelledby={`${jefe.id}-evidencia-titulo`}
+    aria-describedby={`${jefe.id}-evidencia-prueba`}>
+    <form data-action="confirmar-golpe" class="evidencia__form">
+      <h2 id={`${jefe.id}-evidencia-titulo`} class="evidencia__titulo">Registra tu prueba</h2>
+      <p id={`${jefe.id}-evidencia-prueba`} data-region="prueba" class="evidencia__prueba">Escribe en una nota corta qué hiciste.</p>
+      <fieldset class="evidencia__grupo" data-region="nota-golpe">
+        <legend class="solo-lectores">Nota del golpe</legend>
+        <label for={`${jefe.id}-nota`} class="evidencia__etiqueta">Tu nota</label>
+        <textarea id={`${jefe.id}-nota`} data-action="nota" name="nota" required maxlength="280" rows="4" autofocus
+          aria-describedby={`${jefe.id}-nota-ayuda`}></textarea>
+        <p id={`${jefe.id}-nota-ayuda`} class="evidencia__ayuda">Hasta 280 caracteres. Sin nombres ni datos de otras personas.</p>
+      </fieldset>
+      <fieldset class="evidencia__grupo" data-region="notas-reunion" hidden disabled>
+        <legend class="solo-lectores">Lo que salió de la reunión</legend>
+        <label for={`${jefe.id}-problema`} class="evidencia__etiqueta">¿Qué problema descubriste?</label>
+        <textarea id={`${jefe.id}-problema`} data-action="problema" name="problema" required minlength="10" maxlength="280" rows="3"
+          aria-describedby={`${jefe.id}-reunion-ayuda`}></textarea>
+        <label for={`${jefe.id}-acuerdo`} class="evidencia__etiqueta">¿Qué acordaron hacer después?</label>
+        <textarea id={`${jefe.id}-acuerdo`} data-action="acuerdo" name="acuerdo" required minlength="10" maxlength="280" rows="3"
+          aria-describedby={`${jefe.id}-reunion-ayuda`}></textarea>
+        <p id={`${jefe.id}-reunion-ayuda`} class="evidencia__ayuda">Entre 10 y 280 caracteres cada una, sin datos que identifiquen al cliente. Estas dos respuestas serán el punto de partida de tu propuesta.</p>
+      </fieldset>
+      <div class="evidencia__acciones">
+        <button type="button" class="jefe-boton" data-action="cancelar">Cancelar</button>
+        <button type="submit" class="jefe-boton jefe-boton--principal">Dar el golpe</button>
+      </div>
+    </form>
+  </dialog>
+</section>
+
+<script>
+  import { montarJefe } from '../../interactions/jefe';
+  import { adaptador } from '../../interactions/adaptador';
+  document.querySelectorAll<HTMLElement>('[data-isla="jefe"]').forEach((el) => montarJefe(el, adaptador));
+</script>
+
+<style>
+  .jefe {
+    display: grid; gap: var(--e-5); padding: var(--e-5); border: 1px solid var(--linea-fuerte);
+    border-radius: var(--r-tarjeta); background: var(--superficie-1);
+  }
+  .jefe__arena { display: flex; gap: var(--e-4); align-items: center; }
+  @media (max-width: 599px) {
+    .jefe__arena { flex-direction: column; align-items: flex-start; gap: var(--e-3); }
+  }
+  .jefe__sprite {
+    position: relative; display: grid; place-items: center; flex: none; width: 104px; height: 104px;
+    border-radius: var(--r-control); background: var(--fondo); border: 1px solid var(--linea);
+  }
+  .jefe__sprite :global(.sprite-jefe) { width: 80px; height: 80px; }
+  .jefe__sello {
+    position: absolute; inset: auto -8px -8px auto; display: none; place-items: center; width: 36px; height: 36px;
+    border-radius: var(--r-total); background: var(--oro); color: var(--fondo);
+  }
+  .jefe[data-estado='vencido'] .jefe__sello { display: grid; }
+  .jefe[data-estado='vencido'] .jefe__sprite :global(.sprite-jefe) { opacity: 0.45; filter: grayscale(1); }
+  .jefe__cabeza { display: grid; gap: var(--e-2); min-width: 0; }
+  .jefe__nombre {
+    font-family: var(--fuente-juego); font-size: 1rem; font-weight: 400; line-height: 1.6;
+    letter-spacing: 0; font-stretch: normal; color: var(--texto-0); text-wrap: balance;
+  }
+  .jefe__mision { color: var(--texto-0); font-size: var(--texto-md); }
+  .jefe__mision strong { font-weight: 600; }
+  .jefe__retirada { padding: var(--e-3); border-radius: var(--r-control); border: 1px solid var(--linea-fuerte); background: var(--superficie-1); }
+  .jefe__desc { color: var(--texto-1); font-size: var(--texto-sm); }
+  .jefe__estado { display: flex; flex-wrap: wrap; gap: var(--e-2); align-items: center; font-size: var(--texto-xs); color: var(--texto-2); }
+  .jefe__chip {
+    display: inline-flex; align-items: center; min-height: 24px; padding: 0 var(--e-2); border-radius: var(--r-chip);
+    border: 1px solid var(--linea-fuerte); color: var(--texto-0); font-weight: 500;
+  }
+  .jefe[data-estado='herido'] .jefe__chip { border-color: var(--aviso); color: var(--aviso); }
+  .jefe[data-estado='vencido'] .jefe__chip { border-color: var(--oro-borde); color: var(--oro); background: var(--oro-suave); }
+
+  .jefe__vida { display: grid; gap: var(--e-2); }
+  .jefe__vida-texto { display: flex; justify-content: space-between; font-size: var(--texto-sm); color: var(--texto-1); }
+  .jefe__vida-texto .num { color: var(--texto-0); font-weight: 600; }
+  .num { font-variant-numeric: tabular-nums; }
+  .jefe__progress { display: none; }
+  .jefe__cuenta { font-size: var(--texto-xs); color: var(--texto-2); }
+
+  .jefe__ayuda p { display: none; color: var(--texto-1); max-width: var(--medida); }
+  .jefe[data-estado='disponible'] .solo-disponible,
+  .jefe[data-estado='herido'] .solo-herido,
+  .jefe[data-estado='vencido'] .solo-vencido,
+  .jefe[data-estado='bloqueado'] .solo-bloqueado { display: block; }
+  .jefe__aviso:empty { display: none; }
+  .jefe__aviso { font-size: var(--texto-sm); color: var(--texto-1); }
+
+  .jefe__subtitulo { font-size: var(--texto-lg); }
+  .golpes { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid var(--linea); }
+  .golpe { display: flex; gap: var(--e-3); padding: var(--e-4) 0; border-bottom: 1px solid var(--linea); }
+  .golpe__numero {
+    display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: var(--r-chip);
+    background: var(--superficie-3); color: var(--texto-1); font-size: var(--texto-sm);
+  }
+  .golpe:has([aria-pressed='true']) .golpe__numero { background: var(--verde-suave); color: var(--verde-texto); }
+  .golpe__cuerpo { display: grid; gap: var(--e-1); min-width: 0; flex: 1; }
+  .golpe__titulo { font: 600 var(--texto-md) / 1.35 var(--fuente-ui); margin: 0; }
+  .golpe__prueba { color: var(--texto-1); font-size: var(--texto-sm); }
+  .golpe__dano { color: var(--texto-2); font-size: var(--texto-xs); }
+  .golpe__candado { display: flex; gap: var(--e-2); align-items: center; color: var(--texto-2); font-size: var(--texto-xs); }
+  .golpe--final:has([aria-pressed='true']) .golpe__candado,
+  .golpe--final:has(.jefe-boton:not([disabled])) .golpe__candado { display: none; }
+  .golpe__evidencia {
+    margin-top: var(--e-1); padding: var(--e-2) var(--e-3); border-left: 2px solid var(--verde-borde);
+    color: var(--texto-1); font-size: var(--texto-sm); overflow-wrap: anywhere;
+  }
+  .golpe__evidencia > span:first-child { color: var(--texto-2); }
+  .golpe__evidencia [data-proy-nota] { white-space: pre-line; }
+  .golpe:has([aria-pressed='true']) .jefe-enlace { display: none; }
+  .golpe__acciones { display: flex; flex-wrap: wrap; gap: var(--e-2) var(--e-4); align-items: center; margin-top: var(--e-2); }
+
+  .jefe-boton {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--e-2); min-height: var(--tactil);
+    padding: 0 var(--e-4); border-radius: var(--r-control); border: 1px solid var(--linea-fuerte);
+    background: var(--superficie-2); color: var(--texto-0); font: 500 var(--texto-sm) var(--fuente-ui);
+    white-space: nowrap; cursor: pointer;
+  }
+  .jefe-boton:hover:not([disabled]) { background: var(--superficie-3); }
+  .jefe-boton[disabled] { cursor: not-allowed; color: var(--texto-2); border-color: var(--linea); background: transparent; }
+  .jefe-boton[aria-pressed='true'] { cursor: default; }
+  .jefe-boton[aria-pressed='true'] { border-color: var(--verde-borde); background: var(--verde-suave); color: var(--verde-texto); }
+  .jefe-boton[aria-pressed='true'] .jefe-boton__no, .jefe-boton[aria-pressed='false'] .jefe-boton__si { display: none; }
+  .jefe-boton__no, .jefe-boton__si { display: inline-flex; align-items: center; gap: var(--e-2); }
+  .jefe-boton--principal { background: var(--verde); border-color: var(--verde); color: var(--texto-sobre-accion); font-weight: 600; }
+  .jefe-boton--principal:hover:not([disabled]) { background: var(--verde-hover); }
+  .jefe-enlace {
+    display: inline-flex; align-items: center; min-height: var(--tactil); font-size: var(--texto-sm); font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .jefe__orden-golpes { order: 2; }
+  .recompensas { display: grid; gap: var(--e-3); order: 3; }
+  .si-vencido { display: none; }
+  .jefe[data-estado='vencido'] .si-vencido { display: inline; }
+  .jefe[data-estado='vencido'] .si-no-vencido { display: none; }
+  .jefe[data-estado='vencido'] .recompensas { order: 1; padding-top: var(--e-4); border-top: 1px solid var(--oro-borde); }
+  .jefe > dialog { order: 4; }
+  .recompensas__lista { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--e-1); }
+  .recompensas__lista li { display: flex; gap: var(--e-3); align-items: center; min-height: 36px; }
+  .recompensas__ganadas li { min-height: var(--tactil); }
+  .recompensas__vista-previa li { color: var(--texto-2); }
+  .recompensas__ganadas li { color: var(--oro); }
+  .recompensas__ganadas a { color: var(--texto-0); font-weight: 500; }
+  .jefe:has([data-region='recompensas']:not([hidden])) .recompensas__vista-previa { display: none; }
+
+  .evidencia {
+    width: min(520px, calc(100vw - 2 * var(--margen-pantalla))); padding: 0; border: 1px solid var(--linea-fuerte);
+    border-radius: var(--r-modal); background: var(--superficie-2); color: var(--texto-0); box-shadow: var(--sombra-2);
+  }
+  .evidencia::backdrop { background: rgb(0 0 0 / 0.6); }
+  .evidencia__form { display: grid; gap: var(--e-3); padding: var(--e-6); }
+  .evidencia__titulo { font-size: var(--texto-xl); }
+  .evidencia__prueba { color: var(--texto-1); }
+  .evidencia__grupo { display: grid; gap: var(--e-2); border: 0; margin: 0; padding: 0; min-width: 0; }
+  .evidencia__grupo[hidden] { display: none; }
+  .evidencia__etiqueta { font-size: var(--texto-sm); font-weight: 500; margin-top: var(--e-1); }
+  .evidencia textarea {
+    width: 100%; padding: var(--e-3); border-radius: var(--r-control); border: 1px solid var(--linea-fuerte);
+    background: var(--superficie-1); color: var(--texto-0); font: var(--texto-md) / 1.5 var(--fuente-ui); resize: vertical;
+  }
+  .evidencia__ayuda { font-size: var(--texto-xs); color: var(--texto-2); }
+  .evidencia__acciones { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--e-2); margin-top: var(--e-2); }
+
+  /* Impacto del golpe: breve, y quieto con reducir movimiento. */
+  .jefe__sprite[data-impacto='si'] { animation: impacto 360ms var(--curva); }
+  @keyframes impacto {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); filter: brightness(1.8); }
+    45% { transform: translateX(5px); }
+    70% { transform: translateX(-3px); }
+  }
+  /* El golpe decisivo: sacudida más larga y el sello dorado que cae encima. */
+  .jefe__sprite[data-impacto='final'] { animation: impacto 360ms var(--curva) 2; }
+  .jefe__sprite[data-impacto='final'] .jefe__sello { animation: sello 480ms var(--curva) 360ms both; }
+  @keyframes sello { from { transform: scale(2.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .jefe[data-movimiento='reducido'] .jefe__sprite, .jefe[data-movimiento='reducido'] .jefe__sello { animation: none !important; }
+  @media (prefers-reduced-motion: reduce) { .jefe__sprite, .jefe__sello { animation: none !important; } }
+
+  @media (min-width: 900px) {
+    .jefe { padding: var(--e-8); gap: var(--e-6); }
+    .jefe__sprite { width: 152px; height: 152px; }
+    .jefe__sprite :global(.sprite-jefe) { width: 120px; height: 120px; }
+    .jefe__nombre { font-size: 1.375rem; }
+  }
+</style>

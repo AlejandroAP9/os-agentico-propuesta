@@ -1,0 +1,29 @@
+---
+/** Bloques de carga. Laten suave; quietos con «reducir movimiento». Sin degradados. */
+interface Props { lineas?: number | undefined; alto?: string | undefined }
+const { lineas = 3, alto } = Astro.props;
+const anchos = ['100%', '86%', '64%', '92%', '72%'];
+---
+<div class="esqueleto" aria-hidden="true">
+  {alto ? (
+    <span class="esqueleto__bloque" style={`height:${alto}`} />
+  ) : (
+    Array.from({ length: lineas }, (_, i) => <span class="esqueleto__linea" style={`width:${anchos[i % anchos.length]}`} />)
+  )}
+</div>
+<style>
+  .esqueleto { display: grid; gap: var(--e-3); }
+  .esqueleto__linea, .esqueleto__bloque {
+    display: block;
+    background: var(--superficie-3);
+    border-radius: var(--r-chip);
+    animation: latido 1.4s ease-in-out infinite;
+  }
+  .esqueleto__linea { height: 14px; }
+  .esqueleto__linea:first-child { height: 18px; }
+  .esqueleto__bloque { border-radius: var(--r-control); width: 100%; }
+  @keyframes latido { 50% { opacity: 0.45; } }
+  @media (prefers-reduced-motion: reduce) {
+    .esqueleto__linea, .esqueleto__bloque { animation: none; opacity: 0.7; }
+  }
+</style>

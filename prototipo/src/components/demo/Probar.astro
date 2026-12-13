@@ -1,0 +1,115 @@
+---
+import Dialogo from '../ui/Dialogo.astro';
+import Icono from '../ui/Icono.astro';
+import { IDS } from '../../domain/manifiesto';
+import { ESTADOS_DE_PRUEBA } from '../../interactions/probar';
+
+const identidades = [
+  { id: IDS.yo, nombre: 'Camila' },
+  { id: IDS.otraIdentidad, nombre: 'Tomás' },
+];
+---
+<div data-isla="probar">
+  <a class="probar" href="/evaluar/" data-action="evaluar">
+    <Icono nombre="ajustes" tamano={16} /> Probar
+  </a>
+  <button type="button" class="probar" data-action="abrir-probar" aria-haspopup="dialog" aria-controls="probar-estados" hidden>
+    <Icono nombre="ajustes" tamano={16} /> Probar
+  </button>
+
+  <Dialogo id="probar-estados" titulo="Probar estados" role="dialog" aria-modal="true">
+    <button type="button" class="probar__cerrar" data-action="cancelar" aria-label="Cerrar" autofocus>
+      <Icono nombre="cerrar" tamano={20} />
+    </button>
+    <div class="probar__opciones" role="group" aria-label="Escenario de prueba">
+      {Object.entries(ESTADOS_DE_PRUEBA).map(([id, nombre]) => (
+        <button type="button" class="probar__opcion" data-escenario-prueba={id} aria-pressed="false">
+          {nombre} <span data-activo aria-hidden="true" hidden>Activo</span>
+        </button>
+      ))}
+    </div>
+    <div class="probar__cuenta" role="group" aria-labelledby="probar-cuenta">
+      <h3 id="probar-cuenta">Identidad de prueba</h3>
+      <div class="probar__opciones">
+        {identidades.map(({ id, nombre }) => (
+          <button type="button" class="probar__opcion" data-identidad-prueba={id} aria-pressed="false">
+            {nombre} <span data-activo aria-hidden="true" hidden>Activa</span>
+          </button>
+        ))}
+      </div>
+    </div>
+    <button type="button" class="probar__reiniciar" data-action="reiniciar-demo">Reiniciar la demo</button>
+  </Dialogo>
+</div>
+
+<script>
+  import { montarProbar } from '../../interactions/probar';
+  document.querySelectorAll<HTMLElement>('[data-isla="probar"]').forEach(montarProbar);
+</script>
+
+<style>
+  .probar,
+  .probar__cerrar,
+  .probar__opcion,
+  .probar__reiniciar {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--e-1);
+    min-height: var(--tactil);
+    min-width: var(--tactil);
+    border: 1px solid transparent;
+    border-radius: var(--r-control);
+    padding: 0 var(--e-2);
+    background: transparent;
+    color: var(--texto-1);
+    font: 500 var(--texto-sm) / 1.25 var(--fuente-ui);
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .probar:hover,
+  .probar__cerrar:hover,
+  .probar__opcion:hover,
+  .probar__reiniciar:hover {
+    background: var(--superficie-3);
+    color: var(--texto-0);
+  }
+  .probar__cerrar {
+    position: absolute;
+    inset: var(--e-3) var(--e-3) auto auto;
+    justify-content: center;
+  }
+  .probar__opciones {
+    display: grid;
+    gap: var(--e-1);
+  }
+  .probar__opcion {
+    justify-content: space-between;
+    border-color: var(--linea);
+  }
+  .probar__opcion[aria-pressed='true'] {
+    border-color: var(--linea-fuerte);
+    background: var(--superficie-3);
+    color: var(--texto-0);
+  }
+  .probar__opcion span {
+    color: var(--texto-2);
+    font-size: var(--texto-xs);
+  }
+  .probar__cuenta h3 {
+    margin-bottom: var(--e-2);
+    font-size: var(--texto-sm);
+  }
+  .probar__cuenta .probar__opciones {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .probar__reiniciar {
+    justify-content: center;
+    border-color: var(--linea-fuerte);
+  }
+  @media (max-width: 399px) {
+    .probar {
+      padding-inline: var(--e-1);
+    }
+  }
+</style>

@@ -1,0 +1,16 @@
+---
+/**
+ * Pulgar arriba y abajo con el mismo trazo del set (1,75 sobre 24 × 24). No están en ui/iconos.ts:
+ * se piden a Opus · sistema; mientras tanto viven aquí. Siempre decorativos (el botón lleva el nombre).
+ */
+interface Props { sentido: 'arriba' | 'abajo'; tamano?: 16 | 20 | 24 }
+const { sentido, tamano = 20 } = Astro.props;
+const trazos = {
+  arriba: '<path d="M7.25 10.5v9.75"/><path d="M14.75 6.1 14 10h5.1a2 2 0 0 1 1.93 2.52l-1.86 6.75A2 2 0 0 1 17.25 20.75H5.25a1.5 1.5 0 0 1-1.5-1.5v-7.25a1.5 1.5 0 0 1 1.5-1.5h2.2a1.8 1.8 0 0 0 1.62-1.02L12 3.25a2.66 2.66 0 0 1 2.75 2.85Z"/>',
+  abajo: '<path d="M16.75 13.5V3.75"/><path d="M9.25 17.9 10 14H4.9a2 2 0 0 1-1.93-2.52l1.86-6.75A2 2 0 0 1 6.75 3.25h12a1.5 1.5 0 0 1 1.5 1.5V12a1.5 1.5 0 0 1-1.5 1.5h-2.2a1.8 1.8 0 0 0-1.62 1.02L12 20.75a2.66 2.66 0 0 1-2.75-2.85Z"/>',
+};
+---
+<svg
+  width={tamano} height={tamano} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" set:html={trazos[sentido]}
+/>

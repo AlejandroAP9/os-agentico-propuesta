@@ -1,0 +1,174 @@
+---
+/**
+ * Roadmap: una semana del plan. Vistas por `?vista=mision|jefe|ficha|historial` (manifiesto). Página estática:
+ * las cuatro vistas van en el HTML y un script en línea elige cuál se ve antes de pintar (sin JS: la semana).
+ * Dueño: Opus · pantallas C.
+ */
+import Demo from '../../../../../../../layouts/Demo.astro';
+import Boton from '../../../../../../../components/ui/Boton.astro';
+import Pestanas from '../../../../../../../components/ui/Pestanas.astro';
+import Icono from '../../../../../../../components/ui/Icono.astro';
+import MisionActual from '../../../../../../../components/roadmap/MisionActual.astro';
+import ListaMisiones from '../../../../../../../components/roadmap/ListaMisiones.astro';
+import Presupuesto from '../../../../../../../components/roadmap/Presupuesto.astro';
+import ResumenJefe from '../../../../../../../components/roadmap/ResumenJefe.astro';
+import VistaJefe from '../../../../../../../components/roadmap/VistaJefe.astro';
+import VistaFicha from '../../../../../../../components/roadmap/VistaFicha.astro';
+import VistaHistorial from '../../../../../../../components/roadmap/VistaHistorial.astro';
+import PieRoadmap from '../../../../../../../components/roadmap/PieRoadmap.astro';
+import ProyeccionJefes from '../../../../../../../components/roadmap/ProyeccionJefes.astro';
+import { plan } from '../../../../../../../data/catalogo';
+import { rutas } from '../../../../../../../domain/manifiesto';
+import {
+  NOMBRE_CLASE, SEMANAS, estadoPlan, jefeDeSemana, limitesSemana, misionActual, misionesDeSemana, rangoTexto,
+  textoEstadoPlan,
+} from '../../../../../../../components/roadmap/plan';
+
+export function getStaticPaths() {
+  return SEMANAS.map((n) => ({ params: { plan: plan.id, n: String(n) } }));
+}
+
+const n = Number(Astro.params.n);
+const misiones = misionesDeSemana(plan, n);
+const jefe = jefeDeSemana(plan, n);
+const actual = misionActual(plan);
+const { desde, hasta } = limitesSemana(plan, n);
+const hechas = plan.misiones.filter((m) => m.estado === 'hecha').length;
+const estado = estadoPlan({ plazoTerminado: plan.plazoTerminado, hechas, total: plan.misiones.length });
+const pestanas = SEMANAS.map((s) => ({ nombre: `Semana ${s}`, href: rutas.roadmap({ semana: s }), activo: s === n }));
+const relacion = n < plan.semanaActual ? 'pasada' : n > plan.semanaActual ? 'futura' : 'actual';
+const VISTA_SCRIPT = `(()=>{var v=new URLSearchParams(location.search).get('vista');document.documentElement.dataset.vistaRoadmap=['jefe','ficha','historial'].indexOf(v)>-1?v:'mision'})();`;
+---
+<Demo titulo={`Roadmap, semana ${n}`} destino="roadmap">
+  <script is:inline set:html={VISTA_SCRIPT}></script>
+
+  <div class="rm">
+    <header class="rm-cab">
+      <div class="rm-cab__textos">
+        <h1 class="rm-cab__titulo">{plan.titulo}</h1>
+        <p class="rm-cab__desc">
+          <span class="rm-cab__clase">Clase {NOMBRE_CLASE[plan.clase]}</span>
+          <span class="rm-cab__rango">Plan de 4 semanas, {rangoTexto(plan.inicio, plan.fin)}.</span>
+          <span class:list={['rm-cab__estado', `rm-cab__estado--${estado}`]}>{textoEstadoPlan(estado, hechas, plan.misiones.length, plan.semanaActual)}.</span>
+        </p>
+      </div>
+      <div class="rm-cab__acciones">
+        <Boton variante="secundario" href={rutas.roadmap({ semana: n, vista: 'ficha' })} icono="ajustes">Editar ficha</Boton>
+      </div>
+    </header>
+
+    <div class="rm-semanas">
+      <Pestanas items={pestanas} etiqueta="Semanas del plan" />
+    </div>
+
+    <div class="vista vista--mision">
+      <MisionActual plan={plan} semanaVista={n} />
+
+      <section class="semana" aria-labelledby="semana-titulo">
+        <div class="semana__cabeza">
+          <h2 id="semana-titulo" class="semana__titulo">Misiones de la semana {n}</h2>
+          <p class="semana__rango">
+            {rangoTexto(desde, hasta)}.
+            {relacion === 'pasada' && ' Semana cerrada.'}
+            {relacion === 'futura' && ' Todavía no empieza: puedes mirar lo que viene, y se marca desde su primer día.'}
+          </p>
+        </div>
+        <Presupuesto plan={plan} misiones={misiones} />
+        <ListaMisiones plan={plan} misiones={misiones} actualId={actual?.id} empiezaEl={relacion === 'futura' ? desde : undefined} />
+        {jefe && <ResumenJefe jefe={jefe} semana={n} />}
+      </section>
+
+      <PieRoadmap plan={plan} semana={n} />
+    </div>
+
+    <div class="vista vista--jefe">
+      <a class="rm-volver" href={rutas.roadmap({ semana: n })}><Icono nombre="anterior" tamano={16} />Volver a las misiones de la semana {n}</a>
+      {jefe ? <VistaJefe jefe={jefe} semana={n} /> : <p class="rm-vacio">Esta semana no tiene jefe.</p>}
+    </div>
+
+    <div class="vista vista--ficha">
+      <VistaFicha plan={plan} semana={n} />
+    </div>
+
+    <div class="vista vista--historial">
+      <VistaHistorial plan={plan} semana={n} />
+    </div>
+  </div>
+
+  <section class="rm-primera" aria-labelledby="rm-primera-titulo">
+    <h1 id="rm-primera-titulo" class="rm-cab__titulo">Todavía no tienes un plan</h1>
+    <p class="rm-cab__desc">Tu plan de 4 semanas se arma con tu meta, tu clase y el tiempo que tienes. Esta demo trae uno de ejemplo para que veas cómo se juega.</p>
+    <div><Boton variante="principal" href={`${rutas.roadmap()}?ejemplo=1`}>Ver el plan de ejemplo</Boton></div>
+  </section>
+
+  <ProyeccionJefes />
+</Demo>
+
+<script>
+  import { escenarioActual } from '../../../../../../../domain/escenario';
+  import { marcarPrimerPaso, suscribirEstado } from '../../../../../../../interactions/estado-demo';
+
+  if (escenarioActual() === 'primera-vez') {
+    if (new URLSearchParams(location.search).get('ejemplo') === '1') marcarPrimerPaso('pp-roadmap');
+    suscribirEstado(({ primerosPasos }) => {
+      document.documentElement.toggleAttribute('data-roadmap-ejemplo', primerosPasos.includes('pp-roadmap'));
+    });
+  }
+</script>
+
+<style>
+  .rm { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--e-6); }
+  .rm > *, .vista > * { min-width: 0; }
+  .rm-cab { display: flex; flex-wrap: wrap; gap: var(--e-3) var(--e-6); align-items: flex-end; justify-content: space-between; }
+  .rm-cab__textos { display: grid; gap: var(--e-2); min-width: 0; flex: 1 1 20rem; }
+  .rm-cab__titulo { font-size: var(--texto-2xl); font-stretch: 118%; font-weight: 800; letter-spacing: -0.015em; }
+  .rm-cab__desc { display: flex; flex-wrap: wrap; gap: var(--e-1) var(--e-3); color: var(--texto-1); font-size: var(--texto-sm); }
+  .rm-cab__clase {
+    display: inline-flex; align-items: center; padding: 0 var(--e-2); min-height: 24px; border-radius: var(--r-chip);
+    border: 1px solid var(--linea-fuerte); color: var(--texto-0); font-weight: 500;
+  }
+  .rm-cab__estado--completado { color: var(--oro); }
+  .rm-cab__acciones { display: flex; gap: var(--e-2); }
+  /* Celular: la cabecera se compacta para que la misión y su botón entren en la primera pantalla (P12). */
+  @media (max-width: 599px) {
+    .rm-cab { flex-wrap: nowrap; align-items: flex-start; gap: var(--e-3); }
+    .rm-cab__titulo { font-size: 1.375rem; }
+    .rm-cab__rango { display: none; }
+    .rm-cab__acciones :global(.boton__texto) {
+      position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+    }
+    .rm-cab__acciones :global(.boton) { width: var(--tactil); padding: 0; justify-content: center; }
+    .rm { gap: var(--e-4); }
+    .rm-semanas :global(.pestanas) { margin-bottom: 0; }
+  }
+  .rm-semanas { margin-top: calc(-1 * var(--e-2)); }
+
+  .vista { display: none; grid-template-columns: minmax(0, 1fr); gap: var(--e-6); }
+  :global(:root:not([data-vista-roadmap])) .vista--mision,
+  :global([data-vista-roadmap='mision']) .vista--mision,
+  :global([data-vista-roadmap='jefe']) .vista--jefe,
+  :global([data-vista-roadmap='ficha']) .vista--ficha,
+  :global([data-vista-roadmap='historial']) .vista--historial { display: grid; }
+  :global([data-vista-roadmap='ficha']) .rm-semanas,
+  :global([data-vista-roadmap='historial']) .rm-semanas { display: none; }
+
+  .semana { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--e-4); }
+  .semana__cabeza { display: grid; gap: var(--e-1); }
+  .semana__titulo { font-size: var(--texto-xl); }
+  .semana__rango { color: var(--texto-2); font-size: var(--texto-sm); }
+
+  .rm-volver {
+    display: inline-flex; align-items: center; gap: var(--e-2); min-height: var(--tactil); justify-self: start;
+    font-size: var(--texto-sm); font-weight: 500; color: var(--texto-1); text-decoration: none;
+  }
+  .rm-volver:hover { color: var(--texto-0); }
+  .rm-vacio { color: var(--texto-1); }
+  :global([data-escenario='primera-vez']:not([data-roadmap-ejemplo])) .rm { display: none; }
+  :global([data-escenario='primera-vez']:not([data-roadmap-ejemplo])) .rm-primera { display: grid; }
+  .rm-primera { display: none; gap: var(--e-4); max-width: 40rem; }
+
+  @media (min-width: 900px) {
+    .rm { gap: var(--e-8); }
+    .vista { gap: var(--e-8); }
+  }
+</style>

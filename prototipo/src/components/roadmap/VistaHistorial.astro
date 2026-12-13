@@ -1,0 +1,73 @@
+---
+/**
+ * Historial de planes con su título, fechas y cómo terminó. «Terminó el plazo» y «Completaste» son estados
+ * distintos (N4). Los planes pasados vienen de historial.ts (local, ver pedido en ese archivo).
+ */
+import type { Plan } from '../../domain/contratos';
+import { rutas } from '../../domain/manifiesto';
+import { xp } from '../../domain/formato';
+import Boton from '../ui/Boton.astro';
+import Icono from '../ui/Icono.astro';
+import { historialPlanes } from './historial';
+import { NOMBRE_CLASE, estadoPlan, rangoTexto, textoEstadoPlan } from './plan';
+
+interface Props { plan: Plan; semana: number }
+const { plan, semana } = Astro.props;
+const hechas = plan.misiones.filter((m) => m.estado === 'hecha').length;
+const estadoActual = estadoPlan({ plazoTerminado: plan.plazoTerminado, hechas, total: plan.misiones.length });
+const xpPlan = plan.misiones.filter((m) => m.estado === 'hecha').reduce((t, m) => t + m.xp, 0);
+const recompensaXp = plan.jefes.flatMap((j) => j.recompensas.filter((r) => r.tipo === 'xp').map((r) => ({ jefe: j, r })));
+const filas = historialPlanes.map((p) => {
+  const estado = estadoPlan({ plazoTerminado: p.plazoTerminado, hechas: p.misionesHechas, total: p.misiones });
+  return { p, estado, texto: textoEstadoPlan(estado, p.misionesHechas, p.misiones) };
+});
+---
+<section class="historial" aria-labelledby="historial-titulo">
+  <h2 id="historial-titulo" class="historial__titulo">Historial de planes</h2>
+  <ol class="historial__lista">
+    <li class="plan-fila plan-fila--actual">
+      <span class="plan-fila__icono"><Icono nombre="roadmap" tamano={20} /></span>
+      <div class="plan-fila__texto">
+        <span class="plan-fila__titulo">{plan.titulo}</span>
+        <span class="plan-fila__meta">{NOMBRE_CLASE[plan.clase]}, {rangoTexto(plan.inicio, plan.fin)}</span>
+        <span class="plan-fila__estado">{textoEstadoPlan(estadoActual, hechas, plan.misiones.length, plan.semanaActual)}. Llevas <span data-proy="misiones-hechas">{hechas}</span> de {plan.misiones.length} misiones y <span class="xp" data-proy="xp-plan">{xp(xpPlan)}</span>.</span>
+        {recompensaXp.map(({ jefe, r }) => (
+          <span class="plan-fila__premio" data-desbloqueo={jefe.id} data-bloqueada={jefe.estado === 'vencido' ? 'no' : 'si'}>
+            <Icono nombre="xp" tamano={16} />Jefe «{jefe.nombre}» vencido: <span class="xp">{r.titulo}</span>
+          </span>
+        ))}
+      </div>
+    </li>
+    {filas.map(({ p, estado, texto }) => (
+      <li class="plan-fila" data-estado={estado}>
+        <span class="plan-fila__icono"><Icono nombre={estado === 'completado' ? 'check' : 'reloj'} tamano={20} /></span>
+        <div class="plan-fila__texto">
+          <span class="plan-fila__titulo">{p.titulo}</span>
+          <span class="plan-fila__meta">{NOMBRE_CLASE[p.clase]}, {rangoTexto(p.inicio, p.fin)}</span>
+          <span class="plan-fila__estado">{texto}. Jefes vencidos: {p.jefesVencidos} de 4.</span>
+        </div>
+      </li>
+    ))}
+  </ol>
+  <div><Boton variante="fantasma" href={rutas.roadmap({ semana })} icono="anterior">Volver a la semana {semana}</Boton></div>
+</section>
+<style>
+  .historial { display: grid; gap: var(--e-4); }
+  .historial__titulo { font-size: var(--texto-xl); }
+  .historial__lista { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--linea); }
+  .plan-fila { display: flex; gap: var(--e-3); padding: var(--e-4) 0; border-bottom: 1px solid var(--linea); }
+  .plan-fila__icono {
+    display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: var(--r-control);
+    background: var(--superficie-2); color: var(--texto-1);
+  }
+  .plan-fila--actual .plan-fila__icono { background: var(--verde-suave); color: var(--verde-texto); }
+  .plan-fila[data-estado='completado'] .plan-fila__icono { background: var(--oro-suave); color: var(--oro); }
+  .plan-fila__texto { display: grid; gap: 2px; min-width: 0; }
+  .plan-fila__titulo { font-weight: 600; overflow-wrap: anywhere; }
+  .plan-fila__meta { font-size: var(--texto-xs); color: var(--texto-2); }
+  .plan-fila__estado { font-size: var(--texto-sm); color: var(--texto-1); }
+  .plan-fila[data-estado='completado'] .plan-fila__estado { color: var(--oro); }
+  .plan-fila__premio { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--e-1); font-size: var(--texto-sm); color: var(--texto-1); }
+  .plan-fila__premio[data-bloqueada='si'] { display: none; }
+  .xp { color: var(--oro); font-weight: 600; }
+</style>

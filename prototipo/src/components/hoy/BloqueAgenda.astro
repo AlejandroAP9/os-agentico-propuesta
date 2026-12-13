@@ -1,0 +1,154 @@
+---
+/**
+ * Hoy, bloque 2 sin sesión en vivo: una fila con la próxima sesión (día y hora, nunca «en 71 horas») y,
+ * si cabe, la fila cerrable del Wrapped 2026 con los colores del sistema (P35). Opus · pantallas A.
+ * Isla aviso-wrapped (Sol): raíz [data-isla="aviso-wrapped"], fila [data-region="aviso-wrapped"],
+ * botón [data-action="cerrar-wrapped"] y [data-region="aviso"] fuera de la fila.
+ */
+import Tarjeta from '../ui/Tarjeta.astro';
+import Fila from '../ui/Fila.astro';
+import Icono from '../ui/Icono.astro';
+import { sesiones } from '../../data/catalogo';
+import { rutas } from '../../domain/manifiesto';
+import { ahoraIso, horario, proximasCon } from './sesiones';
+import { fechaCorta, hora, relativo } from '../../domain/formato';
+
+interface Props {
+  /** El Wrapped sólo entra si Hoy tiene espacio dentro del límite de tres bloques. */
+  conWrapped?: boolean;
+  class?: string;
+}
+const { conWrapped = true, class: clase } = Astro.props;
+// Este bloque se muestra antes de que empiece la sesión.
+const proxima = proximasCon(sesiones, 'antes-del-vivo')[0];
+// Bajo 24 horas, cuándo empieza en relativo y con su hora; si no, día y hora.
+const cuando = proxima ? relativo(proxima.inicio, ahoraIso('antes-del-vivo')) : '';
+const detalle = !proxima
+  ? ''
+  : cuando === fechaCorta(proxima.inicio)
+    ? `Próxima sesión: ${horario(proxima)}`
+    : `Empieza ${cuando}, a las ${hora(proxima.inicio)}. Termina a las ${hora(proxima.fin)}.`;
+---
+<Tarjeta class:list={['agenda', clase]} aria-label="Próxima sesión y novedades">
+  {proxima && (
+    <Fila
+      href={rutas.sesion(proxima.id)}
+      icono="sesiones"
+      titulo={proxima.titulo}
+      detalle={detalle}
+    />
+  )}
+  {conWrapped && (
+    <div class="agenda__wrapped no-primera-vez" data-isla="aviso-wrapped">
+      <div class="agenda__fila-wrapped" data-region="aviso-wrapped">
+        <a class="agenda__enlace" href={rutas.wrapped()}>
+          <span class="agenda__icono"><Icono nombre="xp" tamano={20} /></span>
+          <span class="agenda__textos">
+            <span class="agenda__titulo">Tu Wrapped 2026 está listo</span>
+            <span class="agenda__detalle">Tu año en el OS: misiones, jefes y lo que más buscaste</span>
+          </span>
+        </a>
+        <button type="button" class="agenda__cerrar" data-action="cerrar-wrapped" aria-label="Cerrar aviso de Wrapped">
+          <Icono nombre="cerrar" tamano={20} />
+        </button>
+      </div>
+      <p class="solo-lectores" data-region="aviso" role="status"></p>
+    </div>
+  )}
+  <div class="agenda__pie">
+    <a class="agenda__todas" href={rutas.sesiones()}>Ver todas las sesiones</a>
+  </div>
+</Tarjeta>
+
+<script>
+  import { montarAvisoWrapped } from '../../interactions/aviso-wrapped';
+  import { adaptador } from '../../interactions/adaptador';
+  document.querySelectorAll<HTMLElement>('[data-isla="aviso-wrapped"]').forEach((el) => montarAvisoWrapped(el, adaptador));
+</script>
+
+<style>
+  .agenda__wrapped {
+    position: relative;
+  }
+  .agenda__wrapped::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    border-top: 1px solid var(--linea);
+  }
+  .agenda__fila-wrapped {
+    display: flex;
+    align-items: center;
+    gap: var(--e-1);
+    margin-inline: calc(var(--e-3) * -1);
+  }
+  .agenda__fila-wrapped[hidden] {
+    display: none;
+  }
+  .agenda__enlace {
+    display: flex;
+    align-items: center;
+    gap: var(--e-3);
+    flex: 1;
+    min-width: 0;
+    min-height: var(--tactil);
+    padding: var(--e-3);
+    border-radius: var(--r-control);
+    color: var(--texto-0);
+    text-decoration: none;
+    transition: background-color var(--dur-rapida) var(--curva);
+  }
+  .agenda__enlace:hover {
+    background: var(--superficie-2);
+  }
+  .agenda__icono {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    flex: none;
+    border-radius: var(--r-control);
+    background: var(--oro-suave);
+    color: var(--oro);
+  }
+  .agenda__textos {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+  .agenda__titulo {
+    font-weight: 500;
+    line-height: 1.35;
+  }
+  .agenda__detalle {
+    color: var(--texto-2);
+    font-size: var(--texto-sm);
+  }
+  .agenda__cerrar {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: var(--tactil);
+    height: var(--tactil);
+    border: 0;
+    border-radius: var(--r-control);
+    background: transparent;
+    color: var(--texto-1);
+    cursor: pointer;
+  }
+  .agenda__cerrar:hover {
+    background: var(--superficie-2);
+    color: var(--texto-0);
+  }
+  .agenda__pie {
+    padding-top: var(--e-2);
+    border-top: 1px solid var(--linea);
+  }
+  .agenda__todas {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tactil);
+    font-size: var(--texto-sm);
+    font-weight: 500;
+  }
+</style>

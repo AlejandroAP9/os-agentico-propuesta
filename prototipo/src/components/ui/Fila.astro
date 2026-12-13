@@ -1,0 +1,80 @@
+---
+/** Fila de lista tocable (mínimo 44 px). Con `href` es un enlace con su chevrón. Filas seguidas llevan divisor. */
+import type { HTMLAttributes } from 'astro/types';
+import Icono from './Icono.astro';
+import type { NombreIcono } from './iconos';
+interface Props extends Omit<HTMLAttributes<'a'>, 'title'> {
+  href?: string | undefined;
+  icono?: NombreIcono | undefined;
+  titulo: string;
+  detalle?: string | undefined;
+  meta?: string | undefined;
+}
+const { href, icono, titulo, detalle, meta, class: clase, ...resto } = Astro.props;
+const Etiqueta = href ? 'a' : 'div';
+---
+<Etiqueta href={href} class:list={['fila', href && 'fila--enlace', clase]} {...resto}>
+  {icono && <span class="fila__icono"><Icono nombre={icono} tamano={20} /></span>}
+  <span class="fila__textos">
+    <span class="fila__titulo">{titulo}</span>
+    {detalle && <span class="fila__detalle">{detalle}</span>}
+  </span>
+  {meta && <span class="fila__meta">{meta}</span>}
+  {Astro.slots.has('final') && <span class="fila__final"><slot name="final" /></span>}
+  {href && <span class="fila__chevron"><Icono nombre="siguiente" tamano={16} /></span>}
+</Etiqueta>
+<style>
+  .fila {
+    display: flex;
+    align-items: center;
+    gap: var(--e-3);
+    min-height: var(--tactil);
+    padding: var(--e-3) var(--e-3);
+    margin-inline: calc(var(--e-3) * -1);
+    border-radius: var(--r-control);
+    color: var(--texto-0);
+    text-decoration: none;
+    position: relative;
+  }
+  .fila + .fila::before {
+    content: '';
+    position: absolute;
+    inset: 0 var(--e-3) auto;
+    border-top: 1px solid var(--linea);
+  }
+  .fila--enlace { transition: background-color var(--dur-rapida) var(--curva); }
+  .fila--enlace:hover { background: var(--superficie-2); }
+  .fila--enlace:hover::before, .fila--enlace:hover + .fila::before { border-color: transparent; }
+  .fila--enlace:focus-visible { border-radius: var(--r-control); }
+  .fila__icono {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    flex: none;
+    border-radius: var(--r-control);
+    background: var(--superficie-2);
+    color: var(--texto-1);
+  }
+  .fila__textos { display: grid; gap: 2px; min-width: 0; flex: 1; }
+  .fila__titulo { font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; }
+  .fila__detalle {
+    font-size: var(--texto-sm);
+    color: var(--texto-2);
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .fila__meta {
+    flex: none;
+    font-size: var(--texto-xs);
+    color: var(--texto-2);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .fila__final { flex: none; display: flex; align-items: center; gap: var(--e-2); }
+  .fila__chevron { flex: none; color: var(--texto-2); transition: translate var(--dur-rapida) var(--curva); }
+  .fila--enlace:hover .fila__chevron { translate: 2px 0; color: var(--texto-1); }
+</style>

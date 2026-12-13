@@ -1,0 +1,132 @@
+---
+/** Entregable 4: Buscar, Roadmap y Hoy, cada una en 390 px y en 1440 px, en el mismo estado. */
+import Propuesta from '../../layouts/Propuesta.astro';
+import Captura from '../../components/propuesta/Captura.astro';
+import { conEscenario } from '../../components/propuesta/enlaces';
+import { rutas } from '../../domain/manifiesto';
+
+const pantallas = [
+  {
+    id: 'buscar',
+    nombre: 'Buscar',
+    estado: 'Con «primera reunión» escrito: coincidencias por tipo y, en la primera fila, la pregunta para BenjaBot.',
+    ruta: conEscenario(rutas.buscar({ q: 'primera reunión' }), 'normal'),
+    porque:
+      'Una sola caja para buscar y para preguntar. Los resultados aparecen mientras escribes, separados por tipo y con video incluido, y la primera fila convierte lo que escribiste en una pregunta para BenjaBot. Las respuestas citan sus fuentes y cada fuente se abre dentro del OS.',
+    problemas: ['P28', 'P29', 'N1'],
+    alt390: 'Buscar en el celular con «primera reunión»: la primera fila pregunta a BenjaBot y debajo vienen los resultados agrupados por tipo, con un video.',
+    alt1440: 'Buscar en escritorio con «primera reunión»: el menú lateral a la izquierda y los resultados por tipo en una columna de lectura.',
+  },
+  {
+    id: 'roadmap',
+    nombre: 'Roadmap',
+    estado: 'Semana 2 del plan, con la misión en curso abierta en su paso pendiente.',
+    ruta: conEscenario(rutas.roadmap(), 'normal'),
+    porque:
+      'Tu meta en un plan de cuatro semanas. Cada tarea es una misión con su tiempo y su XP, y la semana cierra con un jefe que vences con trabajo real. La misión que dejaste a medias se abre en el paso exacto, el mismo que muestra Hoy.',
+    problemas: ['P12', 'P32', 'P01'],
+    alt390: 'Roadmap en el celular: la semana 2 con sus misiones, la misión en curso abierta en el paso pendiente y el jefe de la semana al final.',
+    alt1440: 'Roadmap en escritorio: la semana 2 con las misiones y el jefe de la semana, con la misión en curso abierta.',
+  },
+  {
+    id: 'hoy',
+    nombre: 'Hoy',
+    estado: 'Con una sesión en vivo: la sesión, la misión a medias y lo que BenjaBot encontró.',
+    ruta: conEscenario(rutas.hoy(), 'en-vivo'),
+    porque:
+      'La portada para volver con diez minutos libres: como máximo tres bloques, en orden de urgencia. Si hay una sesión en vivo, va primero; luego la misión que dejaste a medias con «Continuar», y lo que BenjaBot encontró para ti con su fuente.',
+    problemas: ['P06', 'P09', 'P12'],
+    alt390: 'Hoy en el celular con una sesión en vivo: primero la sesión con Entrar, luego la misión a medias con Continuar y lo que BenjaBot encontró.',
+    alt1440: 'Hoy en escritorio con una sesión en vivo: los tres bloques en una columna, con el menú lateral a la izquierda.',
+  },
+] as const;
+---
+<Propuesta
+  titulo="4. Tres pantallas"
+  actual="pantallas"
+  descripcion="Entregable 4: Buscar, Roadmap y Hoy del OS Agéntico, cada una en celular (390 px) y en escritorio (1440 px), en el mismo estado."
+>
+  <header>
+    <h1>Tres pantallas</h1>
+    <p class="doc-bajada">
+      Buscar, Roadmap y Hoy, cada una en celular a 390 px y en escritorio a 1440 px, en el mismo estado y con los mismos
+      datos. Toca una captura para verla a tamaño completo y ampliarla.
+    </p>
+    <nav class="indice-pantallas" aria-label="Ir a una pantalla">
+      <ul>
+        {pantallas.map((p) => <li><a href={`#${p.id}`}>{p.nombre}</a></li>)}
+      </ul>
+    </nav>
+  </header>
+
+  {pantallas.map((p) => (
+    <section class="doc-seccion pantalla" id={p.id} aria-labelledby={`t-${p.id}`}>
+      <h2 id={`t-${p.id}`}>{p.nombre}</h2>
+      <p class="pantalla__estado"><span class="pantalla__rotulo">Estado.</span> {p.estado}</p>
+      <div class="par">
+        <Captura src={`pantallas-${p.id}-390`} ancho={390} titulo="Celular, 390 px" alt={p.alt390} demo={{ ruta: p.ruta, texto: 'Abrirla en la demo' }} />
+        <Captura src={`pantallas-${p.id}-1440`} ancho={1440} titulo="Escritorio, 1440 px" alt={p.alt1440} demo={{ ruta: p.ruta, texto: 'Abrirla en la demo' }} />
+      </div>
+      <div class="pantalla__texto doc-prosa">
+        <p>{p.porque}</p>
+        <p class="doc-secundario">
+          Resuelve{' '}
+          {p.problemas.map((id, i) => (
+            <>
+              <a class="cifra" href={id.startsWith('N') ? `${rutas.queResolvi()}#titulo-nuevos` : `${rutas.queResolvi()}#${id.toLowerCase()}`}>{id}</a>
+              {i < p.problemas.length - 2 ? ', ' : i === p.problemas.length - 2 ? ' y ' : '.'}
+            </>
+          ))}
+        </p>
+      </div>
+    </section>
+  ))}
+</Propuesta>
+
+<style>
+  .indice-pantallas ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e-2);
+    margin: var(--e-5) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .indice-pantallas a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tactil);
+    padding: 0 var(--e-4);
+    border: 1px solid var(--linea-fuerte);
+    border-radius: var(--r-control);
+    color: var(--texto-0);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .indice-pantallas a:hover {
+    background: var(--superficie-2);
+  }
+  .pantalla {
+    scroll-margin-top: 96px;
+  }
+  .pantalla__estado {
+    margin: var(--e-2) 0 0;
+  }
+  .pantalla__rotulo {
+    color: var(--texto-2);
+  }
+  .par {
+    display: grid;
+    gap: var(--e-8);
+    margin-top: var(--e-5);
+  }
+  @media (min-width: 1000px) {
+    .par {
+      grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+  .pantalla__texto {
+    margin-top: var(--e-5);
+  }
+</style>

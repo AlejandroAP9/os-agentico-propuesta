@@ -1,0 +1,319 @@
+---
+import { REPOSITORIO } from '../../components/propuesta/enlaces';
+/** Ficha técnica para el equipo del OS: causas probables, modelo, API de destino, contratos, migración y preguntas. */
+import Propuesta from '../../layouts/Propuesta.astro';
+import { extraerDeclaracion } from '../../components/propuesta/extracto';
+import contratos from '../../domain/contratos.ts?raw';
+
+const causas = [
+  { p: 'P01', informe: 'Todo vive en «/»; la sección abierta se guarda en el navegador y dos pestañas se pisan.', causa: 'Una aplicación de una sola página con la vista activa guardada localmente bajo una sola clave, sin enrutador.', solucion: 'Una ruta por sección y el estado secundario (pestaña, periodo, semana, conversación) en la URL. Volver de un detalle restaura filtros y posición. Lo local guarda sólo preferencias.' },
+  { p: 'P02, P03', informe: 'El perfil ajeno abre /members/[id] del diseño viejo; cuenta y eventos sólo existen ahí.', causa: 'Migración a medias: las rutas viejas las sigue sirviendo la aplicación anterior y se migraron vistas antes de tener paridad.', solucion: 'Un solo marco. Rutas nuevas para perfil ajeno, ajustes y sesiones; las viejas redirigen con 301. Migrar cuenta, exportación y agenda antes de retirar.' },
+  { p: 'P23', informe: 'Si falla la carga dice «No hay actividad»; la estrella queda dorada aunque falle.', causa: 'Los catch devuelven lista vacía; el guardado es optimista sin reversión.', solucion: 'El contrato distingue dato, vacío y fallo. Vacío sólo tras una lectura exitosa. El guardado se confirma con la respuesta del servidor o se revierte y avisa.' },
+  { p: 'P24', informe: 'Un fallo en una tarjeta tumba todo; el mensaje habla de logs del servidor.', causa: 'Un único límite de error en la raíz de la aplicación.', solucion: 'Un límite de error por ruta y por región, con mensaje de persona y «Reintentar» que repite sólo la petición fallida.' },
+  { p: 'P25', informe: 'Roadmap, Radar y Beneficios cargan su código al entrar y no muestran nada.', causa: 'Carga diferida del código de la sección sin estado de espera.', solucion: 'Estructura en el primer HTML y un esqueleto común por región mientras llegan los datos.' },
+  { p: 'P26, P28', informe: 'Barra simulada que se queda en 95 %; el chat no acompaña ni se puede detener.', causa: 'La animación está desacoplada del trabajo real; la respuesta no llega por partes o no tiene cancelación.', solucion: 'Eventos numerados por intento (en cola, en curso, texto, fin, fallo, detenido), cancelación con AbortController y la forja como modelo: reloj y duración típica.' },
+  { p: 'P29', informe: 'Promete videos y la búsqueda en vivo no los trae; «ayuda?» desvía a pregunta.', causa: 'El índice en vivo no incluye la colección de videos; una heurística decide entre buscar y preguntar.', solucion: 'Un catálogo por tipo e ID con facetas y resultados del mismo índice. Toda consulta devuelve coincidencias; preguntar a BenjaBot es una acción explícita.' },
+  { p: 'P30', informe: 'Arriba siempre 30 días aunque elijas «Semanal».', causa: 'El servicio de cifras ignora el parámetro de periodo.', solucion: 'El periodo va en la URL y vuelve en cada respuesta; la pantalla muestra el periodo que devolvió el servidor.' },
+  { p: 'P31', informe: '«Rank 30d» casi siempre dice «no apareces».', causa: 'La API devuelve sólo el top 10 y la fila propia se busca dentro de ese top.', solucion: 'La respuesta del ranking trae siempre tu fila, calculada sobre toda la población antes de limitar la tabla.' },
+  { p: 'P33', informe: '1.527 fichas en una página de unos 124.000 px.', causa: 'Sin paginación ni virtualización.', solucion: 'Filtrar y ordenar en el servidor, cursor opaco sobre un orden estable con el ID como desempate, 25 por página y la página en la URL.' },
+  { p: 'P13, P14', informe: 'Te buscas por nombre; 1 de cada 8 cuentas nuevas sigue sin vincular a las 72 h.', causa: 'La identidad se resuelve por coincidencia de nombre contra el padrón de Skool. El dato no dice la causa del pendiente.', solucion: 'Entrar con correo. Separar identidad, membresía y vinculación; código de un uso con vencimiento, reenvío y límite de intentos; operación idempotente y salida a ayuda.' },
+  { p: 'P17', informe: 'Tras salir quedan foto, nombre y borradores.', causa: 'La sesión y los datos locales tienen ciclos de vida distintos.', solucion: 'Revocar la sesión en el servidor, vaciar memoria, almacenamiento y caché del miembro, avisar a las otras pestañas y descartar respuestas en vuelo.' },
+  { p: 'P20', informe: 'Las fuentes nunca cargan.', causa: 'Un @import de fuentes mal ubicado en la hoja de estilos.', solucion: 'Fuentes servidas desde el mismo dominio, con precarga y font-display: swap.' },
+  { p: 'P19', informe: 'Hoja de casi 8.000 líneas con restos de un modo claro.', causa: 'Estilos por sección sin tokens.', solucion: 'Tokens como única fuente y un juego corto de componentes compartidos.' },
+];
+
+const api = [
+  { metodo: 'GET', ruta: '/api/contenidos?q=&tipo=&cursor=', que: 'Búsqueda con los cuatro tipos (post, comentario, clase, video) y facetas del mismo índice. El extracto llega como texto plano.', demo: '/api/contenidos/?q=reunión' },
+  { metodo: 'GET', ruta: '/api/miembros?q=&cursor=', que: 'Directorio por cursor, 25 por página, orden estable.', demo: '/api/miembros/?cursor=p20' },
+  { metodo: 'GET', ruta: '/api/ranking?periodo=', que: 'El top y, aparte, siempre tu fila. El periodo vuelve en la respuesta.', demo: '/api/ranking/?periodo=30d' },
+  { metodo: 'PUT', ruta: '/api/yo/guardados/:id', que: 'Recibe el estado deseado ({ activo }) y devuelve el confirmado. Idempotente.', demo: null },
+  { metodo: 'POST', ruta: '/api/conversaciones/:id/turnos', que: 'Respuesta por eventos numerados (SSE) por intento, con clave de idempotencia y cancelación explícita.', demo: null },
+  { metodo: 'POST', ruta: '/api/forja', que: 'Devuelve un ID de trabajo que se puede consultar después de navegar (estado, inicio, duración típica).', demo: null },
+];
+
+const modelo = [
+  { nombre: 'Cuenta y Membresía externa', detalle: 'El vínculo con Skool tiene estado propio: pendiente, verificado o en revisión. La identidad no se resuelve por nombre.' },
+  { nombre: 'Contenido y permisos', detalle: 'Post, comentario, clase y video con un ID estable; el permiso se evalúa por recurso y por membresía verificada.' },
+  { nombre: 'Conversación, Turno y Fuente citada', detalle: 'Cada turno guarda las fuentes que cita por ID; la fuente se abre dentro del OS.' },
+  { nombre: 'Plan, Semana, Misión, Jefe, Golpe y Evidencia', detalle: 'La evidencia es una nota corta sin datos de terceros. «Terminó el plazo» y «Completaste» son campos independientes.' },
+  { nombre: 'Sesión y Asistencia', detalle: 'Inicio y fin con zona horaria; el acceso es un campo aparte, nunca parte del título.' },
+  { nombre: 'Puntos', detalle: 'Se derivan de acciones acreditadas una sola vez: un segundo toque no duplica XP.' },
+];
+
+const migracion = [
+  'Inventariar los enlaces del diseño viejo (columna C del sitemap), sus permisos y las funciones que sólo existen ahí: cambiar contraseña, nombre, descargar datos, agenda completa.',
+  'Construir la paridad en el marco nuevo: Perfil de [nombre], Ajustes y Sesiones.',
+  'Ensayar las redirecciones con cuentas de prueba: /members/:id a /miembros/:id, /account a /perfil/ajustes, /events a /sesiones.',
+  'Habilitar el marco nuevo a un grupo de prueba, con reversión por ruta.',
+  'Comparar contra la línea base que mida el equipo: aperturas válidas, 404, vinculaciones pendientes a las 72 h y ajustes completados.',
+  'Retirar la barra vieja cuando los enlaces externos, los permisos de Classroom, la exportación y la recuperación de contraseña estén verificados. Si falta paridad en algo, esa función sigue accesible durante la transición.',
+  'Conservar lo que llega desde fuera: /reset-password, /privacy, /terms y los Wrapped públicos /w/:token.',
+];
+
+const extractos = [
+  { nombre: 'Resultado', porque: 'Un fallo nunca se disfraza de vacío (P23).' },
+  { nombre: 'Fallo', porque: 'Mensaje para la persona y si se puede reintentar (P24, P27).' },
+  { nombre: 'Pagina', porque: 'Cursor opaco para el Radar y la búsqueda (P33).' },
+  { nombre: 'EventoIA', porque: 'Eventos numerados del turno, con detenido y fallo que conservan el texto parcial (P26, P28).' },
+  { nombre: 'Ranking', porque: 'Tu fila llega siempre, aunque estés fuera del top (P31).' },
+].map((e) => ({ ...e, codigo: extraerDeclaracion(contratos, e.nombre) }));
+
+const preguntas = [
+  'El OS se presenta como un plan de 90 días y las capturas muestran 4 semanas: ¿son horizontes distintos?',
+  '¿«Temporada completada» significa fin de plazo o misiones cumplidas?',
+  '¿«48 posts» y «POSTS 10» del mismo perfil miden cosas distintas, por ejemplo el total y los últimos 12 meses?',
+  '¿«15279 miembros nuevos» con el filtro «Semanal» es un error de periodo (P30) o de conteo?',
+  '¿De dónde sale «#1 Comunidad IA en Skool» y en qué fecha se midió?',
+  '¿Qué framework y qué enrutador usa hoy el OS? El plan de migración está escrito sin suponerlo.',
+];
+---
+<Propuesta
+  titulo="Ficha técnica"
+  actual="ficha-tecnica"
+  descripcion="Para el equipo del OS Agéntico: causas técnicas probables de los problemas del informe, modelo de datos, API de destino, contratos, plan de migración y preguntas abiertas."
+>
+  <header>
+    <h1>Ficha técnica</h1>
+    <p class="doc-bajada">
+      Para el equipo del OS. Qué documenta el informe, qué causa técnica suponemos y cómo proponemos resolverlo.
+    </p>
+    <p class="aviso-deduccion">
+      <span class="doc-etiqueta doc-etiqueta--aviso">Deducción</span>
+      <span>
+        No tuvimos acceso al código ni a los datos del OS. Lo que dice el informe está citado; todo lo marcado como
+        deducción hay que confirmarlo contra el código antes de decidir.
+      </span>
+    </p>
+    <nav class="indice-ficha" aria-label="En esta página">
+      <ul>
+        <li><a href="#codigo">Código y verificación</a></li>
+        <li><a href="#causas">Causas y solución</a></li>
+        <li><a href="#modelo">Modelo de datos</a></li>
+        <li><a href="#api">API de destino</a></li>
+        <li><a href="#contratos">Contratos</a></li>
+        <li><a href="#migracion">Migración</a></li>
+        <li><a href="#preguntas">Preguntas abiertas</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <section class="doc-seccion" id="codigo" aria-labelledby="t-codigo">
+    <h2 id="t-codigo">Código y verificación</h2>
+    <p class="doc-prosa">
+      El código completo de esta propuesta es público: <a href={REPOSITORIO}>{REPOSITORIO.replace('https://', '')}</a>.
+      Empieza por su README. Está escrito en Astro y TypeScript estricto, con cinco rutas HTTP y la conversación con BenjaBot en
+      streaming (SSE). Cada pieza simulada está detrás de un contrato que el OS real puede implementar sin tocar la interfaz.
+    </p>
+    <ul class="doc-prosa">
+      <li><strong>Tipos:</strong> <code>npm run check</code>, con TypeScript en modo estricto.</li>
+      <li><strong>Contratos:</strong> <code>npm test</code>. Pruebas de Vitest sobre datos, API, streaming, estado e islas.</li>
+      <li><strong>Recorridos y accesibilidad:</strong> <code>npm run test:e2e</code>. Playwright en Chromium y WebKit, celular y escritorio, más axe sobre 22 pantallas.</li>
+      <li><strong>Integración continua:</strong> lo anterior corre en cada push (GitHub Actions).</li>
+    </ul>
+    <p class="doc-prosa doc-secundario">
+      Documentos: <a href={`${REPOSITORIO}/blob/main/prototipo/docs/arquitectura.md`}>arquitectura y decisiones</a>,
+      <a href={`${REPOSITORIO}/blob/main/prototipo/docs/integracion-os-real.md`}>cómo llevarlo al OS real</a> y
+      <a href={`${REPOSITORIO}/blob/main/prototipo/docs/verificacion.md`}>qué se verifica</a>.
+    </p>
+  </section>
+
+  <section class="doc-seccion" id="causas" aria-labelledby="t-causas">
+    <h2 id="t-causas">Causas probables y su solución</h2>
+    <table class="doc-tabla doc-tabla--apilada">
+      <thead>
+        <tr>
+          <th scope="col">Problema</th>
+          <th scope="col">Qué dice el informe</th>
+          <th scope="col">Causa probable <span class="doc-etiqueta doc-etiqueta--aviso">Deducción</span></th>
+          <th scope="col">Cómo debe quedar</th>
+        </tr>
+      </thead>
+      <tbody>
+        {causas.map((c) => (
+          <tr>
+            <th scope="row" class="cifra">{c.p}</th>
+            <td data-etiqueta="Qué dice el informe">{c.informe}</td>
+            <td data-etiqueta="Causa probable (deducción)" class="celda-deduccion">{c.causa}</td>
+            <td data-etiqueta="Cómo debe quedar">{c.solucion}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <p class="doc-prosa doc-secundario">
+      Caché: pública y con versión para fuentes y arte; privada y sin almacenamiento persistente para cuenta y
+      conversaciones. En memoria, la clave incluye usuario, permisos, parámetros y versión, y cambiar de identidad
+      invalida todo. Eso evita mostrar el resumen de otro periodo mientras llega el nuevo (P30) y los rastros al salir
+      (P17).
+    </p>
+  </section>
+
+  <section class="doc-seccion" id="modelo" aria-labelledby="t-modelo">
+    <h2 id="t-modelo">Modelo de datos</h2>
+    <ul class="doc-filas filas-def">
+      {modelo.map((m) => (
+        <li><span class="filas-def__nombre">{m.nombre}</span><span class="filas-def__detalle">{m.detalle}</span></li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="doc-seccion" id="api" aria-labelledby="t-api">
+    <h2 id="t-api">API de destino</h2>
+    <p class="doc-prosa doc-secundario">
+      Las tres primeras, el guardado y la conversación corren en la demo con datos ficticios: puedes abrir su JSON.
+      Distinguen ausencia, falta de permiso y fallo recuperable, sin exponer diagnósticos internos.
+    </p>
+    <table class="doc-tabla doc-tabla--apilada">
+      <thead>
+        <tr><th scope="col">Operación</th><th scope="col">Qué hace</th><th scope="col">En la demo</th></tr>
+      </thead>
+      <tbody>
+        {api.map((a) => (
+          <tr>
+            <th scope="row"><code>{a.metodo} {a.ruta}</code></th>
+            <td data-etiqueta="Qué hace">{a.que}</td>
+            <td data-etiqueta="En la demo">
+              {a.demo ? <a href={a.demo}><code class="codigo-enlace">{a.demo}</code></a> : a.ruta.includes('forja') ? 'Diseñada, no está en la demo' : 'Se usa desde la pantalla'}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="doc-seccion" id="contratos" aria-labelledby="t-contratos">
+    <h2 id="t-contratos">Contratos</h2>
+    <p class="doc-prosa doc-secundario">
+      Extractos tal cual de <code>src/domain/contratos.ts</code>, que comparten las pantallas y el servidor de la demo.
+    </p>
+    <div class="contratos">
+      {extractos.map((e) => (
+        <div class="contrato">
+          <h3 class="contrato__titulo"><code>{e.nombre}</code></h3>
+          <p class="doc-secundario">{e.porque}</p>
+          <pre class="doc-codigo" tabindex="0" aria-label={`Código de ${e.nombre}`}><code>{e.codigo}</code></pre>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="doc-seccion" id="migracion" aria-labelledby="t-migracion">
+    <h2 id="t-migracion">Plan de migración para retirar el diseño viejo</h2>
+    <ol class="pasos">
+      {migracion.map((m) => <li>{m}</li>)}
+    </ol>
+  </section>
+
+  <section class="doc-seccion" id="preguntas" aria-labelledby="t-preguntas">
+    <h2 id="t-preguntas">Preguntas abiertas para el equipo</h2>
+    <p class="doc-prosa doc-secundario">
+      Datos de las capturas que no cuadran o que no podemos saber desde fuera. Sin la definición de cada conteo no
+      afirmamos que haya un error de datos.
+    </p>
+    <ul class="doc-filas preguntas">
+      {preguntas.map((q) => <li>{q}</li>)}
+    </ul>
+  </section>
+
+  <section class="doc-seccion" aria-labelledby="t-limites">
+    <h2 id="t-limites">Lo que no pudimos verificar</h2>
+    <div class="doc-prosa">
+      <p>
+        El almacenamiento concreto de la sesión, el índice de búsqueda, la paginación, la entrega por partes de la IA,
+        las causas de las vinculaciones pendientes y la definición de cada conteo. Tampoco se puede deducir de una
+        captura la conducta del teclado, la latencia ni los permisos efectivos. No medimos nada en producción.
+      </p>
+    </div>
+  </section>
+</Propuesta>
+
+<style>
+  .aviso-deduccion {
+    display: flex;
+    gap: var(--e-3);
+    align-items: flex-start;
+    max-width: 70ch;
+    margin-top: var(--e-5);
+    padding: var(--e-4);
+    border-left: 2px solid var(--aviso);
+    background: var(--aviso-suave);
+    border-radius: 0 var(--r-control) var(--r-control) 0;
+    color: var(--texto-1);
+  }
+  .indice-ficha ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--e-5);
+    margin: var(--e-5) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .indice-ficha a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tactil);
+    font-size: var(--texto-sm);
+    font-weight: 500;
+  }
+  .celda-deduccion {
+    font-style: italic;
+  }
+  thead .doc-etiqueta {
+    margin-left: var(--e-1);
+  }
+  .filas-def li {
+    display: grid;
+    gap: var(--e-1);
+    padding: var(--e-3) 0;
+  }
+  @media (min-width: 760px) {
+    .filas-def li {
+      grid-template-columns: 280px 1fr;
+      gap: var(--e-6);
+    }
+  }
+  .filas-def__nombre {
+    font-weight: 600;
+  }
+  .filas-def__detalle {
+    color: var(--texto-1);
+  }
+  .codigo-enlace {
+    color: var(--verde-texto) !important;
+  }
+  .contratos {
+    display: grid;
+    gap: var(--e-6);
+  }
+  @media (min-width: 1000px) {
+    .contratos {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .contrato {
+    display: grid;
+    gap: var(--e-2);
+    align-content: start;
+    min-width: 0;
+  }
+  .contrato__titulo code {
+    font-size: var(--texto-md);
+    color: var(--texto-0);
+  }
+  .pasos {
+    display: grid;
+    gap: var(--e-3);
+    max-width: 72ch;
+    margin: 0;
+    padding-left: 1.4em;
+    color: var(--texto-1);
+  }
+  .pasos li::marker {
+    color: var(--texto-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .preguntas li {
+    padding: var(--e-3) 0;
+    color: var(--texto-1);
+    max-width: 75ch;
+  }
+</style>

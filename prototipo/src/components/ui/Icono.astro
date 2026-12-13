@@ -1,0 +1,31 @@
+---
+/** Ícono de línea del set único (iconos.ts). Sin `etiqueta` es decorativo. */
+import { ICONOS, type NombreIcono } from './iconos';
+interface Props {
+  nombre: NombreIcono;
+  tamano?: 16 | 20 | 24 | undefined;
+  etiqueta?: string | undefined;
+  class?: string | undefined;
+}
+const { nombre, tamano = 20, etiqueta, class: clase } = Astro.props;
+const html: string = ICONOS[nombre];
+---
+<svg
+  class:list={['icono', clase]}
+  width={tamano}
+  height={tamano}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  focusable="false"
+  role={etiqueta ? 'img' : undefined}
+  aria-label={etiqueta}
+  aria-hidden={etiqueta ? undefined : 'true'}
+  set:html={html}
+/>
+<style>
+  .icono { flex: none; display: block; }
+</style>

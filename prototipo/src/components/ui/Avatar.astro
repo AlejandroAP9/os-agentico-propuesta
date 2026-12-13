@@ -1,0 +1,48 @@
+---
+/** Iniciales sobre superficie (nunca fotos reales). El nivel va en dorado. */
+interface Props { nombre: string; iniciales: string; tamano?: 32 | 40 | 56 | 80 | undefined; nivel?: number | undefined; class?: string | undefined }
+const { nombre, iniciales, tamano = 40, nivel, class: clase } = Astro.props;
+const etiqueta = nivel !== undefined ? `${nombre}, nivel ${nivel}` : nombre;
+---
+<span class:list={['avatar', clase]} style={`--tam:${tamano}px`} role="img" aria-label={etiqueta}>
+  <span class="avatar__iniciales" aria-hidden="true">{iniciales}</span>
+  {nivel !== undefined && <span class="avatar__nivel cifra" aria-hidden="true">{nivel}</span>}
+</span>
+<style>
+  .avatar {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    width: var(--tam);
+    height: var(--tam);
+    flex: none;
+    border-radius: 50%;
+    background: var(--superficie-3);
+    border: 1px solid var(--linea-fuerte);
+  }
+  .avatar__iniciales {
+    font-family: var(--fuente-display);
+    font-stretch: 112%;
+    font-weight: 700;
+    font-size: calc(var(--tam) * 0.38);
+    line-height: 1;
+    color: var(--texto-0);
+  }
+  .avatar__nivel {
+    position: absolute;
+    right: -3px;
+    bottom: -3px;
+    display: grid;
+    place-items: center;
+    min-width: max(18px, calc(var(--tam) * 0.36));
+    height: max(18px, calc(var(--tam) * 0.36));
+    padding: 0 3px;
+    border-radius: var(--r-total);
+    background: var(--fondo);
+    border: 1.5px solid var(--oro);
+    color: var(--oro);
+    font-size: max(11px, calc(var(--tam) * 0.18));
+    font-weight: 600;
+    line-height: 1;
+  }
+</style>

@@ -1,0 +1,38 @@
+---
+/**
+ * Sprite pixel del jefe «Primera reunión con un cliente» (Opus · pantallas C). Decorativo: el nombre va en texto.
+ * Paleta del sistema: grises teñidos de verde y ojos verdes. Sin rojo, sin violeta.
+ */
+interface Props { tamano?: number; clase?: string }
+const { tamano = 96, clase = '' } = Astro.props;
+
+const MAPA = [
+  '....kkkkkk....',
+  '...kggggggk...',
+  '..kggggggggk..',
+  '..kgkkggkkgk..',
+  '..kgevggvegk..',
+  '..kggggggggk..',
+  '..kggkkkkggk..',
+  '...kggggggk...',
+  '....kkwwkk....',
+  '..kkwwttwwkk..',
+  '.kwwwwttwwwwk.',
+  '.kwwwwttwwwwk.',
+  '.kwwwwwtwwwwk.',
+  '.kkkkkkkkkkkk.',
+];
+const COLOR: Record<string, string> = {
+  k: '#3a4642', g: '#8f9996', e: '#14c457', v: '#0a0d0c', w: '#c9d2ce', t: '#222c28',
+};
+const celdas = MAPA.flatMap((fila, y) =>
+  [...fila].flatMap((c, x) => (COLOR[c] ? [{ x, y, color: COLOR[c] }] : [])),
+);
+---
+<svg class:list={['sprite-jefe', clase]} viewBox="0 0 14 14" width={tamano} height={tamano} aria-hidden="true"
+  shape-rendering="crispEdges" focusable="false">
+  {celdas.map((c) => <rect x={c.x} y={c.y} width="1" height="1" fill={c.color} />)}
+</svg>
+<style>
+  .sprite-jefe { image-rendering: pixelated; flex: none; }
+</style>

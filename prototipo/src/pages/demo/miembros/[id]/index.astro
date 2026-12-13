@@ -1,0 +1,103 @@
+---
+/**
+ * Perfil de otro miembro en el diseño nuevo (P02): nivel, puntos, ofrece/busca y actividad reciente.
+ * «Volver» lleva al origen (Ranking, Radar o Resumen) conservando su URL. Opus · pantallas C.
+ */
+import Demo from '../../../../layouts/Demo.astro';
+import Avatar from '../../../../components/ui/Avatar.astro';
+import Chip from '../../../../components/ui/Chip.astro';
+import Fila from '../../../../components/ui/Fila.astro';
+import Icono from '../../../../components/ui/Icono.astro';
+import { fuentes, miembros } from '../../../../data/catalogo';
+import { rutas } from '../../../../domain/manifiesto';
+import { fechaCorta, puntos } from '../../../../domain/formato';
+import type { Miembro } from '../../../../domain/contratos';
+
+export function getStaticPaths() {
+  return miembros.map((m) => ({ params: { id: m.id }, props: { m } }));
+}
+const { m } = Astro.props as { m: Miembro };
+const actividad = fuentes.filter((f) => f.autorId === m.id).sort((a, b) => b.fecha.localeCompare(a.fecha)).slice(0, 5);
+const TIPO = { post: 'Post', comentario: 'Comentario', clase: 'Clase', video: 'Video' } as const;
+---
+<Demo titulo={`Perfil de ${m.nombre}`} destino="comunidad" volver={{ ruta: rutas.comunidad(), texto: 'Comunidad' }}>
+  <a class="volver" href={rutas.radar()} data-volver><Icono nombre="anterior" tamano={16} /><span data-volver-texto>Volver al Radar</span></a>
+
+  <header class="perfil">
+    <Avatar nombre={m.nombre} iniciales={m.iniciales} tamano={80} nivel={m.nivel} />
+    <div class="perfil__textos">
+      <h1 class="perfil__nombre">{m.nombre}</h1>
+      <p class="perfil__usuario">{m.usuario}{m.ciudad && `, ${m.ciudad}`}</p>
+      {m.rol && <p class="perfil__rol">{m.rol}</p>}
+    </div>
+  </header>
+
+  <dl class="datos">
+    <div class="dato"><dt>Nivel</dt><dd class="dato__oro">{m.nivel}, {m.nombreNivel}</dd></div>
+    <div class="dato"><dt>Puntos</dt><dd class="dato__num">{puntos(m.puntos)}</dd></div>
+  </dl>
+
+  <section class="bloque" aria-labelledby="ofrece">
+    <h2 id="ofrece" class="bloque__titulo">Ofrece</h2>
+    <ul class="chips">{m.ofrece.map((o) => <li><Chip>{o}</Chip></li>)}</ul>
+  </section>
+  <section class="bloque" aria-labelledby="busca">
+    <h2 id="busca" class="bloque__titulo">Busca</h2>
+    <ul class="chips">{m.busca.map((o) => <li><Chip>{o}</Chip></li>)}</ul>
+  </section>
+
+  <section class="bloque" aria-labelledby="actividad">
+    <h2 id="actividad" class="bloque__titulo">Actividad reciente</h2>
+    {actividad.length ? (
+      <div class="filas">
+        {actividad.map((f) => <Fila href={rutas.fuente(f.id)} icono={f.tipo} titulo={f.titulo} detalle={TIPO[f.tipo]} meta={fechaCorta(f.fecha)} />)}
+      </div>
+    ) : (
+      <p class="vacio">No tiene publicaciones en las últimas semanas.</p>
+    )}
+  </section>
+</Demo>
+<script>
+  // Volver al origen exacto (con su ?pagina=, ?periodo= o ?semana=) si vienes de una sección de Comunidad.
+  const enlace = document.querySelector<HTMLAnchorElement>('[data-volver]');
+  const texto = document.querySelector<HTMLElement>('[data-volver-texto]');
+  try {
+    const origen = document.referrer ? new URL(document.referrer) : null;
+    if (enlace && texto && origen && origen.origin === location.origin) {
+      const nombres: [string, string][] = [
+        ['/demo/comunidad/ranking/', 'Volver al Ranking'], ['/demo/comunidad/radar/', 'Volver al Radar'],
+        ['/demo/comunidad/resumen/', 'Volver al Resumen'], ['/demo/comunidad/', 'Volver a Comunidad'],
+        ['/demo/contenido/', 'Volver a la fuente'],
+      ];
+      const hallado = nombres.find(([ruta]) => origen.pathname.startsWith(ruta));
+      if (hallado) {
+        enlace.href = origen.pathname + origen.search;
+        texto.textContent = hallado[1];
+      }
+    }
+  } catch { /* se queda el Radar */ }
+</script>
+<style>
+  .volver {
+    display: inline-flex; align-items: center; gap: var(--e-2); min-height: var(--tactil); margin-bottom: var(--e-4);
+    font-size: var(--texto-sm); font-weight: 500; color: var(--texto-1); text-decoration: none;
+  }
+  .volver:hover { color: var(--texto-0); }
+  .perfil { display: flex; gap: var(--e-4); align-items: center; margin-bottom: var(--e-6); min-width: 0; }
+  .perfil__textos { display: grid; gap: var(--e-1); min-width: 0; }
+  .perfil__nombre { font-size: var(--texto-2xl); font-stretch: 118%; font-weight: 800; overflow-wrap: anywhere; }
+  .perfil__usuario { color: var(--texto-2); font-size: var(--texto-sm); overflow-wrap: anywhere; }
+  .perfil__rol { color: var(--texto-1); }
+  .datos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-4); margin: 0 0 var(--e-6); }
+  .dato { padding: var(--e-4); border: 1px solid var(--linea); border-radius: var(--r-tarjeta); background: var(--superficie-1); }
+  .dato dt { font-size: var(--texto-xs); color: var(--texto-2); }
+  .dato dd { margin: var(--e-1) 0 0; font-weight: 600; font-size: var(--texto-lg); }
+  .dato__oro { color: var(--oro); }
+  .dato__num { font-variant-numeric: tabular-nums; }
+  .bloque { margin-bottom: var(--e-6); }
+  .bloque__titulo { font-size: var(--texto-lg); margin-bottom: var(--e-3); }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--e-2); list-style: none; margin: 0; padding: 0; }
+  .filas { display: grid; grid-template-columns: minmax(0, 1fr); border-top: 1px solid var(--linea); }
+  .vacio { color: var(--texto-1); }
+  @media (min-width: 900px) { .datos { max-width: 32rem; } }
+</style>

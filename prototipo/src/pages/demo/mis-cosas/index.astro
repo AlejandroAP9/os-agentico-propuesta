@@ -1,0 +1,286 @@
+---
+/**
+ * Mis cosas: Guardados, Notas e Ideas.
+ * El sitio es estático: el HTML trae las tres vistas y un script en línea muestra la de `?vista=` antes de pintar
+ * (sin parpadeo). Cada vista lleva sus propias pestañas con el destino activo marcado.
+ * Guardados vive en el estado de la demo (localStorage, por identidad): se proyecta con `suscribirEstado`.
+ * La lista confirma cada cambio por fuente y ofrece «Deshacer» al quitar.
+ */
+import type { Nota } from '../../../domain/contratos';
+import type { Vista } from '../../../domain/manifiesto';
+import Demo from '../../../layouts/Demo.astro';
+import Encabezado from '../../../components/ui/Encabezado.astro';
+import Pestanas from '../../../components/ui/Pestanas.astro';
+import Boton from '../../../components/ui/Boton.astro';
+import Icono from '../../../components/ui/Icono.astro';
+import Esqueleto from '../../../components/ui/Esqueleto.astro';
+import FilaFuente from '../../../components/buscar/FilaFuente.astro';
+import { fuentes, notas } from '../../../data/catalogo';
+import { rutas } from '../../../domain/manifiesto';
+import { fechaCorta } from '../../../domain/formato';
+
+const VISTAS: { id: Vista; nombre: string }[] = [
+  { id: 'guardados', nombre: 'Guardados' },
+  { id: 'notas', nombre: 'Notas' },
+  { id: 'ideas', nombre: 'Ideas' },
+];
+const pestanas = (activa: Vista) =>
+  VISTAS.map((v) => ({ nombre: v.nombre, href: rutas.misCosas(v.id), activo: v.id === activa }));
+
+const porTipo = (tipo: Nota['tipo']) =>
+  notas.filter((n) => n.tipo === tipo).sort((a, b) => b.actualizada.localeCompare(a.actualizada));
+const listas = { notas: porTipo('nota'), ideas: porTipo('idea') };
+
+const vacios = {
+  notas: {
+    titulo: 'Tus notas viven aquí',
+    texto: 'Anota lo que aprendes en una clase para encontrarlo cuando lo necesites.',
+    accion: 'Buscar una clase', href: rutas.buscar({ tipo: 'clase' }), icono: 'clase' as const,
+  },
+  ideas: {
+    titulo: 'Tus ideas viven aquí',
+    texto: 'Guarda las ideas de negocio que te surjan y retómalas con BenjaBot.',
+    accion: 'Conversar con BenjaBot', href: rutas.conversacion('nueva'), icono: 'comentario' as const,
+  },
+};
+const vistaPorDefecto = rutas.misCosas('guardados');
+---
+<Demo titulo="Mis cosas" destino="menu">
+  <script is:inline>
+    // Antes de pintar: la vista sale de la URL. Un valor desconocido explica qué pasó y enlaza a la vista válida.
+    (() => {
+      const v = new URLSearchParams(location.search).get('vista');
+      const validas = ['guardados', 'notas', 'ideas'];
+      document.documentElement.dataset.vista = !v ? 'guardados' : validas.includes(v) ? v : 'desconocida';
+      if (v && !validas.includes(v)) document.documentElement.dataset.vistaPedida = v;
+    })();
+  </script>
+
+  <Encabezado titulo="Mis cosas" descripcion="Lo que guardaste, tus notas y tus ideas. Sólo tú las ves." />
+
+  <section class="panel" data-vista="desconocida" aria-labelledby="desconocida-titulo">
+    <Pestanas etiqueta="Secciones de Mis cosas" items={pestanas('guardados').map((p) => ({ ...p, activo: false }))} />
+    <div class="vacio">
+      <p class="vacio__titulo" id="desconocida-titulo">Esa sección no existe</p>
+      <p class="vacio__texto">La dirección pide la vista «<span data-texto-vista></span>». Mis cosas tiene Guardados, Notas e Ideas.</p>
+      <Boton href={vistaPorDefecto} icono="guardar">Ver Guardados</Boton>
+    </div>
+    <script is:inline>
+      document.querySelectorAll('[data-texto-vista]').forEach((n) => { n.textContent = document.documentElement.dataset.vistaPedida || ''; });
+    </script>
+  </section>
+
+  <section class="panel" data-vista="guardados" aria-label="Guardados">
+    <Pestanas etiqueta="Secciones de Mis cosas" items={pestanas('guardados')} />
+    <div class="guardados" data-guardados data-isla="guardados-origen" data-estado="cargando">
+      <div class="guardados__cargando" data-estado-de="cargando" aria-hidden="true">
+        {[0, 1, 2].map(() => <div class="esqueleto-fila"><Esqueleto lineas={2} /></div>)}
+      </div>
+      <div class="vacio" data-estado-de="vacio" hidden>
+        <p class="vacio__titulo">Todavía no guardas nada</p>
+        <p class="vacio__texto">Toca «Guardar» en una clase, un video o un post, y aquí lo encuentras después.</p>
+        <Boton variante="principal" href={rutas.buscar()} icono="buscar">Buscar algo que guardar</Boton>
+      </div>
+      <div data-estado-de="lleno" hidden>
+        <ul class="lista" data-lista-guardados>
+          {fuentes.map((f) => (
+            <FilaFuente fuente={f} href={rutas.fuente(f.id)} extracto={false} hidden data-guardado={f.id}>
+              <button type="button" slot="final" class="quitar" data-quitar={f.id} data-titulo={f.titulo}>
+                Quitar<span class="solo-lectores"> «{f.titulo}» de Guardados</span>
+              </button>
+            </FilaFuente>
+          ))}
+        </ul>
+      </div>
+      <div class="aviso-quitar" data-aviso-quitar hidden>
+        <p class="aviso-quitar__texto" role="status" data-aviso-texto></p>
+        <button type="button" class="aviso-quitar__accion" data-deshacer>Deshacer</button>
+        <button type="button" class="aviso-quitar__accion" data-reintentar-quitar hidden>Reintentar</button>
+      </div>
+    </div>
+  </section>
+
+  {(['notas', 'ideas'] as const).map((vista) => {
+    const lista = listas[vista];
+    const vacio = vacios[vista];
+    const estadoVacio = (
+      <div class="vacio">
+        <p class="vacio__titulo">{vacio.titulo}</p>
+        <p class="vacio__texto">{vacio.texto}</p>
+        <Boton variante="principal" href={vacio.href} icono={vacio.icono}>{vacio.accion}</Boton>
+      </div>
+    );
+    return (
+      <section class="panel" data-vista={vista} aria-label={vista === 'notas' ? 'Notas' : 'Ideas'}>
+        <Pestanas etiqueta="Secciones de Mis cosas" items={pestanas(vista)} />
+        {lista.length > 0 ? (
+          <>
+            <ul class="lista no-vacio">
+              {lista.map((n) => (
+                <li class="nota">
+                  <span class="nota__icono"><Icono nombre={n.tipo === 'nota' ? 'nota' : 'idea'} tamano={20} /></span>
+                  <div class="nota__textos">
+                    <p class="nota__titulo">{n.titulo}</p>
+                    <p class="nota__texto">{n.texto}</p>
+                    <p class="nota__meta">Editada el <time datetime={n.actualizada}>{fechaCorta(n.actualizada)}</time></p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <div class="si-vacio">{estadoVacio}</div>
+          </>
+        ) : estadoVacio}
+      </section>
+    );
+  })}
+</Demo>
+
+<script>
+  import { adaptador } from '../../../interactions/adaptador';
+  import { suscribirEstado } from '../../../interactions/estado-demo';
+  import { cambiosDeGuardados, type CambioGuardado } from '../../../interactions/guardados';
+  import { montarOrigenGuardados } from '../../../interactions/fuente';
+  import { escenarioActual } from '../../../domain/escenario';
+
+  const raiz = document.querySelector<HTMLElement>('[data-guardados]');
+  const lista = raiz?.querySelector<HTMLElement>('[data-lista-guardados]');
+  const aviso = raiz?.querySelector<HTMLElement>('[data-aviso-quitar]');
+  const avisoTexto = raiz?.querySelector<HTMLElement>('[data-aviso-texto]');
+  const deshacer = raiz?.querySelector<HTMLButtonElement>('[data-deshacer]');
+  const reintentar = raiz?.querySelector<HTMLButtonElement>('[data-reintentar-quitar]');
+
+  if (raiz && lista && aviso && avisoTexto && deshacer && reintentar) {
+    const filas = new Map(
+      [...lista.querySelectorAll<HTMLElement>('[data-guardado]')].map((li) => [li.dataset['guardado']!, li]),
+    );
+    const cambios = cambiosDeGuardados(adaptador);
+    let accionAviso: CambioGuardado | undefined;
+
+    const mostrarEstado = (estado: 'cargando' | 'vacio' | 'lleno') => {
+      raiz.dataset['estado'] = estado;
+      raiz.querySelectorAll<HTMLElement>('[data-estado-de]').forEach((n) => { n.hidden = n.dataset['estadoDe'] !== estado; });
+    };
+
+    const pintar = (guardados: string[]) => {
+      const visibles = escenarioActual() === 'vacio' ? [] : guardados.filter((id) => filas.has(id));
+      for (const [id, li] of filas) li.hidden = !visibles.includes(id);
+      // Lo más reciente arriba, y las filas visibles juntas al principio (los divisores quedan bien).
+      for (const id of visibles) lista.prepend(filas.get(id)!);
+      mostrarEstado(visibles.length ? 'lleno' : 'vacio');
+    };
+
+    const avisar = (texto: string, modo: 'deshacer' | 'reintentar' | 'nada') => {
+      avisoTexto.textContent = texto;
+      aviso.hidden = false;
+      deshacer.hidden = modo !== 'deshacer';
+      reintentar.hidden = modo !== 'reintentar';
+    };
+
+    function cambiar(cambio: CambioGuardado) {
+      const { id, activo, titulo } = cambio;
+      const boton = filas.get(id)?.querySelector<HTMLButtonElement>('[data-quitar]');
+      return cambios.cambiar(cambio, () => {
+        accionAviso = undefined;
+        boton?.setAttribute('aria-busy', 'true');
+        avisar(activo ? 'Devolviendo a Guardados…' : 'Quitando…', 'nada');
+      }, (r, mostrarAviso) => {
+        boton?.removeAttribute('aria-busy');
+        if (!mostrarAviso) return;
+        if (!r.ok) {
+          accionAviso = r.fallo.reintentable ? cambio : undefined;
+          avisar(`${r.fallo.mensaje} «${titulo}» ${activo ? 'no volvió a' : 'sigue en'} Guardados.`, accionAviso ? 'reintentar' : 'nada');
+          if (accionAviso) reintentar!.focus();
+        } else if (!r.dato.activo) {
+          accionAviso = { ...cambio, activo: true };
+          avisar(`Quitaste «${titulo}» de Guardados.`, 'deshacer');
+          deshacer!.focus();
+        } else {
+          avisar(`«${titulo}» volvió a Guardados.`, 'nada');
+          filas.get(id)?.querySelector<HTMLElement>('a')?.focus();
+        }
+      });
+    }
+
+    lista.addEventListener('click', (e) => {
+      const boton = (e.target as Element).closest<HTMLButtonElement>('[data-quitar]');
+      const id = boton?.dataset['quitar'];
+      if (id) void cambiar({ id, activo: false, titulo: boton?.dataset['titulo'] ?? '' });
+    });
+    const ejecutarAccion = () => { if (accionAviso) void cambiar(accionAviso); };
+    deshacer.addEventListener('click', ejecutarAccion);
+    reintentar.addEventListener('click', ejecutarAccion);
+
+    suscribirEstado(({ miembroId, guardados }) => {
+      if (cambios.actualizarIdentidad(miembroId)) {
+        accionAviso = undefined;
+        aviso.hidden = true;
+        for (const fila of filas.values()) fila.querySelector('[data-quitar]')?.removeAttribute('aria-busy');
+      }
+      pintar(guardados);
+    });
+    montarOrigenGuardados(raiz);
+  }
+</script>
+
+<style>
+  /* La vista activa sale de ?vista= (script en línea arriba). Sin JS se ve Guardados. */
+  .panel { display: none; }
+  :global(html:not([data-vista])) .panel[data-vista='guardados'],
+  :global(html[data-vista='guardados']) .panel[data-vista='guardados'],
+  :global(html[data-vista='notas']) .panel[data-vista='notas'],
+  :global(html[data-vista='ideas']) .panel[data-vista='ideas'],
+  :global(html[data-vista='desconocida']) .panel[data-vista='desconocida'] { display: block; }
+
+  .panel { max-width: 760px; }
+  .lista { list-style: none; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+
+  .esqueleto-fila { padding: var(--e-3) var(--e-2); }
+  .esqueleto-fila + .esqueleto-fila { box-shadow: inset 0 1px 0 var(--linea); }
+
+  .quitar {
+    min-height: var(--tactil); padding: 0 var(--e-3); border: 1px solid transparent; border-radius: var(--r-control);
+    background: none; color: var(--texto-1); font: 500 var(--texto-sm) var(--fuente-ui); white-space: nowrap; cursor: pointer;
+  }
+  .quitar:hover { background: var(--superficie-3); color: var(--texto-0); border-color: var(--linea-fuerte); }
+  .quitar[aria-busy='true'] { opacity: 0.6; cursor: progress; }
+
+  .aviso-quitar {
+    position: sticky; bottom: calc(var(--barra-inferior) + env(safe-area-inset-bottom, 0px) + var(--e-3));
+    display: flex; align-items: center; gap: var(--e-3); margin-block-start: var(--e-4);
+    padding: var(--e-2) var(--e-2) var(--e-2) var(--e-4); border: 1px solid var(--linea-fuerte); border-radius: var(--r-control);
+    background: var(--superficie-2); box-shadow: var(--sombra-2);
+  }
+  .aviso-quitar__texto { flex: 1; min-width: 0; font-size: var(--texto-sm); overflow-wrap: anywhere; }
+  .aviso-quitar__accion {
+    flex: none; min-height: var(--tactil); padding: 0 var(--e-3); border: 0; border-radius: var(--r-chip);
+    background: none; color: var(--verde-texto); font: 600 var(--texto-sm) var(--fuente-ui); white-space: nowrap; cursor: pointer;
+  }
+  .aviso-quitar__accion:hover { background: var(--superficie-3); }
+
+  /* Vacío: una frase y una acción (el patrón de Mis notas que la auditoría pidió conservar). */
+  .vacio { display: grid; gap: var(--e-2); justify-items: start; padding: var(--e-6) 0; max-width: var(--medida); }
+  .vacio__titulo { font: 600 var(--texto-lg) var(--fuente-ui); }
+  .vacio__texto { color: var(--texto-1); margin-block-end: var(--e-2); }
+
+  .nota {
+    display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: var(--e-3); align-items: start;
+    padding: var(--e-3) var(--e-2);
+  }
+  .nota + .nota { box-shadow: inset 0 1px 0 var(--linea); }
+  .nota__icono {
+    display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--r-control);
+    background: var(--superficie-2); color: var(--texto-1);
+  }
+  .nota__textos { display: grid; gap: 2px; min-width: 0; }
+  .nota__titulo { font-weight: 600; overflow-wrap: anywhere; }
+  .nota__texto {
+    color: var(--texto-1); font-size: var(--texto-sm);
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .nota__meta { font-size: var(--texto-xs); color: var(--texto-2); }
+
+  @media (min-width: 900px) {
+    .aviso-quitar { bottom: var(--e-6); }
+  }
+</style>

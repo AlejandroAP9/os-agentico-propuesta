@@ -1,0 +1,61 @@
+---
+/** Qué es el OS en tres frases concretas (Primera vez). Filas con ícono, sin tarjetas. Opus · pantallas A. */
+import Icono from '../ui/Icono.astro';
+
+const filas = [
+  {
+    icono: 'hoy',
+    titulo: 'Hoy',
+    texto: 'Encuentra tus primeros pasos, las sesiones de la comunidad y tu misión en curso.',
+  },
+  {
+    icono: 'buscar',
+    titulo: 'Buscar con BenjaBot',
+    texto: 'Preguntas con tus palabras y te responde citando las clases, posts y videos de la comunidad.',
+  },
+  {
+    icono: 'roadmap',
+    titulo: 'Roadmap',
+    texto: 'Tu meta en un plan de 4 semanas: misiones con tiempo y XP, y un jefe por semana que vences con trabajo real.',
+  },
+] as const;
+---
+<ul class="que-haces" aria-label="Qué vas a poder hacer">
+  {filas.map((f) => (
+    <li class="que-haces__fila">
+      <span class="que-haces__icono"><Icono nombre={f.icono} tamano={20} /></span>
+      <p><strong>{f.titulo}.</strong> {f.texto}</p>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .que-haces {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--e-4);
+  }
+  .que-haces__fila {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    gap: var(--e-3);
+    align-items: start;
+    color: var(--texto-1);
+    font-size: var(--texto-md);
+  }
+  .que-haces__fila strong {
+    color: var(--texto-0);
+    font-weight: 600;
+  }
+  .que-haces__icono {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--r-control);
+    background: var(--superficie-2);
+    color: var(--verde-texto);
+  }
+</style>

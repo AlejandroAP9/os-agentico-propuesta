@@ -1,0 +1,147 @@
+---
+/**
+ * Marco de las pantallas sin sesión (Ingresar, Primera vez, Vincular). Dueño: Opus · pantallas A.
+ * No usa Demo.astro a propósito: sin sesión no hay barra inferior, menú lateral ni perfil.
+ * En celular: marca arriba y el formulario enseguida. En escritorio (≥ 900 px): dos columnas,
+ * a la izquierda la marca y lo que hace el OS, a la derecha el formulario. Nada queda flotando en negro (N12).
+ */
+import '../../styles/base.css';
+import EsperaIslas from '../ui/EsperaIslas.astro';
+import Corona from '../ui/Corona.astro';
+import { SCRIPT_ESCENARIO } from '../../domain/escenario';
+
+interface Props {
+  titulo: string;
+  descripcion?: string;
+}
+const { titulo, descripcion = 'Retoma tu misión, encuentra una clase y revisa las sesiones.' } = Astro.props;
+---
+<!doctype html>
+<html lang="es-CL">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content={descripcion} />
+    <meta name="theme-color" content="#0a0d0c" />
+    <script is:inline set:html={SCRIPT_ESCENARIO}></script>
+    <link rel="icon" href="/marca/favicon-32.png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/marca/apple-touch-icon.png" />
+    <title>{`${titulo} · OS Agéntico`}</title>
+  </head>
+  <body>
+    <EsperaIslas />
+    <a class="acceso__saltar" href="#contenido">Saltar al formulario</a>
+    <div class="acceso">
+      <header class="acceso__marca">
+        <a class="acceso__logo" href="/demo/ingresar/" aria-label="OS Agéntico, inicio">
+          <Corona tamano={40} />
+          <span class="acceso__nombre">OS Agéntico</span>
+        </a>
+        <p class="acceso__frase">{descripcion}</p>
+        <div class="acceso__lado"><slot name="lado" /></div>
+      </header>
+      <main id="contenido" class="acceso__principal" tabindex="-1">
+        <slot />
+      </main>
+    </div>
+  </body>
+</html>
+
+<style>
+  .acceso__saltar {
+    position: absolute;
+    left: var(--e-4);
+    top: -100px;
+    z-index: var(--z-aviso);
+    padding: var(--e-2) var(--e-4);
+    border-radius: var(--r-control);
+    background: var(--superficie-3);
+    color: var(--texto-0);
+  }
+  .acceso__saltar:focus-visible {
+    top: var(--e-4);
+  }
+
+  .acceso {
+    min-height: 100dvh;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: var(--e-6);
+    width: 100%;
+    max-width: 30rem;
+    margin-inline: auto;
+    padding: max(var(--e-8), env(safe-area-inset-top)) var(--margen-pantalla)
+      max(var(--e-10), env(safe-area-inset-bottom));
+  }
+
+  .acceso__marca {
+    display: grid;
+    gap: var(--e-3);
+  }
+  .acceso__logo {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--e-3);
+    width: fit-content;
+    min-height: var(--tactil);
+    color: var(--texto-0);
+    text-decoration: none;
+  }
+  .acceso__nombre {
+    font-family: var(--fuente-display);
+    font-stretch: 115%;
+    font-weight: 750;
+    font-size: var(--texto-xl);
+    letter-spacing: -0.01em;
+  }
+  .acceso__frase {
+    color: var(--texto-1);
+    font-size: var(--texto-lg);
+    line-height: 1.4;
+    max-width: 30ch;
+  }
+  .acceso__lado {
+    margin-top: var(--e-3);
+  }
+  .acceso__lado:empty {
+    display: none;
+  }
+  .acceso__principal {
+    outline: none;
+  }
+
+  @media (min-width: 900px) {
+    .acceso {
+      max-width: var(--contenedor);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 28rem);
+      align-content: center;
+      gap: var(--e-16);
+      padding-block: var(--e-12);
+    }
+    .acceso__marca {
+      align-self: center;
+      gap: var(--e-5);
+      max-width: 32rem;
+    }
+    .acceso__nombre {
+      font-size: var(--texto-2xl);
+    }
+    .acceso__frase {
+      font-family: var(--fuente-display);
+      font-stretch: 112%;
+      font-weight: 700;
+      font-size: var(--texto-3xl);
+      line-height: var(--interlineado-titulo);
+      color: var(--texto-0);
+      max-width: 18ch;
+      text-wrap: balance;
+    }
+    .acceso__principal {
+      padding: var(--e-8);
+      border: 1px solid var(--linea);
+      border-radius: var(--r-modal);
+      background: var(--superficie-1);
+    }
+  }
+</style>

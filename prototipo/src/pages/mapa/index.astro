@@ -1,0 +1,331 @@
+---
+/** Entregable 1: el mapa de secciones y cómo se pasa de una a otra. */
+import Propuesta from '../../layouts/Propuesta.astro';
+import MapaSvg from '../../components/propuesta/MapaSvg.astro';
+import Icono from '../../components/ui/Icono.astro';
+import { GRUPOS_LISTA, NODOS, salidasDe, type NodoId } from '../../components/propuesta/mapa';
+import { IDS, rutas } from '../../domain/manifiesto';
+
+const n = (id: NodoId) => NODOS[id];
+
+const glosario: { concepto: string; nombre: string; antes: string; porque: string; rutas: { texto: string; ruta: string }[] }[] = [
+  { concepto: 'Portada del día', nombre: 'Hoy', antes: 'no existía', porque: 'Responde la pregunta de los diez minutos: qué hago hoy.', rutas: [{ texto: '/demo/hoy/', ruta: rutas.hoy() }] },
+  { concepto: 'Buscador y asistente', nombre: 'Buscar (el asistente es BenjaBot; sus hilos son conversaciones)', antes: 'Buscar, Busca en Imperio, BenjaBot, Tus chats', porque: 'Es lo que la persona quiere hacer; BenjaBot es quien la ayuda, no un lugar aparte.', rutas: [{ texto: '/demo/buscar/', ruta: rutas.buscar() }, { texto: `/demo/buscar/conversacion/${IDS.conversacion}/`, ruta: rutas.conversacion(IDS.conversacion) }] },
+  { concepto: 'Detalle de una clase, post o video', nombre: 'Fuente', antes: 'no existía: todo abría Skool o YouTube', porque: 'BenjaBot cita fuentes: el mismo nombre en la respuesta y en la página.', rutas: [{ texto: `/demo/contenido/${IDS.fuenteHallazgo}/`, ruta: rutas.fuente(IDS.fuenteHallazgo) }] },
+  { concepto: 'Plan como juego', nombre: 'Roadmap (cada tarea es una misión; cada semana cierra con un jefe)', antes: 'Roadmap 2.0, Mi Roadmap, temporada, Roadmap 3.0', porque: 'Es el nombre que la comunidad ya usa; se quitan las versiones (2.0, 3.0) que confunden.', rutas: [{ texto: '/demo/roadmap/plan/r1/semana/2/', ruta: rutas.roadmap() }] },
+  { concepto: 'Lo que pasó en la comunidad', nombre: 'Resumen', antes: 'Qué me perdí', porque: 'Dice qué hay dentro sin culpar a nadie por no haber entrado.', rutas: [{ texto: '/demo/comunidad/resumen/', ruta: rutas.resumen() }] },
+  { concepto: 'Clasificación', nombre: 'Ranking', antes: 'Leaderboard, Emperadores', porque: 'En español y como se dice en Chile (P22).', rutas: [{ texto: '/demo/comunidad/ranking/?periodo=30d', ruta: rutas.ranking() }] },
+  { concepto: 'Grupo de comunidad', nombre: 'Comunidad (Resumen, Ranking y Radar)', antes: 'no existía', porque: 'Agrupa tres cosas que antes estaban sueltas en la tira.', rutas: [{ texto: '/demo/comunidad/', ruta: rutas.comunidad() }] },
+  { concepto: 'Directorio de miembros', nombre: 'Radar', antes: 'Radar', porque: 'Se conserva: es como la comunidad ya lo conoce. Debajo del título dice «El directorio de miembros» para quien llega nuevo.', rutas: [{ texto: '/demo/comunidad/radar/', ruta: rutas.radar() }] },
+  { concepto: 'Perfil ajeno', nombre: 'Perfil de [nombre]', antes: 'página vieja /members/[id]', porque: 'Con el nombre de la persona, para que se sepa de quién es.', rutas: [{ texto: `/demo/miembros/${IDS.miembroDestacado}/`, ruta: rutas.miembro(IDS.miembroDestacado) }] },
+  { concepto: 'Guardados, notas e ideas', nombre: 'Mis cosas (Guardados, Notas, Ideas)', antes: 'Posts guardados, Mis notas, Mis ideas', porque: 'Se conserva como paraguas: son tus cosas, en tres pestañas con su nombre corriente.', rutas: [{ texto: '/demo/mis-cosas/?vista=notas', ruta: rutas.misCosas('notas') }] },
+  { concepto: 'Convenios, apps y plantillas', nombre: 'Beneficios', antes: 'Beneficios, Templates', porque: 'Un solo lugar para lo que ganas por ser miembro; «Templates» pasa a Plantillas.', rutas: [{ texto: '/demo/beneficios/?vista=convenios', ruta: rutas.beneficios() }] },
+  { concepto: 'Agenda de sesiones en vivo', nombre: 'Sesiones', antes: 'página vieja /events, pastillas sueltas', porque: 'Lo que la gente busca: cuándo es la próxima y cómo entro.', rutas: [{ texto: '/demo/sesiones/', ruta: rutas.sesiones() }] },
+  { concepto: 'Perfil propio y cuenta', nombre: 'Mi perfil y Ajustes', antes: 'Mi perfil, Tu perfil, página vieja /account', porque: 'Separa lo que muestras de lo que configuras.', rutas: [{ texto: '/demo/perfil/', ruta: rutas.perfil() }, { texto: '/demo/perfil/ajustes/', ruta: rutas.ajustes() }] },
+  { concepto: 'Recapitulación anual', nombre: 'Wrapped 2026', antes: 'Wrapped Agéntico, Descubrir el mío', porque: 'Se conserva porque es una pieza de temporada que la comunidad ya reconoce; con el año, para que no quede fija en el menú.', rutas: [{ texto: '/demo/wrapped/2026/', ruta: rutas.wrapped() }] },
+  { concepto: 'Todo lo demás', nombre: 'Menú', antes: 'tira horizontal de pastillas', porque: 'El nombre que todos esperan encontrar en un celular.', rutas: [{ texto: '/demo/menu/', ruta: rutas.menu() }] },
+];
+
+const retiro = [
+  { vieja: '/members/[id]', tenia: 'Perfil de otro miembro, con otra barra y otra tipografía (P02)', destino: 'Perfil de [nombre], dentro del mismo marco', ruta: rutas.miembro(IDS.miembroDestacado), rutaTexto: '/demo/miembros/[id]/' },
+  { vieja: '/account', tenia: 'Lo único para cambiar contraseña, nombre y descargar tus datos (P03)', destino: 'Ajustes, dentro de Mi perfil', ruta: rutas.ajustes(), rutaTexto: '/demo/perfil/ajustes/' },
+  { vieja: '/events', tenia: 'La única agenda completa: próximas, en vivo y grabaciones (P03)', destino: 'Sesiones, en la cabecera y en el Menú', ruta: rutas.sesiones(), rutaTexto: '/demo/sesiones/' },
+  { vieja: '/search, /community, /classroom', tenia: 'Buscador sin BenjaBot, feed y cursos del diseño viejo', destino: 'Buscar y Fuente: los posts y las clases se abren dentro del OS', ruta: rutas.buscar(), rutaTexto: '/demo/buscar/' },
+  { vieja: '/members, /stats', tenia: 'Top 100 y cifras sueltas', destino: 'Ranking, Radar y Resumen', ruta: rutas.comunidad(), rutaTexto: '/demo/comunidad/' },
+];
+---
+<Propuesta
+  titulo="1. Mapa de secciones"
+  actual="mapa"
+  ancho="ancho"
+  descripcion="Entregable 1: el mapa nuevo del OS Agéntico, con los cinco destinos, lo que abre cada uno y las flechas de origen a destino."
+>
+  <header class="cabeza">
+    <h1>Mapa de secciones</h1>
+    <p class="doc-bajada">
+      Cinco destinos en la barra inferior, una cabecera que nunca cambia y lo que abre cada uno. Las flechas dicen
+      cómo se pasa de una sección a otra. Toca cualquier recuadro para abrirlo en la demo.
+    </p>
+  </header>
+
+  <ul class="leyenda" aria-label="Cómo leer el mapa">
+    <li><span class="leyenda__muestra leyenda__muestra--destino" aria-hidden="true"></span>Destino de la barra inferior</li>
+    <li><span class="leyenda__muestra" aria-hidden="true"></span>Sección</li>
+    <li><span class="leyenda__muestra leyenda__muestra--disenado" aria-hidden="true"></span>Sólo diseñado: la pantalla existe, sus acciones no</li>
+    <li><span class="leyenda__linea" aria-hidden="true"></span>Enlace: tocas y vas</li>
+    <li><span class="leyenda__linea leyenda__linea--estado" aria-hidden="true"></span>Cambio de estado: lo que haces aparece allá</li>
+    <li><span class="leyenda__linea leyenda__linea--volver" aria-hidden="true"></span>Atrás vuelve</li>
+    <li class="leyenda__nota"><span>Las rutas del dibujo cuelgan de <code>/demo/</code>.</span></li>
+  </ul>
+
+  <figure class="mapa">
+    <div class="mapa__lienzo">
+      <MapaSvg distribucion="ancho" class="solo-ancho" />
+      <MapaSvg distribucion="movil" class="solo-movil" />
+    </div>
+    <figcaption class="doc-secundario">
+      El mismo mapa se dibuja en una columna en el celular y en cinco en escritorio. La versión en lista está justo
+      abajo.
+    </figcaption>
+  </figure>
+
+  <section class="doc-seccion" aria-labelledby="titulo-lista">
+    <h2 id="titulo-lista">El mapa en lista</h2>
+    <p class="doc-secundario">Sale de la misma lista de conexiones que el dibujo: las mismas secciones y las mismas flechas, para leer de corrido o con lector de pantalla.</p>
+    <div class="lista-mapa">
+      {GRUPOS_LISTA.map((g) => (
+        <section class="lista-mapa__grupo" aria-label={g.titulo}>
+          <h3>{g.titulo}</h3>
+          {g.nota && <p class="lista-mapa__nota">{g.nota}</p>}
+          <ul class="doc-filas">
+            {g.nodos.map((id) => (
+              <li class="lista-mapa__item">
+                <a class="lista-mapa__seccion" href={n(id).ruta}>
+                  <Icono nombre={n(id).icono} tamano={20} />
+                  <span>{n(id).nombre}</span>
+                </a>
+                {n(id).disenado && <span class="doc-etiqueta">Sólo diseñado</span>}
+                <code class="doc-ruta">{n(id).tipo === 'cabecera' ? 'En todas las pantallas' : n(id).ruta}</code>
+                {salidasDe(id).length > 0 && (
+                  <ul class="lista-mapa__lleva">
+                    {salidasDe(id).map((c) => (
+                      <li>
+                        <span class="lista-mapa__flecha" aria-hidden="true"><Icono nombre={c.tipo === 'volver' ? 'volver' : 'siguiente'} tamano={16} /></span>
+                        <span>
+                          {c.tipo === 'estado' && <span class="lista-mapa__tipo">Cambio de estado: </span>}
+                          {c.accion} <a href={n(c.a).ruta}>{n(c.a).nombre}</a>
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </section>
+
+  <section class="doc-seccion" id="glosario" aria-labelledby="titulo-glosario">
+    <h2 id="titulo-glosario">Glosario: un concepto, un nombre, una ruta</h2>
+    <p class="doc-prosa doc-secundario">
+      Resuelve P18 y P22. El menú, los títulos, la barra y los enlaces usan siempre el mismo nombre. Radar, Mis cosas y Wrapped se conservan a propósito, y la tabla dice por qué.
+    </p>
+    <table class="doc-tabla doc-tabla--apilada">
+      <thead>
+        <tr><th scope="col">Concepto</th><th scope="col">Nombre único</th><th scope="col">Antes</th><th scope="col">Por qué este nombre</th><th scope="col">Ruta en la demo</th></tr>
+      </thead>
+      <tbody>
+        {glosario.map((g) => (
+          <tr>
+            <th scope="row">{g.concepto}</th>
+            <td data-etiqueta="Nombre único" class="glosario__nombre">{g.nombre}</td>
+            <td data-etiqueta="Antes">{g.antes}</td>
+            <td data-etiqueta="Por qué este nombre">{g.porque}</td>
+            <td data-etiqueta="Ruta en la demo">
+              {g.rutas.map((r) => (
+                <a class="glosario__ruta" href={r.ruta}><code>{r.texto}</code></a>
+              ))}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="doc-seccion" aria-labelledby="titulo-retiro">
+    <h2 id="titulo-retiro">Lo que se retira del diseño viejo</h2>
+    <p class="doc-prosa doc-secundario">
+      Hoy, tocar a una persona abre otra interfaz y algunas funciones sólo existen ahí (P02, P03). Cada página vieja
+      tiene un lugar en el mapa nuevo y su dirección redirige a él, para no romper enlaces guardados.
+    </p>
+    <table class="doc-tabla doc-tabla--apilada">
+      <thead>
+        <tr><th scope="col">Página vieja</th><th scope="col">Qué tenía</th><th scope="col">Adónde se va</th></tr>
+      </thead>
+      <tbody>
+        {retiro.map((r) => (
+          <tr>
+            <th scope="row"><code>{r.vieja}</code></th>
+            <td data-etiqueta="Qué tenía">{r.tenia}</td>
+            <td data-etiqueta="Adónde se va">
+              {r.destino}
+              <a class="glosario__ruta" href={r.ruta}><code>{r.rutaTexto}</code></a>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <p class="doc-prosa doc-secundario">
+      Se conservan, porque llegan desde fuera del OS: recuperar la contraseña, privacidad, términos y los Wrapped
+      compartidos por enlace público. Las secciones del equipo (Centinela, Patrulla, Soporte, Top Secret) quedan en un
+      grupo aparte del menú que sólo ve el equipo; están fuera del concurso.
+    </p>
+  </section>
+</Propuesta>
+
+<style>
+  .cabeza h1 {
+    max-width: 20ch;
+  }
+  .leyenda {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e-2) var(--e-5);
+    margin: var(--e-6) 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--texto-sm);
+    color: var(--texto-1);
+  }
+  .leyenda li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--e-2);
+  }
+  .leyenda__muestra {
+    width: 22px;
+    height: 14px;
+    border-radius: 4px;
+    background: var(--superficie-2);
+    border: 1px solid var(--linea-fuerte);
+  }
+  .leyenda__muestra--destino {
+    background: var(--superficie-3);
+    border: 1.5px solid rgb(242 246 244 / 0.32);
+  }
+  .leyenda__muestra--disenado {
+    border-style: dashed;
+  }
+  .leyenda__linea {
+    width: 26px;
+    border-top: 2px solid var(--texto-2);
+  }
+  .leyenda__linea--volver {
+    border-top: 2px dashed var(--texto-1);
+  }
+  .leyenda__linea--estado {
+    border-top: 3px dotted var(--texto-1);
+  }
+  .lista-mapa__tipo {
+    color: var(--texto-2);
+  }
+  .lista-mapa__item > .doc-etiqueta {
+    margin-left: var(--e-2);
+  }
+  .leyenda__nota {
+    color: var(--texto-2);
+  }
+
+  .mapa {
+    margin: var(--e-5) 0 0;
+  }
+  .mapa__lienzo {
+    background: var(--superficie-1);
+    border: 1px solid var(--linea);
+    border-radius: var(--r-tarjeta);
+    padding: var(--e-4) var(--e-1);
+  }
+  .mapa figcaption {
+    margin-top: var(--e-3);
+  }
+  .mapa :global(.solo-ancho) {
+    display: none;
+  }
+  @media (min-width: 900px) {
+    .mapa__lienzo {
+      padding: var(--e-6);
+    }
+    .mapa :global(.solo-ancho) {
+      display: block;
+      margin-inline: auto;
+    }
+    .mapa :global(.solo-movil) {
+      display: none;
+    }
+  }
+
+  .lista-mapa {
+    display: grid;
+    gap: var(--e-6);
+    margin-top: var(--e-5);
+  }
+  @media (min-width: 900px) {
+    .lista-mapa {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--e-6) var(--e-10);
+    }
+  }
+  .lista-mapa__grupo h3 {
+    font-size: var(--texto-lg);
+  }
+  .lista-mapa__nota {
+    margin-top: var(--e-1);
+    color: var(--texto-2);
+    font-size: var(--texto-sm);
+  }
+  .lista-mapa__grupo .doc-filas {
+    margin-top: var(--e-2);
+  }
+  .lista-mapa__item {
+    padding: var(--e-3) 0;
+  }
+  .lista-mapa__seccion {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--e-2);
+    min-height: var(--tactil);
+    color: var(--texto-0);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .lista-mapa__seccion:hover span {
+    color: var(--verde-texto);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .lista-mapa__item > .doc-ruta {
+    display: block;
+    color: var(--texto-2);
+    font-size: var(--texto-xs);
+  }
+  .lista-mapa__lleva {
+    display: grid;
+    gap: var(--e-1);
+    margin: var(--e-2) 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--texto-sm);
+    color: var(--texto-1);
+  }
+  .lista-mapa__lleva li {
+    display: flex;
+    gap: var(--e-2);
+    align-items: baseline;
+  }
+  .lista-mapa__flecha {
+    flex: none;
+    color: var(--texto-2);
+    transform: translateY(3px);
+  }
+  .lista-mapa__lleva a {
+    display: inline-block;
+    padding-block: 6px;
+  }
+
+  .glosario__nombre {
+    color: var(--texto-0) !important;
+  }
+  .glosario__ruta {
+    display: block;
+    padding-block: 4px;
+    text-decoration: none;
+  }
+  .glosario__ruta code {
+    color: var(--verde-texto);
+  }
+  .glosario__ruta:hover code {
+    text-decoration: underline;
+  }
+</style>

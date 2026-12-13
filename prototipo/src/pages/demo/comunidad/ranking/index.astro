@@ -1,0 +1,157 @@
+---
+/**
+ * Ranking (`?periodo=7d|30d|historico`). Isla `ranking` (src/interactions/ranking.ts, Sol). El HTML inicial trae
+ * los 30 días; la isla lee el periodo de la URL. Tu fila va siempre al pie, aunque estés fuera del top (P31).
+ * Opus · pantallas C.
+ */
+import Demo from '../../../../layouts/Demo.astro';
+import Encabezado from '../../../../components/ui/Encabezado.astro';
+import Esqueleto from '../../../../components/ui/Esqueleto.astro';
+import Icono from '../../../../components/ui/Icono.astro';
+import ProyeccionJefes from '../../../../components/roadmap/ProyeccionJefes.astro';
+import { miembro, plan, ranking, yo } from '../../../../data/catalogo';
+import { IDS, rutas } from '../../../../domain/manifiesto';
+import { puesto, puntos } from '../../../../domain/formato';
+
+const r = ranking('30d');
+const periodos = [
+  { id: '7d', nombre: '7 días' },
+  { id: '30d', nombre: '30 días' },
+  { id: 'historico', nombre: 'Histórico' },
+] as const;
+const jefe = plan.jefes.find((j) => j.id === IDS.jefe);
+---
+<Demo titulo="Ranking" destino="comunidad" volver={{ ruta: rutas.comunidad(), texto: 'Comunidad' }}>
+  <Encabezado titulo="Ranking" descripcion="Puntos ganados en la comunidad. Tu puesto se ve siempre al pie de la tabla." />
+
+  <div class="ranking" data-isla="ranking">
+    <div class="periodos" role="tablist" aria-label="Periodo">
+      {periodos.map((p) => (
+        <button type="button" role="tab" id={`tab-${p.id}`} aria-controls="panel-ranking" class="periodo"
+          data-action="periodo" data-periodo={p.id} aria-selected={p.id === '30d' ? 'true' : 'false'}
+          tabindex={p.id === '30d' ? 0 : -1}>{p.nombre}</button>
+      ))}
+    </div>
+
+    <div role="tabpanel" id="panel-ranking" aria-labelledby="tab-30d" class="panel">
+      <div data-region="resultados" aria-busy="false" data-estado="lleno">
+        <div data-region="cargando" hidden><Esqueleto lineas={6} /><span class="solo-lectores">Cargando el Ranking…</span></div>
+        <div data-region="vacio" hidden><p>Todavía no hay puntos en este periodo.</p></div>
+        <div data-region="error" hidden class="error">
+          <Icono nombre="error" tamano={20} />
+          <div class="error__texto">
+            <p data-region="mensaje-error">No pudimos cargar el Ranking.</p>
+            <button type="button" class="error__boton" data-action="reintentar"><Icono nombre="reintentar" tamano={16} />Reintentar</button>
+          </div>
+        </div>
+        <div data-region="lleno">
+          <table class="tabla">
+            <caption class="solo-lectores">Los 10 primeros del periodo y tu puesto</caption>
+            <thead>
+              <tr><th scope="col" class="col-puesto">Puesto</th><th scope="col">Miembro</th><th scope="col" class="col-puntos">Puntos</th></tr>
+            </thead>
+            <tbody data-region="lista">
+              {r.top.map((f) => (
+                <tr>
+                  <td class="col-puesto" data-region="puesto">{puesto(f.puesto)}</td>
+                  <td class="col-nombre"><a data-region="enlace" href={rutas.miembro(f.miembroId)}>{miembro(f.miembroId)?.nombre}</a></td>
+                  <td class="col-puntos" data-region="puntos">{puntos(f.puntos)}</td>
+                </tr>
+              ))}
+            </tbody>
+            <tfoot>
+              <tr class="tu-fila" data-region="tu-fila">
+                <td class="col-puesto" data-region="puesto">{puesto(r.tuFila.puesto)}</td>
+                <td class="col-nombre"><div class="tu-fila__nombre">
+                  <a data-region="enlace" href={rutas.perfil()}>{yo.nombre}</a>
+                  <span class="tu-fila__tu">Tú</span>
+                  {jefe && (
+                    <span class="insignia" data-desbloqueo={jefe.id} data-bloqueada={jefe.estado === 'vencido' ? 'no' : 'si'}>
+                      <Icono nombre="escudo" tamano={16} />Primera reunión
+                    </span>
+                  )}
+                </div></td>
+                <td class="col-puntos" data-region="puntos">{puntos(r.tuFila.puntos)}</td>
+              </tr>
+            </tfoot>
+          </table>
+          <template data-region="fila">
+            <tr>
+              <td class="col-puesto" data-region="puesto"></td>
+              <td class="col-nombre"><a data-region="enlace"></a></td>
+              <td class="col-puntos" data-region="puntos"></td>
+            </tr>
+          </template>
+        </div>
+      </div>
+      <p data-region="aviso" role="status" class="solo-lectores"></p>
+    </div>
+  </div>
+  <ProyeccionJefes />
+</Demo>
+<script>
+  import { montarRanking } from '../../../../interactions/ranking';
+  import { adaptador } from '../../../../interactions/adaptador';
+  document.querySelectorAll<HTMLElement>('[data-isla="ranking"]').forEach((el) => montarRanking(el, adaptador));
+</script>
+<style>
+  .ranking { display: grid; gap: var(--e-4); min-width: 0; }
+  .periodos {
+    display: inline-flex; gap: var(--e-1); padding: var(--e-1); border-radius: var(--r-control);
+    background: var(--superficie-1); border: 1px solid var(--linea); justify-self: start; max-width: 100%;
+  }
+  .periodo {
+    min-height: 40px; padding: 0 var(--e-4); border: 0; border-radius: 8px; background: transparent;
+    color: var(--texto-1); font: 500 var(--texto-sm) var(--fuente-ui); white-space: nowrap; cursor: pointer;
+  }
+  .periodo:hover { color: var(--texto-0); }
+  .periodo[aria-selected='true'] { background: var(--superficie-3); color: var(--texto-0); box-shadow: inset 0 -2px 0 var(--verde); }
+  .panel { min-width: 0; }
+  .tabla { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; table-layout: fixed; }
+  .tabla th {
+    text-align: left; font: 500 var(--texto-xs) var(--fuente-ui); color: var(--texto-2);
+    padding: var(--e-2) var(--e-2); border-bottom: 1px solid var(--linea-fuerte);
+  }
+  .tabla td { padding: 0 var(--e-2); height: 52px; border-bottom: 1px solid var(--linea); vertical-align: middle; }
+  .col-puesto { width: 4.5rem; font-family: var(--fuente-cifras); color: var(--texto-1); }
+  .col-puntos { width: 7.5rem;  font-family: var(--fuente-cifras); color: var(--texto-0); white-space: nowrap; }
+  .tabla .col-puntos { text-align: right; }
+  .col-nombre { overflow: hidden; }
+  .col-nombre a {
+    display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--texto-0);
+    text-decoration: none; font-weight: 500; line-height: 52px;
+  }
+  .col-nombre a:hover { color: var(--verde-texto); text-decoration: underline; }
+  tbody tr:nth-child(-n + 3) .col-puesto { color: var(--oro); font-weight: 600; }
+  /* Tu fila siempre a la vista: pegada al pie, sobre la barra inferior en celular (P31). */
+  .tu-fila td {
+    position: sticky; bottom: calc(var(--barra-inferior) + env(safe-area-inset-bottom, 0px)); z-index: 1;
+    background: color-mix(in srgb, var(--verde) 14%, var(--superficie-1)); border-top: 2px solid var(--verde-borde); border-bottom: 0;
+  }
+  @media (min-width: 900px) { .tu-fila td { bottom: 0; } }
+  .tu-fila__nombre { display: flex; align-items: center; gap: var(--e-2); min-width: 0; }
+  .tu-fila__nombre a { min-width: 0; flex: 0 1 auto; }
+  .tu-fila__tu, .insignia {
+    flex: none; display: inline-flex; align-items: center; gap: var(--e-1); padding: 0 var(--e-2); min-height: 24px;
+    border-radius: var(--r-chip); font-size: var(--texto-xs); font-weight: 500;
+  }
+  .tu-fila__tu { border: 1px solid var(--verde-borde); color: var(--verde-texto); }
+  .insignia { border: 1px solid var(--oro-borde); color: var(--oro); background: var(--oro-suave); }
+  .insignia[data-bloqueada='si'] { display: none; }
+  .tu-fila td:first-child { border-radius: var(--r-control) 0 0 var(--r-control); }
+  .tu-fila td:last-child { border-radius: 0 var(--r-control) var(--r-control) 0; }
+  .error { display: flex; gap: var(--e-3); padding: var(--e-4); border: 1px solid var(--aviso); border-radius: var(--r-control); background: var(--aviso-suave); }
+  .error[hidden] { display: none; }
+  .error > :global(svg) { color: var(--aviso); flex: none; }
+  .error__texto { display: grid; gap: var(--e-3); justify-items: start; }
+  .error__boton {
+    display: inline-flex; align-items: center; gap: var(--e-2); min-height: var(--tactil); padding: 0 var(--e-4);
+    border-radius: var(--r-control); border: 1px solid var(--linea-fuerte); background: var(--superficie-2);
+    color: var(--texto-0); font: 500 var(--texto-sm) var(--fuente-ui); cursor: pointer;
+  }
+  @media (max-width: 480px) {
+    .col-puesto { width: 3.75rem; }
+    .col-puntos { width: 6.5rem; }
+    .tu-fila .insignia { display: none; }
+  }
+</style>

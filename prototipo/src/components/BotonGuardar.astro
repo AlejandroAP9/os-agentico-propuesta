@@ -1,0 +1,29 @@
+---
+/** Aspecto: Opus. Lógica: src/interactions/guardar.ts (Sol). Ver el contrato en ese archivo. */
+interface Props { fuenteId: string; guardado?: boolean }
+const { fuenteId, guardado = false } = Astro.props;
+---
+<div data-isla="guardar" class="guardar">
+  <button type="button" data-action="guardar" data-fuente={fuenteId} aria-pressed={guardado ? "true" : "false"} class="guardar__boton">
+    <span class="guardar__si">Guardado</span><span class="guardar__no">Guardar</span>
+  </button>
+  <p data-region="aviso" role="status" class="guardar__aviso"></p>
+</div>
+<script>
+  import { montarGuardar } from '../interactions/guardar';
+  import { adaptador } from '../interactions/adaptador';
+  document.querySelectorAll<HTMLElement>('[data-isla="guardar"]').forEach((el) => montarGuardar(el, adaptador));
+</script>
+<style>
+  .guardar { display: inline-grid; gap: var(--e-1); }
+  .guardar__boton {
+    min-height: var(--tactil); padding: 0 var(--e-4); border-radius: var(--r-control);
+    border: 1px solid var(--linea-fuerte); background: var(--superficie-2); color: var(--texto-0);
+    font: 500 var(--texto-sm) var(--fuente-ui); cursor: pointer;
+  }
+  .guardar__boton[aria-pressed='true'] { border-color: var(--verde-borde); background: var(--verde-suave); }
+  .guardar__boton[aria-pressed='true'] .guardar__no, .guardar__boton[aria-pressed='false'] .guardar__si { display: none; }
+  .guardar__boton[aria-busy='true'] { opacity: 0.7; cursor: progress; }
+  .guardar__boton[data-estado='error'] { border-color: var(--aviso); }
+  .guardar__aviso { font-size: var(--texto-xs); color: var(--texto-2); min-height: 1.2em; }
+</style>

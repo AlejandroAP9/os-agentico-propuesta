@@ -1,0 +1,88 @@
+---
+/** Página no encontrada, con marca y dos salidas. Dueño: Opus · sistema y marco. */
+import '../styles/base.css';
+import Corona from '../components/ui/Corona.astro';
+import Boton from '../components/ui/Boton.astro';
+import { SCRIPT_ESCENARIO } from '../domain/escenario';
+import { rutas } from '../domain/manifiesto';
+---
+<!doctype html>
+<html lang="es-CL">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a0d0c" />
+    <meta name="robots" content="noindex" />
+    <title>Esta página no existe · OS Agéntico</title>
+    <link rel="icon" href="/marca/favicon-32.png" sizes="32x32" type="image/png" />
+    <script is:inline set:html={SCRIPT_ESCENARIO}></script>
+  </head>
+  <body>
+    <main class="perdido" id="contenido">
+      <a class="marca" href={rutas.portada()}>
+        <Corona tamano={26} />
+        <span>OS Agéntico</span>
+      </a>
+      <div class="perdido__cuerpo">
+        <p class="perdido__codigo cifra">404</p>
+        <h1>Esta página no existe</h1>
+        <p class="perdido__texto">
+          Puede que el enlace esté incompleto o que la página haya cambiado de lugar. Tu progreso no se tocó: tu misión y
+          tus guardados siguen donde los dejaste.
+        </p>
+        <div class="perdido__acciones">
+          <Boton variante="principal" href={rutas.hoy()} icono="hoy">Ir a Hoy</Boton>
+          <Boton variante="secundario" href={rutas.portada()}>Ver la propuesta</Boton>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>
+
+<style>
+  .perdido {
+    min-height: 100dvh;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    padding: var(--e-4) var(--margen-pantalla) var(--e-12);
+    max-width: calc(var(--contenedor) + 2 * var(--margen-pantalla));
+    margin-inline: auto;
+  }
+  .marca {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    justify-self: start;
+    min-height: var(--tactil);
+    color: var(--texto-0);
+    text-decoration: none;
+    font: 800 1.0625rem var(--fuente-display);
+    font-stretch: 122%;
+  }
+  .perdido__cuerpo {
+    align-self: center;
+    display: grid;
+    gap: var(--e-4);
+    max-width: 34rem;
+    padding-block: var(--e-12);
+  }
+  .perdido__codigo {
+    font-size: var(--texto-sm);
+    font-weight: 600;
+    color: var(--texto-2);
+  }
+  .perdido h1 {
+    font-size: var(--texto-3xl);
+    font-stretch: 122%;
+  }
+  .perdido__texto {
+    color: var(--texto-1);
+    font-size: var(--texto-lg);
+  }
+  .perdido__acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e-2);
+    margin-top: var(--e-2);
+  }
+</style>

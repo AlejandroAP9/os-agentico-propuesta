@@ -1,0 +1,26 @@
+---
+/** El <h1> de la página con una línea de descripción. Nada encima: sin eyebrows. */
+interface Props { titulo: string; descripcion?: string | undefined }
+const { titulo, descripcion } = Astro.props;
+---
+<header class="encabezado">
+  <div class="encabezado__textos">
+    <h1 class="encabezado__titulo">{titulo}</h1>
+    {descripcion && <p class="encabezado__descripcion">{descripcion}</p>}
+  </div>
+  {Astro.slots.has('acciones') && <div class="encabezado__acciones"><slot name="acciones" /></div>}
+</header>
+<style>
+  .encabezado {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--e-3) var(--e-4);
+    margin-bottom: var(--e-6);
+  }
+  .encabezado__textos { display: grid; gap: var(--e-2); min-width: 0; flex: 1 1 18rem; }
+  .encabezado__titulo { font-size: var(--texto-2xl); font-stretch: 118%; font-weight: 800; letter-spacing: -0.015em; }
+  .encabezado__descripcion { color: var(--texto-1); max-width: var(--medida); }
+  .encabezado__acciones { display: flex; flex-wrap: wrap; gap: var(--e-2); }
+</style>

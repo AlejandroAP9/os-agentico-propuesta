@@ -1,0 +1,75 @@
+---
+/**
+ * El jefe al final de la semana: nombre, vida por golpes y un enlace a su vista. Se proyecta con proyeccion.ts
+ * (`data-proy-jefe`), así refleja los golpes dados en la vista del jefe.
+ */
+import type { Jefe } from '../../domain/contratos';
+import { rutas } from '../../domain/manifiesto';
+import Boton from '../ui/Boton.astro';
+import Icono from '../ui/Icono.astro';
+import SpriteJefe from './SpriteJefe.astro';
+import BarraVida from './BarraVida.astro';
+
+interface Props { jefe: Jefe; semana: number }
+const { jefe, semana } = Astro.props;
+const dados = jefe.golpes.filter((g) => g.estado === 'dado').length;
+const idTitulo = `resumen-${jefe.id}`;
+---
+<section class="rjefe" data-proy-jefe={jefe.id} data-estado={jefe.estado} aria-labelledby={idTitulo}>
+  <div class="rjefe__sprite" data-proy-impacto><SpriteJefe tamano={56} /></div>
+  <div class="rjefe__cuerpo">
+    <h3 id={idTitulo} class="rjefe__titulo">
+      <span class="rjefe__rol">Jefe de la semana {semana}:</span>
+      <span class="rjefe__nombre">{jefe.apodo ?? jefe.nombre}</span>
+    </h3>
+    <div class="rjefe__vida">
+      <BarraVida jefe={jefe} />
+      <p class="rjefe__dato">
+        {jefe.apodo && <>Para vencerlo: {jefe.nombre.toLowerCase().replace(/^primera/, 'consigue tu primera')}. </>}
+        Le quedan <span class="num" data-proy="restantes">{jefe.golpes.length - dados}</span> de {jefe.golpes.length} golpes.
+      </p>
+    </div>
+    <p class="rjefe__estado solo-herido">Herido. Retirarte no te cuesta nada: si la semana termina, sigue con la vida que le quitaste.</p>
+    <p class="rjefe__estado solo-vencido"><Icono nombre="check" tamano={16} /> Vencido. Sus recompensas ya son tuyas.</p>
+    <p class="rjefe__estado solo-bloqueado"><Icono nombre="candado" tamano={16} /> Se abre cuando empiece la semana {semana}.</p>
+  </div>
+  <div class="rjefe__accion">
+    <Boton variante="secundario" href={rutas.jefe(semana)} icono="espada">
+      <span class="si-activo">Enfrentar al jefe</span><span class="si-inactivo">Ver al jefe</span>
+    </Boton>
+  </div>
+</section>
+<style>
+  .rjefe {
+    display: grid; grid-template-columns: auto 1fr; gap: var(--e-3) var(--e-4); align-items: center;
+    padding: var(--e-4); border: 1px solid var(--linea-fuerte); border-radius: var(--r-tarjeta); background: var(--superficie-1);
+  }
+  .rjefe__sprite {
+    display: grid; place-items: center; width: 72px; height: 72px; border-radius: var(--r-control);
+    background: var(--fondo); border: 1px solid var(--linea);
+  }
+  .rjefe[data-estado='vencido'] .rjefe__sprite :global(svg) { opacity: 0.45; filter: grayscale(1); }
+  .rjefe__cuerpo { display: grid; gap: var(--e-2); min-width: 0; }
+  .rjefe__titulo { display: grid; gap: var(--e-1); font: 500 var(--texto-sm) / 1.3 var(--fuente-ui); color: var(--texto-2); }
+  .rjefe__nombre { font: 400 0.8125rem / 1.6 var(--fuente-juego); color: var(--texto-0); }
+  .rjefe__vida { display: grid; gap: var(--e-1); }
+  .rjefe__dato { font-size: var(--texto-xs); color: var(--texto-2); }
+  .rjefe__dato .num { color: var(--texto-1); font-variant-numeric: tabular-nums; }
+  .rjefe__estado { display: none; align-items: center; gap: var(--e-2); font-size: var(--texto-sm); color: var(--texto-1); }
+  .rjefe[data-estado='herido'] .solo-herido,
+  .rjefe[data-estado='bloqueado'] .solo-bloqueado { display: flex; }
+  .rjefe[data-estado='vencido'] .solo-vencido { display: flex; color: var(--oro); }
+  .rjefe__accion { grid-column: 1 / -1; }
+  .rjefe__accion :global(.boton) { width: 100%; }
+  .si-inactivo { display: none; }
+  .rjefe[data-estado='vencido'] .si-activo, .rjefe[data-estado='bloqueado'] .si-activo { display: none; }
+  .rjefe[data-estado='vencido'] .si-inactivo, .rjefe[data-estado='bloqueado'] .si-inactivo { display: inline; }
+  .rjefe__sprite[data-impacto='si'], .rjefe__sprite[data-impacto='final'] { animation: impacto-r 360ms var(--curva); }
+  @keyframes impacto-r { 25% { transform: translateX(-4px); } 60% { transform: translateX(3px); } }
+  @media (prefers-reduced-motion: reduce) { .rjefe__sprite { animation: none !important; } }
+  @media (min-width: 640px) {
+    .rjefe { grid-template-columns: auto 1fr auto; padding: var(--e-5); }
+    .rjefe__accion { grid-column: auto; }
+    .rjefe__accion :global(.boton) { width: auto; }
+  }
+</style>

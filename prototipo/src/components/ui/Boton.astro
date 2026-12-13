@@ -1,0 +1,69 @@
+---
+/**
+ * Botón del sistema. `principal` es el único relleno (verde con texto oscuro): uno por vista.
+ * Con `href` es un enlace. Alto mínimo 44 px, nunca se parte en dos líneas.
+ */
+import type { HTMLAttributes } from 'astro/types';
+import Icono from './Icono.astro';
+import type { NombreIcono } from './iconos';
+
+type Atributos = Omit<HTMLAttributes<'button'>, 'type'> & Omit<HTMLAttributes<'a'>, 'type'>;
+interface Props extends Atributos {
+  variante?: 'principal' | 'secundario' | 'fantasma' | undefined;
+  href?: string | undefined;
+  tipo?: 'button' | 'submit' | undefined;
+  icono?: NombreIcono | undefined;
+  ancho?: 'auto' | 'completo' | undefined;
+}
+const { variante = 'secundario', href, tipo = 'button', icono, ancho = 'auto', class: clase, ...resto } = Astro.props;
+const soloIcono = !Astro.slots.has('default');
+const clases = ['boton', `boton--${variante}`, ancho === 'completo' && 'boton--completo', soloIcono && 'boton--icono', clase];
+---
+{href ? (
+  <a href={href} class:list={clases} {...resto}>
+    {icono && <Icono nombre={icono} tamano={20} />}
+    {!soloIcono && <span class="boton__texto"><slot /></span>}
+  </a>
+) : (
+  <button type={tipo} class:list={clases} {...resto}>
+    {icono && <Icono nombre={icono} tamano={20} />}
+    {!soloIcono && <span class="boton__texto"><slot /></span>}
+  </button>
+)}
+<style>
+  .boton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--e-2);
+    min-height: var(--tactil);
+    min-width: var(--tactil);
+    padding: 0 var(--e-4);
+    border: 1px solid transparent;
+    border-radius: var(--r-control);
+    font: 600 var(--texto-sm) / 1 var(--fuente-ui);
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--dur-rapida) var(--curva), border-color var(--dur-rapida) var(--curva),
+      color var(--dur-rapida) var(--curva);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .boton__texto { overflow: hidden; text-overflow: ellipsis; }
+  .boton--icono { padding: 0; }
+  .boton--completo { display: flex; width: 100%; }
+
+  .boton--principal { background: var(--verde); color: var(--texto-sobre-accion); }
+  .boton--principal:hover { background: var(--verde-hover); }
+
+  .boton--secundario { background: var(--superficie-2); border-color: var(--linea-fuerte); color: var(--texto-0); }
+  .boton--secundario:hover { background: var(--superficie-3); }
+
+  .boton--fantasma { background: transparent; color: var(--texto-1); }
+  .boton--fantasma:hover { background: var(--superficie-2); color: var(--texto-0); }
+
+  .boton:active { translate: 0 1px; }
+  .boton:disabled, .boton[aria-disabled='true'] { opacity: 0.45; cursor: not-allowed; translate: none; }
+  .boton[aria-busy='true'] { cursor: progress; opacity: 0.75; }
+  .boton:focus-visible { border-radius: var(--r-control); }
+</style>

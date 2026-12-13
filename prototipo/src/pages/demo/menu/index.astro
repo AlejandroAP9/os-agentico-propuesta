@@ -1,0 +1,142 @@
+---
+/** Menú del celular: todo lo que no cabe en la barra inferior. Dueño: Opus · sistema y marco. */
+import Demo from '../../../layouts/Demo.astro';
+import Encabezado from '../../../components/ui/Encabezado.astro';
+import Tarjeta from '../../../components/ui/Tarjeta.astro';
+import Fila from '../../../components/ui/Fila.astro';
+import Avatar from '../../../components/ui/Avatar.astro';
+import Boton from '../../../components/ui/Boton.astro';
+import Dialogo from '../../../components/ui/Dialogo.astro';
+import Icono from '../../../components/ui/Icono.astro';
+import type { NombreIcono } from '../../../components/ui/iconos';
+import { GRUPOS_MENU, rutas } from '../../../domain/manifiesto';
+import { sesiones, yo } from '../../../data/catalogo';
+import { hora, miles } from '../../../domain/formato';
+import { enVivoCon, horario, proximasCon } from '../../../components/hoy/sesiones';
+
+const soporte = enVivoCon(sesiones, 'normal')[0];
+const proxima = proximasCon(sesiones, 'antes-del-vivo')[0];
+const detalles: Record<string, string> = {
+  Hoy: 'Tu actividad y las sesiones de la comunidad',
+  Buscar: 'Clases, posts y videos, y pregúntale a BenjaBot',
+  Roadmap: 'Tu plan de 4 semanas y el jefe de la semana',
+  Resumen: 'Lo que pasó en la comunidad esta semana',
+  Ranking: 'Puntos de los últimos 30 días y tu puesto',
+  Radar: 'Encuentra miembros por lo que ofrecen y buscan',
+  Sesiones: 'Agenda de sesiones en vivo con día y hora',
+  'Mis cosas': 'Guardados, notas e ideas',
+  Beneficios: 'Convenios, apps y plantillas',
+};
+---
+<Demo titulo="Menú" destino="menu">
+  <Encabezado titulo="Menú" />
+
+  <div class="menu">
+    <a class="perfil" href={rutas.perfil()}>
+      <Avatar nombre={yo.nombre} iniciales={yo.iniciales} tamano={56} nivel={yo.nivel} />
+      <span class="perfil__textos">
+        <span class="perfil__nombre">{yo.nombre}</span>
+        <span class="perfil__nivel">Nivel {yo.nivel}, {yo.nombreNivel}</span>
+        <span class="perfil__puntos"><span class="cifra">{miles(yo.puntos)} pts</span>, faltan <span class="cifra">{miles(yo.puntosParaSiguienteNivel)}</span> para el nivel&nbsp;{yo.nivel + 1}</span>
+      </span>
+      <Icono nombre="siguiente" tamano={20} class="perfil__chevron" />
+    </a>
+
+    {GRUPOS_MENU.map((grupo) => (
+      <Tarjeta titulo={grupo.nombre ?? 'Principal'} nivel={2}>
+        {grupo.nombre === 'Comunidad' && (
+          <Fila href={rutas.comunidad()} icono="comunidad" titulo="Comunidad" detalle="Resumen, Ranking y Radar en una página" />
+        )}
+        {grupo.items.map((item) => item.ruta === rutas.sesiones() && soporte ? (
+          <>
+            <Fila class="si-sesion-en-vivo" href={item.ruta} icono="sesiones" titulo={item.nombre}
+              detalle={`En vivo: ${soporte.titulo}, hasta las ${hora(soporte.fin)}.`} />
+            <Fila class="no-sesion-en-vivo" href={item.ruta} icono="sesiones" titulo={item.nombre} detalle={proxima ? `Próxima: ${proxima.titulo}, ${horario(proxima)}.` : detalles[item.nombre]} />
+          </>
+        ) : (
+          <Fila href={item.ruta} icono={item.icono as NombreIcono} titulo={item.nombre} detalle={detalles[item.nombre]} />
+        ))}
+      </Tarjeta>
+    ))}
+
+    <Tarjeta titulo="Cuenta" nivel={2}>
+      <Fila href={rutas.perfil()} icono="perfil" titulo="Mi perfil" detalle="Nivel, insignias y lo que ofreces" />
+      <Fila href={rutas.ajustes()} icono="ajustes" titulo="Ajustes" detalle="Correo, plan, notificaciones y Skool" />
+    </Tarjeta>
+
+    <div class="salida" data-isla="sesion">
+      <Boton variante="secundario" icono="salir" ancho="completo" data-action="cerrar-sesion" aria-haspopup="dialog">
+        Cerrar sesión
+      </Boton>
+      <Dialogo id="confirmar-salida" titulo="¿Cerrar sesión?" data-region="confirmacion" aria-describedby="confirmar-salida-aviso">
+        <p id="confirmar-salida-aviso">
+          Se borra de este dispositivo lo que hiciste en la demo con esta cuenta: guardados, pasos marcados y golpes al jefe.
+        </p>
+        <Fragment slot="acciones">
+          <Boton variante="fantasma" data-action="cancelar" autofocus>Cancelar</Boton>
+          <Boton variante="principal" data-action="confirmar-salida">Cerrar sesión</Boton>
+        </Fragment>
+      </Dialogo>
+    </div>
+  </div>
+</Demo>
+
+<!-- La isla «sesion» la monta el marco (Demo.astro): no se monta dos veces. -->
+
+<style>
+  .menu {
+    display: grid;
+    gap: var(--e-4);
+    max-width: 40rem;
+  }
+  .perfil {
+    display: flex;
+    align-items: center;
+    gap: var(--e-4);
+    padding: var(--e-4);
+    border: 1px solid var(--linea);
+    border-radius: var(--r-tarjeta);
+    background: var(--superficie-1);
+    color: var(--texto-0);
+    text-decoration: none;
+  }
+  .perfil:hover {
+    background: var(--superficie-2);
+  }
+  .perfil:focus-visible {
+    border-radius: var(--r-tarjeta);
+  }
+  .perfil__textos {
+    display: grid;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+  }
+  .perfil__nombre {
+    font-family: var(--fuente-display);
+    font-stretch: 112%;
+    font-weight: 700;
+    font-size: var(--texto-lg);
+    line-height: 1.25;
+  }
+  .perfil__nivel {
+    font-size: var(--texto-sm);
+    color: var(--oro);
+    font-weight: 500;
+  }
+  .perfil__puntos {
+    font-size: var(--texto-xs);
+    color: var(--texto-2);
+  }
+  .perfil__puntos .cifra {
+    color: var(--texto-1);
+  }
+  .perfil :global(.perfil__chevron) {
+    color: var(--texto-2);
+  }
+  .salida {
+    margin-top: var(--e-4);
+    padding-top: var(--e-6);
+    border-top: 1px solid var(--linea);
+  }
+</style>

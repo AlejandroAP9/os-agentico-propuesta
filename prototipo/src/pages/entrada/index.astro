@@ -1,0 +1,159 @@
+---
+/** Entregable 3: la entrada, en sus dos pantallas (primera vez e inicio de sesión), con el porqué. */
+import Propuesta from '../../layouts/Propuesta.astro';
+import Captura from '../../components/propuesta/Captura.astro';
+import EntrarDemo from '../../components/propuesta/EntrarDemo.astro';
+import Icono from '../../components/ui/Icono.astro';
+import { rutas } from '../../domain/manifiesto';
+
+const porque = [
+  {
+    id: 'P13',
+    titulo: 'Entrar con tu correo, no buscándote por nombre',
+    texto:
+      'Antes, la puerta pedía buscar tu nombre en una lista de miembros, así que cualquiera veía perfiles ajenos sin haber entrado. Ahora hay dos caminos visibles: «Iniciar sesión» con correo y «Primera vez aquí».',
+  },
+  {
+    id: 'N12',
+    titulo: 'La entrada dice qué es el OS',
+    texto:
+      'La pantalla vieja no nombraba «OS Agéntico» ni decía para qué servía, y mostraba cifras sin fuente. Ahora el nombre va arriba y la primera vez explica en tres frases qué vas a poder hacer: Hoy, Buscar con BenjaBot y el Roadmap.',
+  },
+  {
+    id: 'P15',
+    titulo: 'Un mismo formulario, que se completa solo',
+    texto:
+      'El mismo mínimo de contraseña al entrar y al crear la cuenta, etiquetas unidas a sus campos, autocompletado para los gestores de contraseñas y un ojo para ver la contraseña que funciona con teclado.',
+  },
+  {
+    id: 'P14',
+    titulo: 'Vincular con Skool es un paso, no un muro',
+    texto:
+      'Crear la cuenta lleva a un segundo paso: el código que llega a tu correo de Skool. Mientras está pendiente sigues usando lo que no exige la membresía. Esta pantalla está diseñada; el envío del código no es real.',
+  },
+];
+---
+<Propuesta
+  titulo="3. Entrada"
+  actual="entrada"
+  descripcion="Entregable 3: la entrada al OS Agéntico, en sus dos pantallas: primera vez e inicio de sesión, con el porqué de cada decisión."
+>
+  <header>
+    <h1>Entrada</h1>
+    <p class="doc-bajada">
+      Dos pantallas con la misma estructura: el nombre del OS y para qué sirve, y un formulario corto. Quien viene por
+      primera vez crea su cuenta y vincula Skool; quien vuelve inicia sesión y llega directo a Hoy.
+    </p>
+    <div class="acciones">
+      <EntrarDemo class="doc-boton">
+        <span>Entrar con la cuenta de muestra</span>
+        <Icono nombre="siguiente" tamano={20} />
+      </EntrarDemo>
+    </div>
+  </header>
+
+  <section class="doc-seccion" aria-labelledby="t-primera">
+    <h2 id="t-primera">Primera vez aquí</h2>
+    <p class="doc-secundario">
+      Paso 1 de 2: nombre, correo de Skool, contraseña y términos. A un lado, qué vas a poder hacer en tres frases.
+    </p>
+    <div class="par">
+      <Captura
+        src="entrada-primera-vez-390"
+        ancho={390}
+        titulo="Celular, 390 px"
+        alt="Crear cuenta en el celular: el nombre OS Agéntico arriba, el paso 1 de 2, los campos de nombre, correo y contraseña, la casilla de términos y el botón para crear la cuenta."
+        demo={{ ruta: rutas.primeraVez(), texto: 'Abrir Primera vez' }}
+      />
+      <Captura
+        src="entrada-primera-vez-1440"
+        ancho={1440}
+        titulo="Escritorio, 1440 px"
+        alt="Crear cuenta en escritorio: a la izquierda qué es el OS en tres filas (Hoy, Buscar con BenjaBot, Roadmap); a la derecha el formulario."
+        demo={{ ruta: rutas.primeraVez(), texto: 'Abrir Primera vez' }}
+      />
+    </div>
+  </section>
+
+  <section class="doc-seccion" aria-labelledby="t-ingresar">
+    <h2 id="t-ingresar">Iniciar sesión</h2>
+    <p class="doc-secundario">
+      Correo y contraseña, «¿Olvidaste tu contraseña?» y el enlace para crear cuenta. En la demo, un botón entra con la
+      cuenta de muestra.
+    </p>
+    <div class="par">
+      <Captura
+        src="entrada-ingresar-390"
+        ancho={390}
+        titulo="Celular, 390 px"
+        alt="Iniciar sesión en el celular: el nombre OS Agéntico, el aviso de demostración con Entrar con la cuenta de muestra, los campos de correo y contraseña y el botón Iniciar sesión."
+        demo={{ ruta: rutas.ingresar(), texto: 'Abrir Iniciar sesión' }}
+      />
+      <Captura
+        src="entrada-ingresar-1440"
+        ancho={1440}
+        titulo="Escritorio, 1440 px"
+        alt="Iniciar sesión en escritorio: el nombre y la frase del OS a la izquierda y el formulario a la derecha."
+        demo={{ ruta: rutas.ingresar(), texto: 'Abrir Iniciar sesión' }}
+      />
+    </div>
+  </section>
+
+  <section class="doc-seccion" aria-labelledby="t-porque">
+    <h2 id="t-porque">Por qué así</h2>
+    <ul class="doc-filas porque">
+      {porque.map((p) => (
+        <li>
+          {p.id.startsWith('P') ? (
+            <a class="cifra porque__id" href={`${rutas.queResolvi()}#${p.id.toLowerCase()}`}>{p.id}</a>
+          ) : (
+            <a class="cifra porque__id" href={`${rutas.queResolvi()}#titulo-nuevos`}>{p.id}</a>
+          )}
+          <div>
+            <h3 class="porque__titulo">{p.titulo}</h3>
+            <p>{p.texto}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+    <p class="doc-secundario">
+      El recorrido completo: <a href={rutas.primeraVez()}>Primera vez aquí</a>, luego
+      <a href={rutas.vincular()}>Vincular con Skool</a> y Hoy. Quien ya tiene cuenta:
+      <a href={rutas.ingresar()}>Iniciar sesión</a> y Hoy.
+    </p>
+  </section>
+</Propuesta>
+
+<style>
+  .acciones {
+    margin-top: var(--e-5);
+  }
+  .par {
+    display: grid;
+    gap: var(--e-8);
+    margin-top: var(--e-5);
+  }
+  @media (min-width: 1000px) {
+    .par {
+      grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+  .porque li {
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+    gap: var(--e-3);
+    padding: var(--e-4) 0;
+  }
+  .porque__id {
+    color: var(--texto-0);
+    font-weight: 600;
+  }
+  .porque__titulo {
+    font-size: var(--texto-base);
+    margin: 0 0 var(--e-1);
+  }
+  .porque p {
+    margin: 0;
+  }
+</style>

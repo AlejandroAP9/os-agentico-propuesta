@@ -1,0 +1,58 @@
+name: Verificación
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: prototipo
+
+jobs:
+  verificar:
+    name: Tipos, contratos y compilación
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: prototipo/.nvmrc
+          cache: npm
+          cache-dependency-path: prototipo/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm run build
+
+  recorridos:
+    name: Recorridos y accesibilidad (Playwright)
+    runs-on: ubuntu-latest
+    needs: verificar
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: prototipo/.nvmrc
+          cache: npm
+          cache-dependency-path: prototipo/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npm run test:e2e
+        env:
+          CI: 'true'
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: informe-playwright
+          path: |
+            prototipo/playwright-report
+            prototipo/test-results
+          retention-days: 7

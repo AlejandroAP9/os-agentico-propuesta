@@ -1,0 +1,172 @@
+---
+/** Primera vez: qué es el OS y el alta (entregable 3). Opus · pantallas A. P13, P15. */
+import MarcoEntrada from '../../../components/entrada/MarcoEntrada.astro';
+import Campo from '../../../components/entrada/Campo.astro';
+import QueHaces from '../../../components/entrada/QueHaces.astro';
+import Boton from '../../../components/ui/Boton.astro';
+import Aviso from '../../../components/ui/Aviso.astro';
+import { AYUDA_CONTRASENA, MINIMO_CONTRASENA } from '../../../components/entrada/reglas';
+import { IDS, rutas } from '../../../domain/manifiesto';
+---
+<MarcoEntrada titulo="Crea tu cuenta">
+  <QueHaces slot="lado" />
+
+  <section class="alta" aria-labelledby="titulo-alta">
+    <div class="alta__cabeza">
+      <h1 id="titulo-alta" class="alta__titulo">Crea tu cuenta</h1>
+      <p class="alta__pasos">Paso 1 de 2. Después vinculas tu perfil de Skool con un código.</p>
+    </div>
+
+    <Aviso tono="info">
+      Es una demostración: cualquier dato sirve y lo que escribes no se envía ni se guarda.
+    </Aviso>
+
+    <form class="alta__form" action={rutas.vincular()} method="get" novalidate data-form-alta data-isla="entrar" data-action="entrar-demo" data-identidad={IDS.yo}>
+      <Campo id="nombre" etiqueta="Nombre" autocomplete="name" />
+      <Campo
+        id="correo"
+        etiqueta="Correo"
+        tipo="email"
+        autocomplete="email"
+        inputmode="email"
+        ayuda="El mismo de tu cuenta de Skool: con él vinculamos tu perfil."
+      />
+      <Campo
+        id="contrasena"
+        etiqueta="Contraseña"
+        tipo="password"
+        autocomplete="new-password"
+        minimo={MINIMO_CONTRASENA}
+        ayuda={AYUDA_CONTRASENA}
+      />
+
+      <div class="alta__terminos">
+        <div class="alta__casilla">
+          <input
+            id="terminos"
+            type="checkbox"
+            required
+            aria-describedby="terminos-error"
+            data-falta="Para crear tu cuenta, acepta los términos."
+          />
+          <label for="terminos">Acepto los términos de uso y la política de privacidad</label>
+        </div>
+        <p class="alta__error" id="terminos-error" data-error-de="terminos"></p>
+        <details class="alta__leer">
+          <summary>Leer los términos en corto</summary>
+          <ul>
+            <li>Tu cuenta del OS se une a tu perfil de Skool para mostrar tus puntos y tu puesto.</li>
+            <li>Tus notas, ideas y conversaciones con BenjaBot son tuyas y no se muestran a otros miembros.</li>
+            <li>Puedes cerrar tu cuenta cuando quieras desde Ajustes, y se borra lo que guardaste.</li>
+          </ul>
+        </details>
+      </div>
+
+      <Boton variante="principal" tipo="submit" data-action="enviar-alta" ancho="completo">Crear cuenta</Boton>
+    </form>
+
+    <p class="alta__ingresar">
+      ¿Ya tienes cuenta? <a href={rutas.ingresar()}>Inicia sesión</a>
+    </p>
+
+  </section>
+</MarcoEntrada>
+
+<script>
+  import { validarFormulario, limpiarAlCorregir } from '../../../components/entrada/validar';
+  import { montarEntrar } from '../../../interactions/entrar';
+
+  const form = document.querySelector<HTMLFormElement>('[data-form-alta]');
+  if (form) {
+    limpiarAlCorregir(form);
+    montarEntrar(form, (formulario, identidad) => (validarFormulario(formulario) ? identidad : false));
+  }
+</script>
+
+<style>
+  .alta {
+    display: grid;
+    gap: var(--e-6);
+  }
+  .alta__cabeza {
+    display: grid;
+    gap: var(--e-2);
+  }
+  .alta__titulo {
+    font-size: var(--texto-2xl);
+  }
+  .alta__pasos {
+    color: var(--texto-2);
+    font-size: var(--texto-sm);
+  }
+  .alta__form {
+    display: grid;
+    gap: var(--e-5);
+  }
+  .alta__terminos {
+    display: grid;
+    gap: var(--e-1);
+  }
+  .alta__casilla {
+    display: grid;
+    grid-template-columns: var(--tactil) minmax(0, 1fr);
+    align-items: center;
+    margin-left: calc((var(--tactil) - 1.25rem) / -2);
+  }
+  .alta__casilla input {
+    justify-self: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0;
+    accent-color: var(--verde);
+    cursor: pointer;
+  }
+  .alta__casilla input[aria-invalid='true'] {
+    outline: 2px solid var(--aviso);
+    outline-offset: 2px;
+  }
+  .alta__casilla label {
+    padding-block: var(--e-2);
+    color: var(--texto-1);
+    font-size: var(--texto-sm);
+    cursor: pointer;
+  }
+  .alta__error {
+    font-size: var(--texto-sm);
+    color: var(--aviso);
+  }
+  .alta__error:empty {
+    display: none;
+  }
+  .alta__leer summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tactil);
+    color: var(--verde-texto);
+    font-size: var(--texto-sm);
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .alta__leer ul {
+    margin: 0;
+    padding: var(--e-3) var(--e-4) var(--e-3) var(--e-8);
+    border-radius: var(--r-control);
+    background: var(--superficie-2);
+    color: var(--texto-1);
+    font-size: var(--texto-sm);
+    display: grid;
+    gap: var(--e-2);
+  }
+  .alta__ingresar {
+    padding-top: var(--e-5);
+    border-top: 1px solid var(--linea);
+    color: var(--texto-1);
+    text-align: center;
+  }
+  .alta__ingresar a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tactil);
+    font-weight: 600;
+  }
+</style>

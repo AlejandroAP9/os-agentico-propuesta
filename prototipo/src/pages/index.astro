@@ -1,0 +1,316 @@
+---
+import { REPOSITORIO } from '../components/propuesta/enlaces';
+/** Portada del jurado: qué es la propuesta, la idea central y el índice de los cinco entregables. */
+import Propuesta from '../layouts/Propuesta.astro';
+import Icono from '../components/ui/Icono.astro';
+import EntrarDemo from '../components/propuesta/EntrarDemo.astro';
+import Captura from '../components/propuesta/Captura.astro';
+import { rutas } from '../domain/manifiesto';
+
+const entregables = [
+  {
+    n: 1,
+    pedido: 'Un mapa de las secciones y cómo se pasa de una a otra.',
+    nombre: 'Mapa de secciones',
+    detalle: 'Cinco destinos, lo que abre cada uno y las flechas de origen a destino. Con glosario y lo que se retira.',
+    ruta: rutas.mapa(),
+  },
+  {
+    n: 2,
+    pedido: 'La navegación en compu y en celu: dónde quedan el menú, las sesiones en vivo y el perfil.',
+    nombre: 'Navegación',
+    detalle: 'Los dos marcos anotados: barra inferior y Menú en el celular, menú lateral en escritorio.',
+    ruta: rutas.navegacion(),
+  },
+  {
+    n: 3,
+    pedido: 'Las dos pantallas de entrada: primera vez e inicio de sesión.',
+    nombre: 'Entrada',
+    detalle: 'Qué es el OS en una frase y dos caminos visibles, sin buscarse por nombre.',
+    ruta: rutas.entrada(),
+  },
+  {
+    n: 4,
+    pedido: 'Tres pantallas en detalle, cada una en compu y en celu.',
+    nombre: 'Buscar, Roadmap y Hoy',
+    detalle: 'Las seis vistas en el mismo estado, a 390 y a 1440 px, ampliables desde el teléfono.',
+    ruta: rutas.pantallas(),
+  },
+  {
+    n: 5,
+    pedido: 'Qué problemas del informe resolviste y qué cambiaste.',
+    nombre: 'Qué resolví',
+    detalle: 'Los 38 problemas, P01 a P38, con lo que puedes probar y el enlace a la vista que lo muestra.',
+    ruta: rutas.queResolvi(),
+  },
+];
+---
+<Propuesta
+  titulo="Inicio"
+  actual="portada"
+  descripcion="Propuesta de rediseño del OS Agéntico: mapa, navegación, entrada, tres pantallas en detalle, los 38 problemas del informe y una demo navegable desde el celular."
+>
+  <div class="portada">
+    <section class="portada__intro" aria-labelledby="titulo-portada">
+      <h1 id="titulo-portada">El OS Agéntico, rediseñado para volver a lo tuyo</h1>
+      <p class="portada__idea">
+        Abres el OS con diez minutos libres: <strong>Hoy</strong> te muestra la sesión en vivo, la misión que dejaste a
+        medias y lo que BenjaBot encontró.
+      </p>
+      <p class="portada__contexto">
+        Cada sección tiene su dirección y Atrás funciona. El celular tiene su propia barra, las sesiones en vivo no
+        desaparecen, y un error nunca se disfraza de «no hay nada». Abajo están los cinco entregables del concurso, en
+        su orden, y una demo que puedes recorrer desde tu teléfono.
+      </p>
+      <div class="portada__acciones">
+        <EntrarDemo class="doc-boton">
+          <span>Probar la demo</span>
+          <Icono nombre="siguiente" tamano={20} />
+        </EntrarDemo>
+        <a class="doc-ir" href={rutas.evaluar()}>
+          <span>Cómo evaluarla en 5 minutos</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="portada__entregables" aria-labelledby="titulo-entregables">
+      <h2 id="titulo-entregables">Los cinco entregables</h2>
+      <ol class="entregables">
+        {entregables.map((e) => (
+          <li class="entregable">
+            <a class="entregable__enlace" href={e.ruta}>
+              <span class="entregable__n" aria-hidden="true">{e.n}</span>
+              <span class="entregable__texto">
+                <span class="entregable__nombre">
+                  <span class="solo-lectores">Entregable {e.n}: </span>{e.nombre}
+                </span>
+                <span class="entregable__pedido">{e.pedido}</span>
+                <span class="entregable__detalle">{e.detalle}</span>
+              </span>
+              <Icono nombre="siguiente" tamano={20} class="entregable__flecha" />
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <figure class="portada__composicion">
+      <div class="portada__pantallas">
+        <Captura src="portada-hoy-390" ancho={390} alt="Hoy en el celular: la misión que quedó a medias con su paso pendiente y el botón Continuar." />
+        <Captura src="portada-roadmap-390" ancho={390} alt="Roadmap en el celular: la misma misión, abierta en el mismo paso, con el arte de la clase." />
+      </div>
+      <figcaption class="doc-secundario">
+        El mismo paso en Hoy y en el Roadmap: «Continuar» te deja justo donde quedaste.
+      </figcaption>
+    </figure>
+
+    <section class="portada__mas" aria-labelledby="titulo-mas">
+      <h2 id="titulo-mas" class="solo-lectores">Además</h2>
+      <ul class="mas">
+        <li>
+          <a class="mas__enlace" href={rutas.sistema()}>
+            <span class="mas__nombre">Sistema de diseño</span>
+            <span class="mas__detalle">Tokens, tipografía, íconos y los componentes que usan todas las pantallas.</span>
+          </a>
+        </li>
+        <li>
+          <a class="mas__enlace" href={rutas.fichaTecnica()}>
+            <span class="mas__nombre">Ficha técnica</span>
+            <span class="mas__detalle">Para el equipo del OS: causas probables, API de destino y plan de migración.</span>
+          </a>
+        </li>
+        <li>
+          <a class="mas__enlace" href={REPOSITORIO}>
+            <span class="mas__nombre">Código y verificación</span>
+            <span class="mas__detalle">El código completo en GitHub, con pruebas, integración continua y la guía para llevarlo al OS real.</span>
+          </a>
+        </li>
+        <li>
+          <a class="mas__enlace" href={rutas.evaluar()}>
+            <span class="mas__nombre">Cómo evaluar</span>
+            <span class="mas__detalle">Tres recorridos paso a paso y los enlaces para ver cada estado: en vivo, IA lenta, errores.</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+  </div>
+</Propuesta>
+
+<style>
+  .portada {
+    display: grid;
+    gap: var(--e-10);
+  }
+  .portada__intro h1 {
+    max-width: 18ch;
+  }
+  .portada__idea {
+    margin-top: var(--e-5);
+    max-width: 34ch;
+    font-family: var(--fuente-display);
+    font-stretch: 105%;
+    font-size: var(--texto-xl);
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--texto-0);
+    text-wrap: pretty;
+  }
+  .portada__idea strong {
+    font-weight: 750;
+  }
+  .portada__contexto {
+    margin-top: var(--e-4);
+    max-width: 60ch;
+    color: var(--texto-1);
+  }
+  .portada__acciones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--e-3) var(--e-6);
+    margin-top: var(--e-6);
+  }
+
+  .portada__entregables h2 {
+    font-size: var(--texto-xl);
+  }
+  .entregables {
+    margin: var(--e-4) 0 0;
+    padding: 0;
+    list-style: none;
+    background: var(--superficie-1);
+    border: 1px solid var(--linea);
+    border-radius: var(--r-tarjeta);
+    overflow: hidden;
+  }
+  .entregable + .entregable {
+    border-top: 1px solid var(--linea);
+  }
+  .entregable__enlace {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: start;
+    gap: var(--e-4);
+    padding: var(--e-4) var(--e-4);
+    min-height: var(--tactil);
+    color: inherit;
+    text-decoration: none;
+  }
+  .entregable__enlace:hover {
+    background: var(--superficie-2);
+  }
+  .entregable__enlace:focus-visible {
+    border-radius: 0;
+  }
+  .entregable__n {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--r-total);
+    border: 1px solid var(--linea-fuerte);
+    font-family: var(--fuente-display);
+    font-stretch: 115%;
+    font-weight: 750;
+    font-size: var(--texto-lg);
+    font-variant-numeric: tabular-nums;
+  }
+  .entregable__texto {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+  .entregable__nombre {
+    font-family: var(--fuente-display);
+    font-stretch: 110%;
+    font-weight: 700;
+    font-size: var(--texto-lg);
+    color: var(--texto-0);
+  }
+  .entregable__pedido {
+    color: var(--texto-1);
+    font-size: var(--texto-sm);
+  }
+  .entregable__detalle {
+    color: var(--texto-2);
+    font-size: var(--texto-sm);
+  }
+  .entregable__enlace :global(.entregable__flecha) {
+    margin-top: 8px;
+    color: var(--texto-2);
+  }
+  .entregable__enlace:hover :global(.entregable__flecha) {
+    color: var(--verde-texto);
+  }
+
+  .portada__composicion {
+    margin: 0;
+  }
+  .portada__pantallas {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--e-3);
+    align-items: start;
+  }
+  .portada__pantallas :global(.captura:nth-child(2)) {
+    margin-top: var(--e-8);
+  }
+  .portada__composicion figcaption {
+    margin-top: var(--e-3);
+    text-align: center;
+  }
+  .mas {
+    display: grid;
+    gap: var(--e-2) var(--e-6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .mas__enlace {
+    display: grid;
+    gap: 2px;
+    padding: var(--e-2) 0;
+    min-height: var(--tactil);
+    text-decoration: none;
+  }
+  .mas__nombre {
+    color: var(--verde-texto);
+    font-weight: 600;
+  }
+  .mas__enlace:hover .mas__nombre {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .mas__detalle {
+    color: var(--texto-2);
+    font-size: var(--texto-sm);
+  }
+
+  @media (min-width: 900px) {
+    .portada {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      column-gap: var(--e-12);
+      row-gap: var(--e-8);
+      align-items: start;
+    }
+    .portada__intro {
+      grid-column: 1;
+      grid-row: 1;
+    }
+    .portada__composicion {
+      grid-column: 1;
+      grid-row: 2;
+    }
+    .portada__entregables {
+      grid-column: 2;
+      grid-row: 1 / span 3;
+    }
+    .portada__mas {
+      grid-column: 1;
+      grid-row: 3;
+    }
+    .entregable__enlace {
+      padding: var(--e-5) var(--e-5);
+    }
+  }
+</style>

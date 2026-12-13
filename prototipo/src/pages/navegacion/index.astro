@@ -1,0 +1,166 @@
+---
+/** Entregable 2: la navegación, en celular y en escritorio, con el menú, las sesiones en vivo y el perfil señalados. */
+import Propuesta from '../../layouts/Propuesta.astro';
+import Captura from '../../components/propuesta/Captura.astro';
+import Icono from '../../components/ui/Icono.astro';
+import { conEscenario } from '../../components/propuesta/enlaces';
+import { rutas } from '../../domain/manifiesto';
+
+const enVivo = (ruta: string) => conEscenario(ruta, 'en-vivo');
+
+// Posiciones de las anotaciones en porcentajes de la captura. Se ajustan al integrar las capturas reales.
+const celular = [
+  { n: 1, x: 90, y: 96, texto: 'Menú: el quinto destino de la barra inferior abre todo lo demás, con su nombre completo.' },
+  { n: 2, x: 66, y: 3.3, texto: 'Sesiones: en la cabecera, en todas las pantallas. Con una sesión en vivo, lleva un punto.' },
+  { n: 3, x: 93, y: 3.3, texto: 'Tu perfil: el avatar arriba a la derecha.' },
+  { n: 4, x: 50, y: 9.5, texto: 'Sesión en vivo: una franja bajo la cabecera, en cualquier sección, con «Entrar».' },
+];
+const escritorio = [
+  { n: 1, x: 9, y: 35, texto: 'Menú lateral: los cinco destinos y, debajo, Comunidad y lo tuyo, agrupados y siempre visibles.' },
+  { n: 2, x: 86, y: 3.5, texto: 'Sesiones: en la cabecera, igual que en el celular.' },
+  { n: 3, x: 97, y: 3.5, texto: 'Tu perfil: el avatar arriba a la derecha.' },
+  { n: 4, x: 50, y: 9, texto: 'Sesión en vivo: la misma franja, sobre el contenido.' },
+];
+
+const dondeEsta = [
+  { que: 'Hoy, Buscar, Roadmap, Comunidad', celular: 'Barra inferior', escritorio: 'Menú lateral, arriba', ruta: rutas.hoy() },
+  { que: 'Resumen, Ranking, Radar', celular: 'Comunidad, y también en Menú', escritorio: 'Menú lateral, grupo Comunidad', ruta: rutas.comunidad() },
+  { que: 'Mis cosas, Beneficios', celular: 'Menú', escritorio: 'Menú lateral, grupo Tuyo', ruta: rutas.menu() },
+  { que: 'Sesiones y la sesión en vivo', celular: 'Cabecera y franja', escritorio: 'Cabecera y franja', ruta: enVivo(rutas.sesiones()) },
+  { que: 'Mi perfil y Ajustes', celular: 'Avatar en la cabecera', escritorio: 'Avatar en la cabecera', ruta: rutas.perfil() },
+  { que: 'Volver a Hoy', celular: 'La corona, arriba a la izquierda', escritorio: 'La corona, arriba a la izquierda', ruta: rutas.hoy() },
+];
+
+const resuelve = [
+  { id: 'P08', texto: 'En el celular el menú era una tira que se deslizaba y escondía secciones. Ahora son cinco destinos fijos y un Menú con todo lo demás.' },
+  { id: 'P09', texto: 'Las sesiones en vivo no existían en el celular. Ahora están en la cabecera y en la franja, en las dos versiones.' },
+  { id: 'P10', texto: 'La cabecera del celular mostraba un código de versión. Ahora tiene la corona, Sesiones y tu perfil.' },
+  { id: 'P04', texto: 'El menú plano y saturado se ordena en grupos: cinco destinos y, aparte, Comunidad y lo tuyo, cada uno con su nombre completo.' },
+  { id: 'P05', texto: 'Tu perfil ya no se encuentra por accidente: el avatar, con el nombre accesible «Mi perfil», está arriba a la derecha en todas las pantallas.' },
+];
+---
+<Propuesta
+  titulo="2. Navegación"
+  actual="navegacion"
+  descripcion="Entregable 2: la navegación del OS Agéntico en celular y en escritorio, con el menú, las sesiones en vivo y el perfil señalados."
+>
+  <header>
+    <h1>Navegación</h1>
+    <p class="doc-bajada">
+      La misma estructura en los dos tamaños. En el celular, una barra inferior con cinco destinos; en escritorio, un
+      menú lateral con los mismos destinos. Sesiones y tu perfil quedan arriba, en todas las pantallas, y una sesión en
+      vivo se avisa en una franja que te sigue por todo el OS.
+    </p>
+  </header>
+
+  <section class="doc-seccion" aria-labelledby="t-marcos">
+    <h2 id="t-marcos">Los dos marcos, con una sesión en vivo</h2>
+    <p class="doc-secundario">Buscar, con el escenario de sesión en vivo. Los números señalan el menú, las sesiones y el perfil.</p>
+    <div class="marcos">
+      <Captura
+        src="navegacion-390"
+        ancho={390}
+        titulo="Celular, 390 px"
+        alt="Buscar en el celular con una sesión en vivo: cabecera con la corona, Sesiones y el avatar; la franja En vivo debajo; barra inferior con Hoy, Buscar, Roadmap, Comunidad y Menú."
+        anotaciones={celular}
+        demo={{ ruta: enVivo(rutas.buscar()), texto: 'Abrirlo en la demo' }}
+      />
+      <Captura
+        src="navegacion-1440"
+        ancho={1440}
+        titulo="Escritorio, 1440 px"
+        alt="Buscar en escritorio con una sesión en vivo: menú lateral con los destinos y sus grupos, cabecera con Sesiones y el avatar, y la franja En vivo sobre el contenido."
+        anotaciones={escritorio}
+        demo={{ ruta: enVivo(rutas.buscar()), texto: 'Abrirlo en la demo' }}
+      />
+    </div>
+  </section>
+
+  <section class="doc-seccion" aria-labelledby="t-menu">
+    <h2 id="t-menu">El Menú del celular</h2>
+    <div class="menu-fila">
+      <Captura
+        src="navegacion-menu-390"
+        ancho={390}
+        titulo="Menú, 390 px"
+        alt="El Menú abierto en el celular: Comunidad con Resumen, Ranking, Radar y Sesiones; Tuyo con Mis cosas y Beneficios; al final Mi perfil y Ajustes."
+        demo={{ ruta: rutas.menu(), texto: 'Abrir el Menú' }}
+      />
+      <div class="doc-prosa">
+        <p>
+          El Menú es una pantalla, no un panel que tapa la anterior: tiene su dirección y Atrás lo cierra. Agrupa lo que
+          no cabe en la barra con el nombre completo de cada sección, así nada queda escondido tras un ícono.
+        </p>
+        <p class="doc-secundario">
+          En escritorio no hace falta: el menú lateral muestra los mismos grupos todo el tiempo.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-seccion" aria-labelledby="t-donde">
+    <h2 id="t-donde">Dónde está cada cosa</h2>
+    <table class="doc-tabla doc-tabla--apilada">
+      <thead>
+        <tr><th scope="col">Qué</th><th scope="col">Celular</th><th scope="col">Escritorio</th><th scope="col">Demo</th></tr>
+      </thead>
+      <tbody>
+        {dondeEsta.map((d) => (
+          <tr>
+            <th scope="row" data-etiqueta="Qué">{d.que}</th>
+            <td data-etiqueta="Celular">{d.celular}</td>
+            <td data-etiqueta="Escritorio">{d.escritorio}</td>
+            <td data-etiqueta="Demo"><a class="doc-ir" href={d.ruta}><span>Abrir</span><Icono nombre="siguiente" tamano={16} /></a></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="doc-seccion" aria-labelledby="t-resuelve">
+    <h2 id="t-resuelve">Qué problemas resuelve</h2>
+    <ul class="doc-filas resuelve">
+      {resuelve.map((r) => (
+        <li>
+          <a class="cifra resuelve__id" href={`${rutas.queResolvi()}#${r.id.toLowerCase()}`}>{r.id}</a>
+          <span>{r.texto}</span>
+        </li>
+      ))}
+    </ul>
+  </section>
+</Propuesta>
+
+<style>
+  .marcos {
+    display: grid;
+    gap: var(--e-8);
+    margin-top: var(--e-5);
+  }
+  @media (min-width: 1000px) {
+    .marcos {
+      grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+  .menu-fila {
+    display: grid;
+    gap: var(--e-6);
+    margin-top: var(--e-4);
+  }
+  @media (min-width: 760px) {
+    .menu-fila {
+      grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+  .resuelve li {
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+    gap: var(--e-3);
+    padding: var(--e-3) 0;
+  }
+  .resuelve__id {
+    color: var(--texto-0);
+    font-weight: 600;
+  }
+</style>

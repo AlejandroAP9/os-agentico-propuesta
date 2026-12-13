@@ -1,0 +1,123 @@
+---
+/**
+ * Mi perfil: nivel, puntos con unidad, próxima meta, puesto de 30 días, insignias (la del jefe aparece al vencerlo,
+ * vía proyeccion.ts) y «Editar ficha». Opus · pantallas C.
+ */
+import Demo from '../../../layouts/Demo.astro';
+import Avatar from '../../../components/ui/Avatar.astro';
+import Boton from '../../../components/ui/Boton.astro';
+import Chip from '../../../components/ui/Chip.astro';
+import Icono from '../../../components/ui/Icono.astro';
+import ProyeccionJefes from '../../../components/roadmap/ProyeccionJefes.astro';
+import { insigniasDelPlan } from '../../../components/comunidad/insignias';
+import { plan, yo } from '../../../data/catalogo';
+import { rutas } from '../../../domain/manifiesto';
+import { miles, puesto, puntos } from '../../../domain/formato';
+
+// Nombres de nivel (los mismos de src/data/miembros.ts, que no los exporta).
+const NIVELES = ['Explorador', 'Iniciado', 'Aprendiz', 'Practicante', 'Especialista', 'Estratega', 'Mentor', 'Gran Maestro', 'Leyenda'];
+const siguiente = Math.min(yo.nivel + 1, 9);
+const meta = yo.puntos + yo.puntosParaSiguienteNivel;
+const avance = Math.round((yo.puntos / meta) * 100);
+const insignias = insigniasDelPlan(plan);
+---
+<Demo titulo="Mi perfil" destino={null}>
+  <header class="cab">
+    <Avatar nombre={yo.nombre} iniciales={yo.iniciales} tamano={80} nivel={yo.nivel} />
+    <div class="cab__textos">
+      <h1 class="cab__nombre">{yo.nombre}</h1>
+      <p class="cab__usuario">{yo.usuario}, {yo.ciudad}</p>
+      <p class="cab__rol">{yo.rol}</p>
+    </div>
+    <div class="cab__acciones">
+      <Boton variante="secundario" href={`${rutas.ajustes()}#ficha`} icono="ajustes">Editar ficha</Boton>
+    </div>
+  </header>
+
+  <section class="nivel" aria-labelledby="nivel-titulo">
+    <h2 id="nivel-titulo" class="nivel__titulo"><span class="nivel__juego">Nivel {yo.nivel}</span> {yo.nombreNivel}</h2>
+    <p class="nivel__puntos">{puntos(yo.puntos)}</p>
+    <div class="nivel__barra" role="progressbar" aria-label={`Avance hacia el nivel ${siguiente}`} aria-valuemin="0"
+      aria-valuemax={meta} aria-valuenow={yo.puntos} aria-valuetext={`${miles(yo.puntos)} de ${miles(meta)} pts`}>
+      <span style={`width:${avance}%`}></span>
+    </div>
+    <p class="nivel__meta">Faltan {puntos(yo.puntosParaSiguienteNivel)} para el nivel {siguiente}, {NIVELES[siguiente - 1]}.</p>
+  </section>
+
+  <dl class="datos">
+    <div class="dato"><dt>Puesto en el Ranking, últimos 30 días</dt><dd><a href={rutas.ranking('30d')}>{puesto(yo.puesto30d)}</a></dd></div>
+    <div class="dato"><dt>Plan</dt><dd>{yo.plan === 'anual' ? 'Anual' : 'Mensual'}</dd></div>
+  </dl>
+
+  <section class="bloque" id="insignias" aria-labelledby="insignias-titulo">
+    <h2 id="insignias-titulo" class="bloque__titulo">Insignias</h2>
+    <ul class="insignias">
+      {insignias.map((ins) => {
+        const jefe = plan.jefes.find((j) => j.id === ins.jefeId);
+        return (
+          <li class="insignia" data-desbloqueo={ins.jefeId} data-bloqueada={jefe?.estado === 'vencido' ? 'no' : 'si'}>
+            <span class="insignia__icono"><Icono nombre="escudo" tamano={24} /></span>
+            <span class="insignia__textos">
+              <span class="insignia__titulo">{ins.titulo}</span>
+              <span class="insignia__detalle insignia__ganada">{ins.detalle}</span>
+              <span class="insignia__detalle insignia__pendiente">Se gana al vencer al jefe «{jefe?.nombre}». <a href={rutas.jefe(jefe?.semana)}>Ir al jefe</a></span>
+            </span>
+          </li>
+        );
+      })}
+    </ul>
+  </section>
+
+  <section class="bloque" aria-labelledby="ficha-titulo">
+    <h2 id="ficha-titulo" class="bloque__titulo">Tu ficha en el Radar</h2>
+    <p class="etq">Ofreces</p>
+    <ul class="chips">{yo.ofrece.map((o) => <li><Chip>{o}</Chip></li>)}</ul>
+    <p class="etq">Buscas</p>
+    <ul class="chips">{yo.busca.map((o) => <li><Chip>{o}</Chip></li>)}</ul>
+  </section>
+
+  <nav class="mas" aria-label="Tu cuenta">
+    <Boton variante="fantasma" href={rutas.ajustes()} icono="ajustes">Ajustes de la cuenta</Boton>
+    <Boton variante="fantasma" href={rutas.wrapped()} icono="corona">Wrapped 2026</Boton>
+  </nav>
+  <ProyeccionJefes />
+</Demo>
+<style>
+  .cab { display: flex; flex-wrap: wrap; gap: var(--e-4); align-items: center; margin-bottom: var(--e-6); }
+  .cab__textos { display: grid; gap: var(--e-1); min-width: 0; flex: 1 1 14rem; }
+  .cab__nombre { font-size: var(--texto-2xl); font-stretch: 118%; font-weight: 800; overflow-wrap: anywhere; }
+  .cab__usuario { color: var(--texto-2); font-size: var(--texto-sm); }
+  .cab__rol { color: var(--texto-1); }
+  .cab__acciones { flex-basis: 100%; }
+  .nivel {
+    display: grid; gap: var(--e-2); padding: var(--e-5); margin-bottom: var(--e-4);
+    border: 1px solid var(--oro-borde); border-radius: var(--r-tarjeta); background: var(--superficie-1);
+  }
+  .nivel__titulo { font: 600 var(--texto-lg) / 1.4 var(--fuente-ui); display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--e-3); }
+  .nivel__juego { font: 400 0.875rem / 1.6 var(--fuente-juego); color: var(--oro); }
+  .nivel__puntos { font-size: var(--texto-2xl); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .nivel__barra { height: 10px; border-radius: var(--r-total); background: var(--superficie-3); overflow: hidden; }
+  .nivel__barra span { display: block; height: 100%; background: var(--oro); border-radius: inherit; }
+  .nivel__meta { color: var(--texto-1); font-size: var(--texto-sm); }
+  .datos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-4); margin: 0 0 var(--e-8); }
+  .dato { padding: var(--e-4); border: 1px solid var(--linea); border-radius: var(--r-tarjeta); background: var(--superficie-1); min-width: 0; }
+  .dato dt { font-size: var(--texto-xs); color: var(--texto-2); }
+  .dato dd { margin: var(--e-1) 0 0; font-size: var(--texto-lg); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .bloque { margin-bottom: var(--e-8); }
+  .bloque__titulo { font-size: var(--texto-lg); margin-bottom: var(--e-3); }
+  .insignias { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid var(--linea); }
+  .insignia { display: flex; gap: var(--e-3); align-items: center; padding: var(--e-3) 0; border-bottom: 1px solid var(--linea); }
+  .insignia__icono {
+    display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: var(--r-control);
+    background: var(--oro-suave); color: var(--oro); border: 1px solid var(--oro-borde);
+  }
+  .insignia[data-bloqueada='si'] .insignia__icono { background: var(--superficie-2); color: var(--texto-2); border-color: var(--linea); }
+  .insignia__textos { display: grid; gap: 2px; min-width: 0; }
+  .insignia__titulo { font-weight: 600; }
+  .insignia__detalle { font-size: var(--texto-sm); color: var(--texto-1); }
+  .insignia[data-bloqueada='si'] .insignia__ganada, .insignia[data-bloqueada='no'] .insignia__pendiente { display: none; }
+  .etq { font-size: var(--texto-sm); color: var(--texto-2); margin: var(--e-3) 0 var(--e-2); }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--e-2); list-style: none; margin: 0; padding: 0; }
+  .mas { display: flex; flex-wrap: wrap; gap: var(--e-2); border-top: 1px solid var(--linea); padding-top: var(--e-4); }
+  @media (min-width: 640px) { .cab__acciones { flex-basis: auto; } }
+</style>

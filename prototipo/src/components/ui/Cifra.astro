@@ -1,0 +1,15 @@
+---
+/** Una cifra con su etiqueta y su periodo pegado (regla 8). No es una cifra gigante decorativa. */
+interface Props { valor: string; etiqueta: string; periodo?: string | undefined; class?: string | undefined }
+const { valor, etiqueta, periodo, class: clase } = Astro.props;
+---
+<p class:list={['cifra-bloque', clase]}>
+  <span class="cifra-bloque__valor cifra">{valor}</span>
+  <span class="cifra-bloque__etiqueta">{etiqueta}{periodo && <span class="cifra-bloque__periodo">, {periodo}</span>}</span>
+</p>
+<style>
+  .cifra-bloque { display: grid; gap: 2px; min-width: 0; }
+  .cifra-bloque__valor { font-size: var(--texto-xl); font-weight: 600; line-height: 1.2; color: var(--texto-0); white-space: nowrap; }
+  .cifra-bloque__etiqueta { font-size: var(--texto-sm); color: var(--texto-1); }
+  .cifra-bloque__periodo { color: var(--texto-2); }
+</style>

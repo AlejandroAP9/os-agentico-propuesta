@@ -1,0 +1,88 @@
+---
+/**
+ * Detalle de un beneficio (segundo y último nivel, P34). Lo bloqueado no muestra la acción: dice qué falta y lleva
+ * a donde se consigue. La plantilla de propuesta se abre al vencer al jefe (proyeccion.ts). Opus · pantallas C.
+ */
+import Demo from '../../../../layouts/Demo.astro';
+import Encabezado from '../../../../components/ui/Encabezado.astro';
+import Boton from '../../../../components/ui/Boton.astro';
+import Icono from '../../../../components/ui/Icono.astro';
+import ProyeccionJefes from '../../../../components/roadmap/ProyeccionJefes.astro';
+import { beneficios, plan, yo } from '../../../../data/catalogo';
+import { IDS, rutas, type VistaBeneficios } from '../../../../domain/manifiesto';
+import { fechaCorta } from '../../../../domain/formato';
+import type { Beneficio } from '../../../../domain/contratos';
+
+export function getStaticPaths() {
+  return beneficios.map((b) => ({ params: { id: b.id }, props: { b } }));
+}
+const { b } = Astro.props as { b: Beneficio };
+const VISTA: Record<Beneficio['tipo'], VistaBeneficios> = { convenio: 'convenios', app: 'apps', plantilla: 'plantillas' };
+const NOMBRE: Record<Beneficio['tipo'], string> = { convenio: 'Convenios', app: 'Apps', plantilla: 'Plantillas' };
+const jefe = plan.jefes.find((j) => j.id === IDS.jefe);
+const porJefe = b.requiere === 'jefe-vencido';
+const porPlan = b.requiere === 'anual' && yo.plan !== 'anual';
+const volver = { ruta: rutas.beneficios(VISTA[b.tipo]), texto: NOMBRE[b.tipo] };
+---
+<Demo titulo={b.titulo} destino={null} volver={volver} ancho="lectura">
+  <a class="volver" href={volver.ruta}><Icono nombre="anterior" tamano={16} />Beneficios: {volver.texto}</a>
+  <Encabezado titulo={b.titulo} descripcion={b.descripcion} />
+
+  <dl class="datos">
+    <div><dt>Qué obtienes</dt><dd>{b.oferta}</dd></div>
+    <div><dt>Datos actualizados</dt><dd>{fechaCorta(b.actualizado)}</dd></div>
+  </dl>
+
+  {porPlan ? (
+    <div class="candado">
+      <Icono nombre="candado" tamano={20} />
+      <p>Este beneficio es del plan anual. Tu plan es mensual: puedes cambiar de plan desde tu cuenta.</p>
+    </div>
+  ) : porJefe ? (
+    <div class="desbloqueo" data-desbloqueo={jefe?.id} data-bloqueada={jefe?.estado === 'vencido' ? 'no' : 'si'}>
+      <div class="desbloqueo__no candado">
+        <Icono nombre="candado" tamano={20} />
+        <div class="candado__texto">
+          <p>Se abre al vencer al jefe «{jefe?.nombre}» de la semana {jefe?.semana}. Te falta la reunión hecha.</p>
+          <Boton variante="secundario" href={rutas.jefe(jefe?.semana)} icono="espada">Ir al jefe</Boton>
+        </div>
+      </div>
+      <div class="desbloqueo__si accion">
+        <p class="ganado"><Icono nombre="check" tamano={16} />Lo ganaste al vencer al jefe «{jefe?.nombre}».</p>
+        <Boton variante="principal" data-accion-demo icono="abajo">Descargar plantilla</Boton>
+      </div>
+    </div>
+  ) : (
+    <div class="accion"><Boton variante="principal" data-accion-demo>{b.tipo === 'convenio' ? 'Obtener el código' : b.tipo === 'app' ? 'Abrir la app' : 'Descargar plantilla'}</Boton></div>
+  )}
+  <p class="aviso" data-region="aviso" role="status"></p>
+  <ProyeccionJefes />
+</Demo>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-accion-demo]').forEach((boton) => {
+    boton.addEventListener('click', () => {
+      const aviso = document.querySelector<HTMLElement>('[data-region="aviso"]');
+      if (aviso) aviso.textContent = 'Es una demostración: aquí se abriría el beneficio real.';
+    });
+  });
+</script>
+<style>
+  .volver {
+    display: inline-flex; align-items: center; gap: var(--e-2); min-height: var(--tactil); margin-bottom: var(--e-3);
+    font-size: var(--texto-sm); font-weight: 500; color: var(--texto-1); text-decoration: none;
+  }
+  .datos { display: grid; gap: var(--e-3); margin: 0 0 var(--e-6); padding: var(--e-4) 0; border-block: 1px solid var(--linea); }
+  .datos dt { font-size: var(--texto-xs); color: var(--texto-2); }
+  .datos dd { margin: 2px 0 0; color: var(--texto-0); }
+  .candado {
+    display: flex; gap: var(--e-3); align-items: flex-start; padding: var(--e-4); border-radius: var(--r-control);
+    background: var(--superficie-1); border: 1px solid var(--linea-fuerte); color: var(--texto-1);
+  }
+  .candado > :global(svg) { flex: none; color: var(--texto-2); margin-top: 2px; }
+  .candado__texto { display: grid; gap: var(--e-3); justify-items: start; }
+  .accion { display: grid; gap: var(--e-3); justify-items: start; }
+  .ganado { display: inline-flex; gap: var(--e-2); align-items: center; color: var(--oro); }
+  .desbloqueo[data-bloqueada='si'] .desbloqueo__si, .desbloqueo[data-bloqueada='no'] .desbloqueo__no { display: none; }
+  .aviso { margin-top: var(--e-3); color: var(--texto-1); font-size: var(--texto-sm); }
+  .aviso:empty { display: none; }
+</style>

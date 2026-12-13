@@ -1,0 +1,35 @@
+---
+/** <dialog> accesible con su título. La lógica de foco es de src/interactions/dialogo.ts (Sol). */
+import type { HTMLAttributes } from 'astro/types';
+interface Props extends HTMLAttributes<'dialog'> { id: string; titulo: string }
+const { id, titulo, class: clase, ...resto } = Astro.props;
+const idTitulo = `${id}-titulo`;
+---
+<dialog id={id} class:list={['dialogo', clase]} aria-labelledby={idTitulo} {...resto}>
+  <div class="dialogo__caja">
+    <h2 class="dialogo__titulo" id={idTitulo}>{titulo}</h2>
+    <div class="dialogo__cuerpo"><slot /></div>
+    {Astro.slots.has('acciones') && <div class="dialogo__acciones"><slot name="acciones" /></div>}
+  </div>
+</dialog>
+<style>
+  .dialogo {
+    width: min(100% - 2 * var(--margen-pantalla), 30rem);
+    max-height: min(100dvh - 2 * var(--e-6), 40rem);
+    padding: 0;
+    border: 1px solid var(--linea-fuerte);
+    border-radius: var(--r-modal);
+    background: var(--superficie-2);
+    color: var(--texto-0);
+    box-shadow: var(--sombra-2);
+  }
+  .dialogo::backdrop { background: rgb(5 7 6 / 0.72); }
+  .dialogo__caja { display: grid; gap: var(--e-4); padding: var(--e-6); }
+  .dialogo__titulo { font-size: var(--texto-xl); }
+  .dialogo__cuerpo { color: var(--texto-1); display: grid; gap: var(--e-3); }
+  .dialogo__acciones { display: flex; flex-wrap: wrap-reverse; justify-content: flex-end; gap: var(--e-2); margin-top: var(--e-2); }
+  @media (max-width: 480px) {
+    .dialogo__acciones { display: grid; grid-template-columns: 1fr; }
+    .dialogo__acciones > :global(*) { width: 100%; }
+  }
+</style>

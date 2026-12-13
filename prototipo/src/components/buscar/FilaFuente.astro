@@ -1,0 +1,73 @@
+---
+/**
+ * Fila de una fuente (clase, video, post o comentario). Toda la fila se toca (enlace estirado); lo que va en el
+ * slot «final» queda por encima y se puede tocar aparte. Dueño: Opus · pantallas B.
+ */
+import type { Fuente } from '../../domain/contratos';
+import Icono from '../ui/Icono.astro';
+import { extractoDe, ICONO_TIPO, metaFuente } from './fuentes';
+
+interface Props {
+  fuente: Fuente;
+  href: string;
+  /** Muestra el extracto (dos líneas como máximo en celular). */
+  extracto?: boolean;
+  conAutor?: boolean;
+  /** Nivel del título si la lista va bajo un encabezado; por defecto es texto de la fila. */
+  nivel?: 3 | 4;
+  [atributo: string]: unknown;
+}
+const { fuente, href, extracto = true, conAutor = true, nivel, ...resto } = Astro.props;
+const Titulo = nivel ? (`h${nivel}` as 'h3' | 'h4') : 'p';
+---
+<li class="ff" data-tipo={fuente.tipo} {...resto}>
+  <span class="ff__icono"><Icono nombre={ICONO_TIPO[fuente.tipo]} tamano={20} /></span>
+  <div class="ff__texto">
+    <Titulo class="ff__titulo"><a class="ff__enlace" href={href}>{fuente.titulo}</a></Titulo>
+    <p class="ff__meta">{metaFuente(fuente, { conAutor })}</p>
+    {extracto && <p class="ff__extracto">{extractoDe(fuente)}</p>}
+  </div>
+  {Astro.slots.has('final') && <div class="ff__final"><slot name="final" /></div>}
+</li>
+
+<style>
+  .ff {
+    position: relative;
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    gap: var(--e-3);
+    align-items: start;
+    padding: var(--e-3) var(--e-2);
+    border-radius: var(--r-control);
+    list-style: none;
+  }
+  .ff[hidden] { display: none; }
+  .ff + :global(.ff) { box-shadow: inset 0 1px 0 var(--linea); border-radius: 0; }
+  .ff:hover { background: var(--superficie-2); }
+  .ff__icono {
+    display: grid; place-items: center; width: 40px; height: 40px;
+    border-radius: var(--r-control); background: var(--superficie-2); color: var(--texto-1);
+  }
+  .ff__texto { min-width: 0; display: grid; gap: 2px; }
+  .ff__titulo {
+    margin: 0; font: 600 var(--texto-md) / 1.35 var(--fuente-ui); letter-spacing: 0; font-stretch: 100%;
+    overflow-wrap: anywhere;
+  }
+  .ff__enlace { color: var(--texto-0); text-decoration: none; }
+  .ff__enlace::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+  .ff__enlace:focus-visible { box-shadow: none; outline: none; }
+  .ff:has(.ff__enlace:focus-visible) { outline: 2px solid var(--verde); outline-offset: 2px; border-radius: var(--r-control); }
+  @media (forced-colors: active) {
+    .ff:has(.ff__enlace:focus-visible) { outline-color: Highlight; }
+    .ff__enlace:focus-visible { outline: 2px solid Highlight; }
+  }
+  .ff__meta { font-size: var(--texto-xs); color: var(--texto-2); }
+  .ff__extracto {
+    color: var(--texto-1); font-size: var(--texto-sm);
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .ff__final { position: relative; z-index: 1; align-self: center; }
+  @media (min-width: 900px) {
+    .ff__extracto { -webkit-line-clamp: 3; }
+  }
+</style>

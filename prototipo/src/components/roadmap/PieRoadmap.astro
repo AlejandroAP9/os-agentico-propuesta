@@ -1,0 +1,57 @@
+---
+/**
+ * Pie del Roadmap: historial y «Regenerar plan» aparte, con un diálogo que dice qué se pierde (P32).
+ * El diálogo usa montarDialogo (Sol). En la demo no se regenera nada: se avisa en vez de fingirlo.
+ */
+import type { Plan } from '../../domain/contratos';
+import { rutas } from '../../domain/manifiesto';
+import Boton from '../ui/Boton.astro';
+import Dialogo from '../ui/Dialogo.astro';
+import { xp } from '../../domain/formato';
+
+interface Props { plan: Plan; semana: number }
+const { plan, semana } = Astro.props;
+const hechas = plan.misiones.filter((m) => m.estado === 'hecha').length;
+const pasos = plan.misiones.flatMap((m) => m.pasos).filter((p) => p.hecho).length;
+const xpPlan = plan.misiones.filter((m) => m.estado === 'hecha').reduce((t, m) => t + m.xp, 0);
+const golpes = plan.jefes.filter((j) => j.semana === plan.semanaActual).flatMap((j) => j.golpes).filter((g) => g.estado === 'dado').length;
+---
+<footer class="pie" data-isla="regenerar">
+  <Boton variante="fantasma" href={rutas.roadmap({ semana, vista: 'historial' })} icono="resumen">Historial de planes</Boton>
+  <Boton variante="fantasma" icono="reintentar" data-action="abrir-regenerar" aria-haspopup="dialog">Regenerar plan</Boton>
+  <p class="pie__aviso" data-region="aviso" role="status"></p>
+  <Dialogo id="regenerar" titulo="¿Regenerar el plan?" aria-describedby="regenerar-desc">
+    <p id="regenerar-desc">BenjaBot arma un plan nuevo de 4 semanas desde tu ficha. El plan actual pasa al historial y su avance no sigue.</p>
+    <p><strong>Pierdes el avance de este plan:</strong> <span data-proy="misiones-hechas">{hechas}</span> misiones hechas, <span data-proy="pasos-hechos">{pasos}</span> pasos marcados y <span data-proy="golpes-semana">{golpes}</span> golpes al jefe de esta semana, con sus notas.</p>
+    <p><strong>Conservas:</strong> tu XP (<span data-proy="xp-plan">{xp(xpPlan)}</span> en este plan), tus insignias y este plan en el historial.</p>
+    <Fragment slot="acciones">
+      <Boton variante="secundario" data-action="cancelar" autofocus>Mantener mi plan</Boton>
+      <Boton variante="secundario" data-action="confirmar-regenerar">Regenerar plan</Boton>
+    </Fragment>
+  </Dialogo>
+</footer>
+<script>
+  import { montarDialogo } from '../../interactions/dialogo';
+  document.querySelectorAll<HTMLElement>('[data-isla="regenerar"]').forEach((raiz) => {
+    const dialogo = raiz.querySelector<HTMLDialogElement>('dialog');
+    const abrir = raiz.querySelector<HTMLElement>('[data-action="abrir-regenerar"]');
+    const confirmar = raiz.querySelector<HTMLElement>('[data-action="confirmar-regenerar"]');
+    const aviso = raiz.querySelector<HTMLElement>('[data-region="aviso"]');
+    if (!dialogo || !abrir) return;
+    const d = montarDialogo(dialogo);
+    abrir.addEventListener('click', () => d.abrir(abrir));
+    confirmar?.addEventListener('click', () => {
+      d.cerrar();
+      if (aviso) aviso.textContent = 'En esta demo el plan no se regenera: tu avance sigue igual.';
+    });
+    raiz.dataset['montado'] = 'true';
+  });
+</script>
+<style>
+  .pie {
+    display: flex; flex-wrap: wrap; gap: var(--e-2) var(--e-4); align-items: center; justify-content: space-between;
+    padding-top: var(--e-4); border-top: 1px solid var(--linea);
+  }
+  .pie__aviso { flex-basis: 100%; font-size: var(--texto-sm); color: var(--texto-1); }
+  .pie__aviso:empty { display: none; }
+</style>

@@ -1,0 +1,44 @@
+---
+/** Una capa de contención. Dentro van filas y divisores, nunca otra Tarjeta. */
+import type { HTMLAttributes } from 'astro/types';
+interface Props extends HTMLAttributes<'section'> {
+  como?: 'section' | 'article' | 'div' | undefined;
+  titulo?: string | undefined;
+  nivel?: 2 | 3 | undefined;
+}
+const { como: Etiqueta = 'section', titulo, nivel = 2, class: clase, ...resto } = Astro.props;
+const Titulo = `h${nivel}` as 'h2' | 'h3';
+const conCabecera = Boolean(titulo) || Astro.slots.has('acciones');
+---
+<Etiqueta class:list={['tarjeta', clase]} {...resto}>
+  {conCabecera && (
+    <header class="tarjeta__cabecera">
+      {titulo && <Titulo class="tarjeta__titulo">{titulo}</Titulo>}
+      {Astro.slots.has('acciones') && <div class="tarjeta__acciones"><slot name="acciones" /></div>}
+    </header>
+  )}
+  <div class="tarjeta__cuerpo"><slot /></div>
+</Etiqueta>
+<style>
+  .tarjeta {
+    background: var(--superficie-1);
+    border: 1px solid var(--linea);
+    border-radius: var(--r-tarjeta);
+    padding: var(--e-4);
+    min-width: 0;
+  }
+  .tarjeta__cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--e-3);
+    min-height: 32px;
+    margin-bottom: var(--e-3);
+  }
+  .tarjeta__titulo { font-size: var(--texto-lg); font-stretch: 112%; font-weight: 700; min-width: 0; }
+  .tarjeta__acciones { display: flex; align-items: center; gap: var(--e-2); flex: none; }
+  .tarjeta__cuerpo { min-width: 0; }
+  @media (min-width: 900px) {
+    .tarjeta { padding: var(--e-5); }
+  }
+</style>

@@ -1,0 +1,88 @@
+---
+/**
+ * Hoy cuando hay una sesión en curso: la sesión que ya empezó sube al primer lugar, con su hora de término y «Entrar».
+ * Opus · pantallas A. Es el único aviso de en vivo en Hoy (por eso Demo va con sinFranjaEnVivo).
+ */
+import Tarjeta from '../ui/Tarjeta.astro';
+import Boton from '../ui/Boton.astro';
+import { sesiones } from '../../data/catalogo';
+import { rutas } from '../../domain/manifiesto';
+import { enVivoCon } from './sesiones';
+import { hora } from '../../domain/formato';
+
+// La sesión en curso con el reloj normal.
+const vivo = enVivoCon(sesiones, 'normal')[0];
+---
+{vivo && (
+  <Tarjeta class="vivo" aria-labelledby="vivo-titulo">
+    <div class="vivo__fila">
+      <div class="vivo__textos">
+        <p class="vivo__estado">
+          <span class="vivo__punto" aria-hidden="true"></span>
+          En vivo ahora
+        </p>
+        <h2 id="vivo-titulo" class="vivo__titulo">{vivo.titulo}</h2>
+        <p class="vivo__detalle">
+          Empezó a las {hora(vivo.inicio)} y termina a las {hora(vivo.fin)}. Con {vivo.anfitrion}. {vivo.descripcion}
+        </p>
+      </div>
+      <Boton
+        variante="principal"
+        href={rutas.sesion(vivo.id)}
+        icono="en-vivo"
+        class="vivo__entrar"
+        data-action="abrir-sesion"
+      >
+        Entrar
+      </Boton>
+    </div>
+  </Tarjeta>
+)}
+
+<style>
+  .vivo {
+    border-color: var(--verde-borde);
+  }
+  .vivo__fila {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--e-4);
+  }
+  .vivo__textos {
+    display: grid;
+    gap: var(--e-1);
+    flex: 1 1 18rem;
+    min-width: 0;
+  }
+  .vivo__estado {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--e-2);
+    color: var(--texto-0);
+    font-size: var(--texto-sm);
+    font-weight: 600;
+  }
+  .vivo__punto {
+    width: 8px;
+    height: 8px;
+    border-radius: var(--r-total);
+    background: var(--en-vivo);
+  }
+  .vivo__titulo {
+    font-size: var(--texto-xl);
+  }
+  .vivo__detalle {
+    color: var(--texto-1);
+    max-width: var(--medida);
+  }
+  .vivo :global(.vivo__entrar) {
+    min-width: 10rem;
+  }
+  @media (max-width: 479px) {
+    .vivo :global(.vivo__entrar) {
+      width: 100%;
+    }
+  }
+</style>

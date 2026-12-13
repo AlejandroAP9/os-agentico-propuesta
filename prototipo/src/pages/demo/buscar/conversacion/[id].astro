@@ -1,0 +1,485 @@
+---
+/**
+ * Conversación con BenjaBot. La isla de conversación controla el envío y la recepción de turnos.
+ * Estáticas desde `conversaciones` y además `nueva` (la que abre «Preguntarle a BenjaBot» desde Buscar).
+ * El historial del catálogo viene en el HTML; los turnos nuevos los agrega la isla con la plantilla «turno».
+ * Escenarios ia-40s, ia-corte e ia-falla: la isla usa las regiones espera, error, aviso, detener, reintentar y ejemplo.
+ */
+import type { Conversacion, Turno } from '../../../../domain/contratos';
+import Demo from '../../../../layouts/Demo.astro';
+import Icono from '../../../../components/ui/Icono.astro';
+import EsperaIA from '../../../../components/ui/EsperaIA.astro';
+import IconoValoracion from '../../../../components/buscar/IconoValoracion.astro';
+import { conversaciones, fuente } from '../../../../data/catalogo';
+import { IDS, rutas } from '../../../../domain/manifiesto';
+import { fechaHora, relativo } from '../../../../domain/formato';
+import { ICONO_TIPO, mascara, tipoYDuracion } from '../../../../components/buscar/fuentes';
+
+export function getStaticPaths() {
+  return [
+    ...conversaciones.map((c) => ({ params: { id: c.id }, props: { conv: c as Conversacion | undefined } })),
+    { params: { id: 'nueva' }, props: { conv: undefined as Conversacion | undefined } },
+  ];
+}
+
+const { conv } = Astro.props;
+const id = conv?.id ?? 'nueva';
+const titulo = conv?.titulo ?? 'Nueva conversación';
+
+// Cada turno de la persona con la respuesta de BenjaBot que le sigue: la misma forma que la plantilla de la isla.
+const pares: { pregunta: Turno; respuesta?: Turno }[] = [];
+for (const t of conv?.turnos ?? []) {
+  if (t.rol === 'persona') pares.push({ pregunta: t });
+  else if (pares.length && !pares[pares.length - 1]!.respuesta) pares[pares.length - 1]!.respuesta = t;
+}
+
+const recientes = [...conversaciones]
+  .sort((a, b) => Number(b.fijada) - Number(a.fijada) || b.actualizada.localeCompare(a.actualizada));
+
+const modelos = [
+  { id: 'opus-5.5', nombre: 'Opus 5.5', detalle: 'Equilibrado. El de siempre.' },
+  { id: 'fable-5.2', nombre: 'Fable 5.2', detalle: 'Más cuidadoso, tarda un poco más.' },
+  { id: 'gpt-6.2-astra', nombre: 'GPT-6.2 Astra', detalle: 'Otra mirada sobre las mismas fuentes.' },
+];
+const modeloActual = modelos.find((m) => conv?.turnos.some((t) => t.modelo === m.nombre)) ?? modelos[0]!;
+
+const ejemplos = [
+  '¿Cómo abro una conversación con un prospecto sin sonar a vendedor?',
+  '¿Qué pruebo antes de mostrar un agente de voz?',
+  '¿Qué debe decir una propuesta después de la primera reunión?',
+];
+
+const estilo = [
+  `--i-error: ${mascara('error')}`,
+  `--i-fuente: ${mascara('post')}`,
+  `--i-post: ${mascara('post')}`,
+  `--i-comentario: ${mascara('comentario')}`,
+  `--i-clase: ${mascara('clase')}`,
+  `--i-video: ${mascara('video')}`,
+].join('; ');
+---
+<Demo titulo={titulo} destino="buscar" volver={{ ruta: rutas.buscar(), texto: 'Buscar' }}>
+  <div class="pagina">
+    <nav class="otras" aria-labelledby="otras-titulo">
+      <div class="otras__cabecera">
+        <h2 id="otras-titulo" class="otras__titulo">Tus conversaciones</h2>
+        <a class="otras__nueva" href={rutas.conversacion('nueva')} aria-current={id === 'nueva' ? 'page' : undefined}>
+          <Icono nombre="mas" tamano={16} />Nueva
+        </a>
+      </div>
+      <ul class="otras__lista">
+        {recientes.map((c) => (
+          <li>
+            <a class="otra" href={rutas.conversacion(c.id)} aria-current={c.id === id ? 'page' : undefined}>
+              <span class="otra__titulo">{c.titulo}</span>
+              <span class="otra__meta">{relativo(c.actualizada)}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="conv" data-isla="conversacion" data-conversacion={id} style={estilo}>
+      <header class="conv__cabecera">
+        <div class="conv__encabezado">
+          <h1 class="conv__titulo">{titulo}</h1>
+          <p class="conv__meta">
+            {conv ? <>Con BenjaBot, actualizada el <time datetime={conv.actualizada}>{fechaHora(conv.actualizada)}</time></> : 'Con BenjaBot'}
+          </p>
+        </div>
+        <details class="modelo">
+          <summary class="modelo__resumen">
+            <Icono nombre="ajustes" tamano={20} />
+            <span class="modelo__actual" data-modelo-actual>{modeloActual.nombre}</span>
+            <span class="solo-lectores">: modelo de esta conversación. Cambiar</span>
+          </summary>
+          <fieldset class="modelo__opciones">
+            <legend class="modelo__leyenda">Modelo para tus próximas preguntas</legend>
+            {modelos.map((m) => (
+              <label class="modelo__opcion">
+                <input type="radio" name="modelo" value={m.nombre} checked={m.id === modeloActual.id} />
+                <span><span class="modelo__nombre">{m.nombre}</span><span class="modelo__detalle">{m.detalle}</span></span>
+              </label>
+            ))}
+          </fieldset>
+        </details>
+      </header>
+
+      <div class="historial" data-region="conversacion">
+        {!conv && (
+          <div class="intro">
+            <p class="intro__texto">Pregúntale por una clase, un paso de tu misión o una herramienta. Te responde con fuentes del Imperio que puedes abrir y guardar.</p>
+            <ul class="intro__ejemplos" aria-label="Preguntas de ejemplo">
+              {ejemplos.map((e) => <li><button type="button" class="ejemplo" data-ejemplo={e}>{e}</button></li>)}
+            </ul>
+          </div>
+        )}
+
+        {pares.map(({ pregunta, respuesta }) => (
+          <article class="turno" aria-label={`Pregunta: ${pregunta.texto.slice(0, 60)}`}>
+            <div class="turno__pregunta"><p class="turno__texto-pregunta">{pregunta.texto}</p></div>
+            {respuesta && (
+              <div class="turno__respuesta">
+                <p class="turno__autor">
+                  BenjaBot
+                  <span class="turno__hora">
+                    <time datetime={respuesta.fecha}>{fechaHora(respuesta.fecha)}</time>{respuesta.modelo ? `, ${respuesta.modelo}` : ''}
+                  </span>
+                </p>
+                <p class="turno__texto">{respuesta.texto}</p>
+                {respuesta.fuentes.length > 0 && (
+                  <div class="fuentes-zona">
+                    <p class="fuentes-zona__titulo">Fuentes citadas</p>
+                    <ul class="fuentes">
+                      {respuesta.fuentes.map((fid) => {
+                        const f = fuente(fid);
+                        return f && (
+                          <li class="cita" data-tipo={f.tipo}>
+                            <span class="cita__icono"><Icono nombre={ICONO_TIPO[f.tipo]} tamano={20} /></span>
+                            <a class="cita__enlace" href={rutas.fuente(f.id, { conversacion: id })}>{f.titulo}</a>
+                            <span class="cita__meta" data-region="tipo-fuente">{tipoYDuracion(f)}</span>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                )}
+                <div class="valorar" role="group" aria-label="¿Te sirvió esta respuesta?">
+                  <button type="button" class="valorar__boton" data-valorar="si" aria-pressed="false" aria-label="Me sirvió">
+                    <IconoValoracion sentido="arriba" />
+                  </button>
+                  <button type="button" class="valorar__boton" data-valorar="no" aria-pressed="false" aria-label="No me sirvió">
+                    <IconoValoracion sentido="abajo" />
+                  </button>
+                  <span class="valorar__gracias" aria-live="polite"></span>
+                </div>
+              </div>
+            )}
+          </article>
+        ))}
+
+        <template data-region="turno"><article class="turno turno--nuevo"><div class="turno__pregunta"><p class="turno__texto-pregunta" data-region="pregunta"></p></div><div class="turno__respuesta"><p class="turno__autor">BenjaBot</p><p class="turno__texto" data-region="respuesta"></p><div class="fuentes-zona"><p class="fuentes-zona__titulo">Fuentes citadas</p><ul class="fuentes" data-region="fuentes"></ul></div><div class="valorar" role="group" aria-label="¿Te sirvió esta respuesta?"><button type="button" class="valorar__boton" data-valorar="si" aria-pressed="false" aria-label="Me sirvió"><IconoValoracion sentido="arriba" /></button><button type="button" class="valorar__boton" data-valorar="no" aria-pressed="false" aria-label="No me sirvió"><IconoValoracion sentido="abajo" /></button><span class="valorar__gracias" aria-live="polite"></span></div></div></article></template>
+        <template data-region="fuente"><li class="cita cita--viva"><span class="cita__icono" aria-hidden="true"></span><a class="cita__enlace" data-region="enlace" href="#"></a><span class="cita__meta" data-region="tipo-fuente"></span></li></template>
+      </div>
+
+      <EsperaIA titulo="BenjaBot está revisando clases, videos y posts" duracionTipica="unos 10 s" hidden class="conv__espera" />
+      <p class="conv__error" data-region="error" role="alert" hidden></p>
+      <div class="conv__recuperar">
+        <button type="button" class="accion" data-action="reintentar" hidden><Icono nombre="reintentar" tamano={20} />Reintentar</button>
+        <a class="accion accion--enlace" data-action="ejemplo" href={rutas.conversacion(IDS.conversacion) + '?ejemplo=1'} hidden>Ver conversación de ejemplo</a>
+      </div>
+      <p class="conv__aviso" data-region="aviso" role="status"></p>
+
+      <div class="zona-compositor">
+        <button type="button" class="ir-final" data-action="ir-final" hidden><Icono nombre="abajo" tamano={16} />Ir al final</button>
+        <form class="compositor" data-action="enviar">
+          <label for="pregunta-benjabot" class="solo-lectores">Tu pregunta para BenjaBot</label>
+          <textarea
+            id="pregunta-benjabot" class="compositor__campo" data-action="pregunta" name="pregunta" required maxlength="2000" rows="1"
+            placeholder="Pregúntale a BenjaBot" enterkeyhint="send" aria-describedby="pista-compositor"
+          ></textarea>
+          <button type="submit" class="compositor__enviar" data-action="enviar-pregunta" aria-label="Enviar pregunta">
+            <Icono nombre="enviar" tamano={20} />
+          </button>
+          <button type="button" class="compositor__detener" data-action="detener" hidden>
+            <Icono nombre="detener" tamano={20} />Detener
+          </button>
+        </form>
+        <p class="compositor__pista" id="pista-compositor">Enter envía, Shift + Enter hace un salto de línea.</p>
+      </div>
+    </div>
+  </div>
+</Demo>
+
+<script>
+  import { montarConversacion } from '../../../../interactions/conversacion';
+  import { adaptador } from '../../../../interactions/adaptador';
+  document.querySelectorAll<HTMLElement>('[data-isla="conversacion"]').forEach((el) => montarConversacion(el, adaptador));
+</script>
+
+<script>
+  import { almacenSeguro } from '../../../../domain/almacenamiento.js';
+
+  // Ajustes de presentación de la conversación.
+  const sesion = almacenSeguro('sessionStorage');
+  const raiz = document.querySelector<HTMLElement>('[data-isla="conversacion"]');
+  const campo = raiz?.querySelector<HTMLTextAreaElement>('[data-action="pregunta"]');
+  const form = raiz?.querySelector<HTMLFormElement>('[data-action="enviar"]');
+
+  if (raiz && campo && form) {
+    // El campo crece con el texto hasta seis líneas.
+    const ajustar = () => {
+      campo.style.height = 'auto';
+      campo.style.height = `${Math.min(campo.scrollHeight, 168)}px`;
+    };
+    campo.addEventListener('input', ajustar);
+    form.addEventListener('submit', () => setTimeout(ajustar));
+
+    // En escritorio, Enter envía y Shift + Enter hace un salto de línea.
+    campo.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(pointer: fine)').matches) {
+        e.preventDefault();
+        form.requestSubmit();
+      }
+    });
+
+    // Preguntas de ejemplo de una conversación nueva: llenan el campo, no envían solas.
+    raiz.addEventListener('click', (e) => {
+      const boton = (e.target as Element).closest<HTMLButtonElement>('[data-ejemplo]');
+      if (boton) {
+        campo.value = boton.dataset['ejemplo'] ?? '';
+        ajustar();
+        campo.focus();
+      }
+      // Valoración: una de las dos, con nombre accesible y aria-pressed.
+      const valorar = (e.target as Element).closest<HTMLButtonElement>('[data-valorar]');
+      if (valorar) {
+        const grupo = valorar.closest('.valorar');
+        const activo = valorar.getAttribute('aria-pressed') !== 'true';
+        grupo?.querySelectorAll('[data-valorar]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+        valorar.setAttribute('aria-pressed', String(activo));
+        const gracias = grupo?.querySelector('.valorar__gracias');
+        if (gracias) gracias.textContent = activo ? 'Gracias, lo tomamos en cuenta.' : '';
+      }
+    });
+
+    // Modelo: un ajuste de la conversación, recordado en esta pestaña.
+    const clave = `osa:modelo:${raiz.dataset['conversacion']}`;
+    const actual = raiz.querySelector('[data-modelo-actual]');
+    const modelos = raiz.querySelectorAll<HTMLInputElement>('input[name="modelo"]');
+    const preferencia = sesion.getItem(clave);
+    const guardado = [...modelos].some((modelo) => modelo.value === preferencia) ? preferencia : null;
+    modelos.forEach((r) => {
+      if (guardado) r.checked = r.value === guardado;
+      if (r.checked && actual) actual.textContent = r.value;
+      r.addEventListener('change', () => {
+        if (!r.checked) return;
+        sesion.setItem(clave, r.value);
+        if (actual) actual.textContent = r.value;
+        r.closest('details')?.removeAttribute('open');
+      });
+    });
+
+    // Teclado en celular: el compositor se apoya sobre el teclado y no queda tapado (ni por la barra inferior).
+    const vv = window.visualViewport;
+    if (vv) {
+      const medir = () => {
+        const tapado = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+        document.documentElement.style.setProperty('--teclado', `${Math.round(tapado)}px`);
+        document.documentElement.toggleAttribute('data-teclado', tapado > 80);
+      };
+      vv.addEventListener('resize', medir);
+      vv.addEventListener('scroll', medir);
+      medir();
+    }
+  }
+</script>
+
+<style>
+  .pagina { display: grid; gap: var(--e-8); }
+  .otras { display: none; }
+
+  .conv {
+    min-width: 0; display: flex; flex-direction: column; gap: var(--e-4);
+    /* Alto mínimo de la vista para que el compositor quede abajo aunque haya pocos mensajes. */
+    min-height: calc(100dvh - var(--cabecera) - var(--barra-inferior) - env(safe-area-inset-bottom, 0px) - var(--e-6) - var(--e-8));
+  }
+
+  .conv__cabecera { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--e-3); }
+  .conv__encabezado { min-width: 0; display: grid; gap: var(--e-1); }
+  .conv__titulo { font-size: var(--texto-xl); overflow-wrap: anywhere; }
+  .conv__meta { font-size: var(--texto-xs); color: var(--texto-2); }
+
+  /* Selector de modelo: ajuste discreto, no protagonista. */
+  .modelo { position: relative; flex: none; }
+  .modelo__resumen {
+    display: inline-flex; align-items: center; gap: var(--e-2); min-height: var(--tactil); padding: 0 var(--e-3);
+    border-radius: var(--r-control); color: var(--texto-1); font-size: var(--texto-sm); cursor: pointer;
+    list-style: none; white-space: nowrap;
+  }
+  .modelo__resumen::-webkit-details-marker { display: none; }
+  .modelo__resumen:hover, .modelo[open] .modelo__resumen { background: var(--superficie-2); color: var(--texto-0); }
+  .modelo__opciones {
+    position: absolute; inset-inline-end: 0; top: calc(100% + var(--e-1)); z-index: 5; width: min(300px, 80vw);
+    margin: 0; padding: var(--e-2); border: 1px solid var(--linea-fuerte); border-radius: var(--r-tarjeta);
+    background: var(--superficie-2); box-shadow: var(--sombra-2); display: grid;
+  }
+  .modelo__leyenda { float: left; width: 100%; padding: var(--e-2) var(--e-2) var(--e-1); font-size: var(--texto-xs); color: var(--texto-2); }
+  .modelo__opcion {
+    display: grid; grid-template-columns: 20px 1fr; gap: var(--e-3); align-items: start; padding: var(--e-3) var(--e-2);
+    border-radius: var(--r-control); cursor: pointer;
+  }
+  .modelo__opcion:hover { background: var(--superficie-3); }
+  .modelo__opcion input { margin: 3px 0 0; accent-color: var(--verde); width: 16px; height: 16px; }
+  .modelo__opcion > span { display: grid; }
+  .modelo__nombre { font-weight: 500; }
+  .modelo__detalle { font-size: var(--texto-xs); color: var(--texto-2); }
+
+  /* Historial: la persona a la derecha en una burbuja; BenjaBot en el ancho completo, sin tarjeta. */
+  .historial { flex: 1; display: grid; align-content: start; gap: var(--e-8); }
+  .turno { display: grid; gap: var(--e-4); }
+  .turno__pregunta {
+    justify-self: end; max-width: min(85%, 560px); padding: var(--e-3) var(--e-4);
+    border-radius: var(--r-tarjeta) var(--r-tarjeta) var(--r-chip) var(--r-tarjeta); background: var(--superficie-2);
+  }
+  .turno__texto-pregunta { white-space: pre-line; overflow-wrap: anywhere; }
+  .turno__respuesta { display: grid; gap: var(--e-3); min-width: 0; }
+  .turno__autor { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--e-2); font-weight: 600; }
+  .turno__hora { font-weight: 400; font-size: var(--texto-xs); color: var(--texto-2); }
+  .turno__texto { white-space: pre-line; overflow-wrap: anywhere; color: var(--texto-0); max-width: var(--medida); }
+  .turno__texto:empty { display: none; }
+
+  .fuentes-zona { display: grid; gap: var(--e-1); }
+  .fuentes-zona:not(:has(.cita)) { display: none; }
+  .fuentes-zona__titulo { font-size: var(--texto-xs); color: var(--texto-2); font-weight: 500; }
+  .fuentes { list-style: none; margin: 0; padding: 0; border: 1px solid var(--linea); border-radius: var(--r-tarjeta); }
+  .cita {
+    position: relative; display: grid; grid-template-columns: 36px minmax(0, 1fr); column-gap: var(--e-3);
+    align-items: center; min-height: 56px; padding: var(--e-2) var(--e-3);
+  }
+  .cita + .cita { border-block-start: 1px solid var(--linea); }
+  .cita:hover { background: var(--superficie-2); }
+  .cita:first-child { border-start-start-radius: inherit; border-start-end-radius: inherit; }
+  .cita:last-child { border-end-start-radius: inherit; border-end-end-radius: inherit; }
+  .cita__icono {
+    grid-row: span 2; display: grid; place-items: center; width: 36px; height: 36px;
+    border-radius: var(--r-control); background: var(--superficie-2); color: var(--texto-1);
+  }
+  .cita--viva .cita__icono::before {
+    content: ''; width: 20px; height: 20px; background: currentColor;
+    -webkit-mask: var(--i-fuente) center / contain no-repeat; mask: var(--i-fuente) center / contain no-repeat;
+  }
+  .cita--viva[data-tipo='post'] { --i-fuente: var(--i-post); }
+  .cita--viva[data-tipo='comentario'] { --i-fuente: var(--i-comentario); }
+  .cita--viva[data-tipo='clase'] { --i-fuente: var(--i-clase); }
+  .cita--viva[data-tipo='video'] { --i-fuente: var(--i-video); }
+  .cita__enlace { color: var(--texto-0); font-weight: 500; text-decoration: none; overflow-wrap: anywhere; line-height: 1.35; }
+  .cita__enlace::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+  .cita__enlace:focus-visible { box-shadow: none; outline: none; }
+  .cita:has(.cita__enlace:focus-visible) { outline: 2px solid var(--verde); outline-offset: -2px; }
+  @media (forced-colors: active) {
+    .cita:has(.cita__enlace:focus-visible) { outline-color: Highlight; }
+    .cita__enlace:focus-visible { outline: 2px solid Highlight; }
+  }
+  .cita__meta { font-size: var(--texto-xs); color: var(--texto-2); }
+
+  .valorar { display: flex; align-items: center; gap: var(--e-1); margin-inline-start: calc(-1 * var(--e-2)); }
+  .valorar__boton {
+    width: var(--tactil); height: var(--tactil); display: grid; place-items: center; border: 0; border-radius: var(--r-control);
+    background: none; color: var(--texto-2); cursor: pointer;
+  }
+  .valorar__boton:hover { background: var(--superficie-2); color: var(--texto-0); }
+  .valorar__boton[aria-pressed='true'] { color: var(--verde-texto); background: var(--verde-suave); }
+  .valorar__gracias { font-size: var(--texto-xs); color: var(--texto-2); }
+  .turno--nuevo:has(.turno__texto:empty) .valorar,
+  .conv:has([data-region='espera']:not([hidden])) .turno--nuevo:last-of-type .valorar,
+  .conv:has([data-region='error']:not([hidden])) .turno--nuevo:last-of-type .valorar { display: none; }
+
+  .intro { display: grid; gap: var(--e-4); max-width: var(--medida); }
+  .historial:has(.turno) .intro { display: none; }
+  .intro__texto { color: var(--texto-1); }
+  .intro__ejemplos { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--e-2); }
+  .ejemplo {
+    width: 100%; min-height: var(--tactil); padding: var(--e-3) var(--e-4); text-align: start;
+    border: 1px solid var(--linea-fuerte); border-radius: var(--r-control); background: none; color: var(--texto-0);
+    font: 400 var(--texto-sm) / 1.4 var(--fuente-ui); cursor: pointer;
+  }
+  .ejemplo:hover { background: var(--superficie-2); }
+
+  .conv__error {
+    padding: var(--e-3) var(--e-4); border: 1px solid var(--aviso); border-radius: var(--r-control);
+    background: var(--aviso-suave); color: var(--texto-0);
+    display: grid; grid-template-columns: 20px 1fr; gap: var(--e-3);
+  }
+  .conv__error::before {
+    content: ''; width: 20px; height: 20px; margin-top: 2px; background: var(--aviso);
+    -webkit-mask: var(--i-error) center / contain no-repeat; mask: var(--i-error) center / contain no-repeat;
+  }
+  .conv__error[hidden] { display: none; }
+  .conv__recuperar { display: flex; flex-wrap: wrap; gap: var(--e-2); }
+  .conv__recuperar:not(:has(:not([hidden]))) { display: none; }
+  .accion {
+    display: inline-flex; align-items: center; gap: var(--e-2); min-height: var(--tactil); padding: 0 var(--e-4);
+    border: 1px solid var(--linea-fuerte); border-radius: var(--r-control); background: var(--superficie-2);
+    color: var(--texto-0); font: 600 var(--texto-sm) var(--fuente-ui); white-space: nowrap; cursor: pointer;
+    text-decoration: none;
+  }
+  .accion:hover { background: var(--superficie-3); }
+  .accion[hidden] { display: none; }
+  .accion--enlace { background: none; border-color: transparent; color: var(--verde-texto); }
+  .conv__aviso { font-size: var(--texto-xs); color: var(--texto-2); }
+  .conv__aviso:empty { display: none; }
+
+  /* Compositor anclado abajo: sobre la barra inferior en celular, sobre el teclado cuando se abre. */
+  .zona-compositor {
+    position: sticky; z-index: 4; bottom: calc(var(--barra-inferior) + env(safe-area-inset-bottom, 0px));
+    margin-inline: calc(-1 * var(--margen-pantalla)); padding: var(--e-2) var(--margen-pantalla) var(--e-3);
+    background: var(--fondo); border-block-start: 1px solid var(--linea);
+  }
+  :global(html[data-teclado]) .zona-compositor { bottom: var(--teclado, 0px); }
+  .compositor {
+    display: flex; align-items: flex-end; gap: var(--e-2); padding: var(--e-1);
+    border: 1px solid var(--linea-fuerte); border-radius: var(--r-tarjeta); background: var(--superficie-1);
+  }
+  .compositor:focus-within { border-color: var(--verde); }
+  .compositor__campo {
+    flex: 1; min-width: 0; min-height: 44px; max-height: 168px; resize: none; padding: 11px var(--e-3);
+    border: 0; background: none; color: var(--texto-0); font: 400 var(--texto-md) / 1.4 var(--fuente-ui); outline: none;
+  }
+  .compositor__campo::placeholder { color: var(--texto-2); opacity: 1; }
+  .compositor__enviar {
+    flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: var(--r-control);
+    background: var(--verde); color: var(--texto-sobre-accion); cursor: pointer;
+  }
+  .compositor__enviar:hover { background: var(--verde-hover); }
+  .compositor__enviar:disabled { opacity: 0.4; cursor: not-allowed; }
+  .compositor:has([data-action='detener']:not([hidden])) .compositor__enviar { display: none; }
+  .compositor__detener {
+    flex: none; display: inline-flex; align-items: center; gap: var(--e-2); min-height: 44px; padding: 0 var(--e-4);
+    border: 1px solid var(--linea-fuerte); border-radius: var(--r-control); background: var(--superficie-3);
+    color: var(--texto-0); font: 600 var(--texto-sm) var(--fuente-ui); white-space: nowrap; cursor: pointer;
+  }
+  .compositor__detener[hidden] { display: none; }
+  .compositor__pista { display: none; margin-top: var(--e-1); font-size: var(--texto-xs); color: var(--texto-2); }
+  .ir-final {
+    position: absolute; left: 50%; bottom: calc(100% + var(--e-3)); translate: -50% 0;
+    display: inline-flex; align-items: center; gap: var(--e-2); min-height: var(--tactil); padding: 0 var(--e-4);
+    border: 1px solid var(--linea-fuerte); border-radius: var(--r-total); background: var(--superficie-2);
+    color: var(--texto-0); font: 500 var(--texto-sm) var(--fuente-ui); white-space: nowrap; cursor: pointer;
+    box-shadow: var(--sombra-2);
+  }
+  .ir-final[hidden] { display: none; }
+
+  @media (min-width: 900px) {
+    .conv { min-height: calc(100dvh - var(--cabecera) - var(--e-8) - var(--e-16)); }
+    .zona-compositor { bottom: 0; margin-inline: 0; padding-inline: 0; }
+    .compositor__pista { display: block; }
+  }
+  @media (pointer: coarse) {
+    .compositor__pista { display: none; }
+  }
+
+  @media (min-width: 1100px) {
+    .pagina { grid-template-columns: 260px minmax(0, 760px); justify-content: start; gap: var(--e-10); }
+    .otras {
+      display: grid; align-content: start; gap: var(--e-2); position: sticky; top: calc(var(--cabecera) + var(--e-6));
+      align-self: start; padding-block-start: var(--e-4); max-height: calc(100dvh - var(--cabecera) - var(--e-8)); overflow: auto;
+    }
+    .otras__cabecera { display: flex; align-items: center; justify-content: space-between; gap: var(--e-2); }
+    .otras__titulo { font: 600 var(--texto-sm) var(--fuente-ui); color: var(--texto-1); letter-spacing: 0; }
+    .otras__nueva {
+      display: inline-flex; align-items: center; gap: var(--e-1); min-height: var(--tactil); padding: 0 var(--e-2);
+      color: var(--verde-texto); font: 500 var(--texto-sm) var(--fuente-ui); text-decoration: none; border-radius: var(--r-control);
+    }
+    .otras__lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+    .otra {
+      display: grid; gap: 2px; padding: var(--e-2) var(--e-3); border-radius: var(--r-control); text-decoration: none;
+      border-inline-start: 2px solid transparent;
+    }
+    .otra:hover { background: var(--superficie-2); }
+    .otra[aria-current='page'] { background: var(--superficie-2); border-inline-start-color: var(--verde); }
+    .otra__titulo { color: var(--texto-0); font-size: var(--texto-sm); font-weight: 500; }
+    .otra__meta { color: var(--texto-2); font-size: var(--texto-xs); }
+    .conv__titulo { font-size: var(--texto-2xl); }
+  }
+</style>

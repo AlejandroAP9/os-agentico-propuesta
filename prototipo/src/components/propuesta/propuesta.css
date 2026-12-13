@@ -1,0 +1,573 @@
+/*
+ * Estilos del documento para el jurado. Dueño: Opus · propuesta.
+ * Sólo usa tokens. Verde sólo para acción y estado, dorado sólo logros, sin degradados ni eyebrows.
+ */
+
+/* ---------- Marco del documento ---------- */
+
+.doc-saltar {
+  position: absolute;
+  left: var(--e-4);
+  top: -100px;
+  z-index: 100;
+  padding: var(--e-3) var(--e-4);
+  background: var(--superficie-3);
+  color: var(--texto-0);
+  border-radius: var(--r-control);
+  text-decoration: none;
+  font-weight: 600;
+}
+.doc-saltar:focus-visible {
+  top: var(--e-3);
+}
+
+.doc-cabecera {
+  position: sticky;
+  /* El panel del índice se posiciona contra la cabecera. */
+  top: 0;
+  z-index: var(--z-cabecera);
+  background: rgb(10 13 12 / 0.94);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--linea);
+  padding-top: env(safe-area-inset-top);
+}
+.doc-cabecera__fila {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e-3);
+  max-width: var(--contenedor);
+  margin: 0 auto;
+  padding: var(--e-2) var(--margen-pantalla);
+  min-height: 60px;
+}
+.doc-marca {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e-3);
+  min-height: var(--tactil);
+  color: var(--texto-0);
+  text-decoration: none;
+  min-width: 0;
+}
+.doc-marca__texto {
+  display: grid;
+  line-height: 1.15;
+  min-width: 0;
+}
+.doc-marca__nombre {
+  font-family: var(--fuente-display);
+  font-stretch: 115%;
+  font-weight: 750;
+  font-size: var(--texto-md);
+  white-space: nowrap;
+}
+.doc-marca__sub {
+  font-size: var(--texto-xs);
+  color: var(--texto-2);
+  white-space: nowrap;
+}
+.doc-cabecera__demo,
+.doc-pie__demo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e-2);
+  min-height: var(--tactil);
+  padding: 0 var(--e-3);
+  border-radius: var(--r-control);
+  border: 1px solid var(--linea-fuerte);
+  color: var(--texto-0);
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  flex: none;
+}
+.doc-cabecera__demo:hover,
+.doc-pie__demo:hover {
+  border-color: var(--verde-borde);
+  background: var(--verde-suave);
+}
+
+/* Escritorio: navegación completa, en dos grupos, que se envuelve (nunca una tira desplazable). */
+.doc-nav {
+  display: none;
+}
+.doc-nav__lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.doc-nav__enlace {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--tactil);
+  padding: 0 var(--e-3);
+  border-radius: var(--r-control);
+  color: var(--texto-1);
+  font-size: var(--texto-sm);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.doc-nav__enlace:hover {
+  background: var(--superficie-2);
+  color: var(--texto-0);
+}
+.doc-nav__enlace[aria-current='page'] {
+  background: var(--superficie-3);
+  color: var(--texto-0);
+  box-shadow: inset 0 -2px 0 var(--verde);
+}
+.doc-nav__n {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--r-total);
+  border: 1px solid var(--linea-fuerte);
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--texto-0);
+  flex: none;
+}
+[aria-current='page'] > .doc-nav__n {
+  border-color: var(--verde-borde);
+}
+.doc-cabecera__demo,
+.doc-ademas {
+  display: none;
+}
+
+/* Celular: un botón «Índice» de 44 px que abre los cinco entregables numerados y, aparte, lo demás. */
+.doc-indice {
+  position: static;
+}
+.doc-indice__boton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e-2);
+  min-height: var(--tactil);
+  padding: 0 var(--e-3);
+  border-radius: var(--r-control);
+  border: 1px solid var(--linea-fuerte);
+  color: var(--texto-0);
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+.doc-indice__boton::-webkit-details-marker {
+  display: none;
+}
+.doc-indice[open] .doc-indice__boton {
+  background: var(--superficie-3);
+}
+.doc-indice__pos {
+  color: var(--texto-2);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.doc-indice__panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  max-height: calc(100dvh - 72px);
+  overflow-y: auto;
+  padding: var(--e-3) var(--margen-pantalla) var(--e-5);
+  background: var(--superficie-1);
+  border-bottom: 1px solid var(--linea-fuerte);
+  box-shadow: var(--sombra-2);
+}
+.doc-indice__grupo {
+  margin: var(--e-3) 0 var(--e-1);
+  color: var(--texto-2);
+  font-size: var(--texto-sm);
+  font-weight: 500;
+}
+.doc-indice__lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.doc-indice__lista li + li {
+  border-top: 1px solid var(--linea);
+}
+.doc-indice__enlace {
+  display: flex;
+  align-items: center;
+  gap: var(--e-3);
+  min-height: 48px;
+  color: var(--texto-0);
+  font-weight: 500;
+  text-decoration: none;
+}
+.doc-indice__enlace[aria-current='page'] {
+  color: var(--verde-texto);
+  font-weight: 650;
+}
+.doc-indice__demo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--e-2);
+  min-height: var(--tactil);
+  margin-top: var(--e-4);
+  border-radius: var(--r-control);
+  background: var(--verde);
+  color: var(--texto-sobre-accion);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+@media (min-width: 900px) {
+  .doc-indice {
+    display: none;
+  }
+  .doc-cabecera__demo {
+    display: inline-flex;
+  }
+  .doc-ademas {
+    display: block;
+    margin-left: auto;
+  }
+  .doc-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--e-1) var(--e-6);
+    max-width: var(--contenedor);
+    margin: 0 auto;
+    padding: var(--e-1) var(--margen-pantalla) var(--e-2);
+  }
+}
+
+/* Anterior y siguiente al pie de cada entregable. */
+.doc-secuencia {
+  max-width: var(--contenedor);
+  margin: 0 auto;
+  padding: 0 var(--margen-pantalla) var(--e-10);
+}
+.doc-secuencia__pos {
+  color: var(--texto-2);
+  font-size: var(--texto-sm);
+  margin-bottom: var(--e-3);
+}
+.doc-secuencia__fila {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--e-3);
+}
+.doc-secuencia__enlace {
+  display: flex;
+  align-items: center;
+  gap: var(--e-3);
+  min-height: 64px;
+  padding: var(--e-3) var(--e-4);
+  border: 1px solid var(--linea-fuerte);
+  border-radius: var(--r-control);
+  color: var(--texto-0);
+  font-weight: 600;
+  text-decoration: none;
+  min-width: 0;
+}
+.doc-secuencia__enlace > span {
+  display: grid;
+  min-width: 0;
+}
+.doc-secuencia__enlace--siguiente {
+  grid-column: 2;
+  justify-content: flex-end;
+  text-align: right;
+}
+.doc-secuencia__enlace:hover {
+  background: var(--superficie-2);
+  border-color: var(--verde-borde);
+}
+.doc-secuencia__rotulo {
+  color: var(--texto-2);
+  font-size: var(--texto-xs);
+  font-weight: 500;
+}
+
+.doc-main {
+  display: block;
+  max-width: var(--contenedor);
+  margin: 0 auto;
+  padding: var(--e-8) var(--margen-pantalla) var(--e-16);
+}
+.doc-main:focus {
+  outline: none;
+}
+.doc-main--lectura {
+  max-width: calc(65ch + 2 * var(--margen-pantalla));
+}
+.doc-main--ancho {
+  max-width: 1320px;
+}
+
+.doc-pie {
+  border-top: 1px solid var(--linea);
+  padding: var(--e-8) var(--margen-pantalla) calc(var(--e-10) + env(safe-area-inset-bottom));
+}
+.doc-pie__fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e-4);
+  max-width: var(--contenedor);
+  margin: 0 auto;
+}
+.doc-pie__enlaces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-1) var(--e-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.doc-pie__enlaces a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tactil);
+  color: var(--texto-1);
+  font-size: var(--texto-sm);
+}
+.doc-pie__nota {
+  max-width: var(--contenedor);
+  margin: var(--e-4) auto 0;
+  color: var(--texto-2);
+  font-size: var(--texto-sm);
+}
+
+/* ---------- Tipografía del documento ---------- */
+
+.doc h1 {
+  font-size: var(--texto-3xl);
+}
+.doc h2 {
+  font-size: var(--texto-2xl);
+}
+.doc h3 {
+  font-size: var(--texto-lg);
+  font-stretch: 105%;
+  font-weight: 700;
+}
+.doc-bajada {
+  margin-top: var(--e-4);
+  max-width: 62ch;
+  color: var(--texto-1);
+  font-size: var(--texto-lg);
+}
+.doc-prosa {
+  max-width: var(--medida);
+}
+.doc-prosa > * + * {
+  margin-top: var(--e-4);
+}
+.doc-prosa p,
+.doc-prosa li {
+  color: var(--texto-1);
+}
+.doc-prosa strong {
+  color: var(--texto-0);
+}
+.doc-secundario {
+  color: var(--texto-2);
+  font-size: var(--texto-sm);
+}
+.doc code,
+.doc-ruta {
+  font-family: var(--fuente-cifras);
+  font-size: 0.875em;
+  color: var(--texto-1);
+  overflow-wrap: anywhere;
+}
+
+.doc-seccion {
+  margin-top: var(--e-12);
+  scroll-margin-top: 120px;
+}
+.doc-seccion > h2 + * {
+  margin-top: var(--e-4);
+}
+.doc-seccion > * + * {
+  margin-top: var(--e-4);
+}
+
+/* Una capa de contención: dentro van filas y divisores, nunca otra tarjeta. */
+.doc-panel {
+  background: var(--superficie-1);
+  border: 1px solid var(--linea);
+  border-radius: var(--r-tarjeta);
+  padding: var(--e-5);
+}
+.doc-filas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.doc-filas > li + li {
+  border-top: 1px solid var(--linea);
+}
+
+/* Enlace con flecha separada del texto (sin flechas pegadas). */
+.doc-ir {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e-2);
+  min-height: var(--tactil);
+  color: var(--verde-texto);
+  font-weight: 600;
+  text-decoration: none;
+}
+.doc-ir:hover span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Botón principal de la propuesta (uno por vista). */
+.doc-boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--e-2);
+  min-height: var(--tactil);
+  padding: 0 var(--e-5);
+  border-radius: var(--r-control);
+  background: var(--verde);
+  color: var(--texto-sobre-accion);
+  font-weight: 650;
+  font-size: var(--texto-md);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.doc-boton:hover {
+  background: var(--verde-hover);
+}
+.doc-boton--secundario {
+  background: transparent;
+  color: var(--texto-0);
+  border: 1px solid var(--linea-fuerte);
+}
+.doc-boton--secundario:hover {
+  background: var(--superficie-2);
+}
+
+/* Etiquetas en minúscula de oración (sin mayúsculas espaciadas). */
+.doc-etiqueta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 24px;
+  padding: 0 8px;
+  border-radius: var(--r-chip);
+  border: 1px solid var(--linea);
+  background: var(--superficie-2);
+  color: var(--texto-1);
+  font-size: var(--texto-xs);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+.doc-etiqueta--estado {
+  background: var(--verde-suave);
+  border-color: var(--verde-borde);
+  color: var(--verde-texto);
+}
+.doc-etiqueta--aviso {
+  border-color: rgb(240 179 90 / 0.45);
+  color: var(--aviso);
+  background: var(--aviso-suave);
+}
+
+/* ---------- Tablas: en el celular cada fila se apila con su etiqueta ---------- */
+
+.doc-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--texto-sm);
+}
+.doc-tabla caption {
+  text-align: left;
+  color: var(--texto-2);
+  padding-bottom: var(--e-3);
+}
+.doc-tabla th,
+.doc-tabla td {
+  text-align: left;
+  vertical-align: top;
+  padding: var(--e-3) var(--e-3);
+  border-bottom: 1px solid var(--linea);
+}
+.doc-tabla thead th {
+  color: var(--texto-2);
+  font-weight: 600;
+  border-bottom-color: var(--linea-fuerte);
+}
+.doc-tabla tbody th {
+  color: var(--texto-0);
+  font-weight: 600;
+}
+.doc-tabla td {
+  color: var(--texto-1);
+}
+
+@media (max-width: 759px) {
+  .doc-tabla--apilada thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+  .doc-tabla--apilada,
+  .doc-tabla--apilada tbody,
+  .doc-tabla--apilada tr,
+  .doc-tabla--apilada th,
+  .doc-tabla--apilada td {
+    display: block;
+    width: 100%;
+  }
+  .doc-tabla--apilada tr {
+    padding: var(--e-3) 0;
+    border-bottom: 1px solid var(--linea);
+  }
+  .doc-tabla--apilada th,
+  .doc-tabla--apilada td {
+    border: 0;
+    padding: var(--e-1) 0;
+  }
+  .doc-tabla--apilada td[data-etiqueta]::before {
+    content: attr(data-etiqueta);
+    display: block;
+    color: var(--texto-2);
+    font-size: var(--texto-xs);
+    font-weight: 500;
+  }
+}
+
+/* Bloque de código (extractos de contratos). */
+.doc-codigo {
+  margin: 0;
+  padding: var(--e-4);
+  overflow-x: auto;
+  background: var(--fondo);
+  border: 1px solid var(--linea);
+  border-radius: var(--r-control);
+  font-family: var(--fuente-cifras);
+  font-size: var(--texto-xs);
+  line-height: 1.6;
+  color: var(--texto-1);
+  tab-size: 2;
+}

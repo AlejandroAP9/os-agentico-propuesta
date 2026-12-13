@@ -1,0 +1,153 @@
+---
+/**
+ * Campo de formulario de la entrada (Opus · pantallas A). Etiqueta visible unida al campo con for/id,
+ * ayuda y error unidos con aria-describedby, y, en las contraseñas, «Mostrar» como botón real (teclado y lector).
+ * Los campos van SIN `name` a propósito: la demo no envía lo que escribes a ningún lado (ni en la URL).
+ */
+interface Props {
+  id: string;
+  etiqueta: string;
+  tipo?: 'text' | 'email' | 'password';
+  autocomplete: string;
+  ayuda?: string;
+  requerido?: boolean;
+  minimo?: number;
+  maximo?: number;
+  inputmode?: 'text' | 'email' | 'numeric';
+  patron?: string;
+  espaciado?: boolean;
+}
+const {
+  id, etiqueta, tipo = 'text', autocomplete, ayuda, requerido = true, minimo, maximo, inputmode, patron,
+  espaciado = false,
+} = Astro.props;
+const idAyuda = `${id}-ayuda`;
+const idError = `${id}-error`;
+const describe = [ayuda ? idAyuda : null, idError].filter(Boolean).join(' ');
+const esContrasena = tipo === 'password';
+---
+<div class="acampo" data-campo>
+  <label class="acampo__etiqueta" for={id}>{etiqueta}</label>
+  <div class:list={['acampo__caja', { 'acampo__caja--con-boton': esContrasena }]}>
+    <input
+      class:list={['acampo__entrada', { 'acampo__entrada--espaciada': espaciado }]}
+      id={id}
+      type={tipo}
+      autocomplete={autocomplete}
+      required={requerido}
+      minlength={minimo}
+      maxlength={maximo}
+      inputmode={inputmode}
+      pattern={patron}
+      aria-describedby={describe}
+      autocapitalize={tipo === 'text' && autocomplete === 'name' ? 'words' : 'off'}
+      spellcheck="false"
+    />
+    {esContrasena && (
+      <button
+        type="button"
+        class="acampo__mostrar"
+        data-mostrar={id}
+        aria-controls={id}
+        aria-pressed="false"
+      >
+        <span class="acampo__mostrar-no">Mostrar</span><span class="acampo__mostrar-si">Ocultar</span>
+        <span class="solo-lectores"> la contraseña</span>
+      </button>
+    )}
+  </div>
+  {ayuda && <p class="acampo__ayuda" id={idAyuda}>{ayuda}</p>}
+  <p class="acampo__error" id={idError} data-error-de={id}></p>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-mostrar]').forEach((boton) => {
+    const campo = document.getElementById(boton.dataset['mostrar'] ?? '') as HTMLInputElement | null;
+    if (!campo) return;
+    boton.addEventListener('click', () => {
+      const visible = campo.type === 'password';
+      campo.type = visible ? 'text' : 'password';
+      boton.setAttribute('aria-pressed', String(visible));
+    });
+  });
+</script>
+
+<style>
+  .acampo {
+    display: grid;
+    gap: var(--e-2);
+  }
+  .acampo__etiqueta {
+    font-size: var(--texto-sm);
+    font-weight: 500;
+    color: var(--texto-0);
+  }
+  .acampo__caja {
+    position: relative;
+  }
+  .acampo__entrada {
+    width: 100%;
+    min-height: 48px;
+    padding: 0 var(--e-4);
+    border: 1px solid var(--linea-fuerte);
+    border-radius: var(--r-control);
+    background: var(--superficie-2);
+    color: var(--texto-0);
+    font: 400 var(--texto-md) var(--fuente-ui);
+    transition: border-color var(--dur-rapida) var(--curva), background var(--dur-rapida) var(--curva);
+  }
+  .acampo__caja--con-boton .acampo__entrada {
+    padding-right: 6.5rem;
+  }
+  .acampo__entrada:hover {
+    border-color: rgb(242 246 244 / 0.26);
+  }
+  .acampo__entrada:focus-visible {
+    outline: none;
+    border-color: var(--verde);
+    background: var(--superficie-3);
+    box-shadow: var(--foco);
+  }
+  .acampo__entrada[aria-invalid='true'] {
+    border-color: var(--aviso);
+  }
+  .acampo__entrada--espaciada {
+    font-family: var(--fuente-cifras);
+    font-size: var(--texto-xl);
+    letter-spacing: 0.4em;
+    text-align: center;
+    padding-inline: var(--e-4);
+  }
+  .acampo__mostrar {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    bottom: 2px;
+    min-width: var(--tactil);
+    padding: 0 var(--e-4);
+    border: 0;
+    border-radius: calc(var(--r-control) - 2px);
+    background: transparent;
+    color: var(--verde-texto);
+    font: 500 var(--texto-sm) var(--fuente-ui);
+    cursor: pointer;
+  }
+  .acampo__mostrar:hover {
+    background: var(--superficie-3);
+  }
+  .acampo__mostrar[aria-pressed='true'] .acampo__mostrar-no,
+  .acampo__mostrar[aria-pressed='false'] .acampo__mostrar-si {
+    display: none;
+  }
+  .acampo__ayuda {
+    font-size: var(--texto-xs);
+    color: var(--texto-2);
+  }
+  .acampo__error {
+    font-size: var(--texto-sm);
+    color: var(--aviso);
+  }
+  .acampo__error:empty {
+    display: none;
+  }
+</style>

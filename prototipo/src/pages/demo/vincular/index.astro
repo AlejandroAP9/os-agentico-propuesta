@@ -1,0 +1,210 @@
+---
+/** Vincular con Skool: un paso con código, reenvío, ayuda y salida, no un muro (P14). */
+import MarcoEntrada from '../../../components/entrada/MarcoEntrada.astro';
+import Campo from '../../../components/entrada/Campo.astro';
+import Boton from '../../../components/ui/Boton.astro';
+import Aviso from '../../../components/ui/Aviso.astro';
+import Icono from '../../../components/ui/Icono.astro';
+import { IDS, rutas } from '../../../domain/manifiesto';
+
+const ESPERA_REENVIO_SEG = 30;
+const hoyPrimeraVez = `${rutas.hoy()}?escenario=primera-vez&vinculo=pendiente`;
+---
+<MarcoEntrada titulo="Vincula tu cuenta de Skool">
+  <section class="vincular" aria-labelledby="titulo-vincular" data-isla="entrar">
+    <div class="vincular__cabeza">
+      <h1 id="titulo-vincular" class="vincular__titulo">Vincula tu cuenta de Skool</h1>
+      <p class="vincular__texto">
+        Paso 2 de 2. Te enviamos un código de 6 dígitos al correo con el que creaste tu cuenta. Al escribirlo, tus
+        puntos y tu puesto de Skool aparecen en el OS.
+      </p>
+    </div>
+
+    <Aviso tono="info">Es una demostración: cualquier código de 6 números sirve.</Aviso>
+
+    <form class="vincular__form" action={`${rutas.hoy()}?escenario=primera-vez`} method="get" novalidate data-form-vincular data-action="entrar-demo" data-identidad={IDS.yo}>
+      <input type="hidden" name="escenario" value="primera-vez" />
+      <Campo
+        id="codigo"
+        etiqueta="Código de 6 dígitos"
+        autocomplete="one-time-code"
+        inputmode="numeric"
+        patron="[0-9]{6}"
+        maximo={6}
+        espaciado
+      />
+      <Boton variante="principal" tipo="submit" data-action="enviar-vinculo" ancho="completo">Vincular y entrar</Boton>
+    </form>
+
+    <div class="vincular__reenvio" data-reenvio data-espera={ESPERA_REENVIO_SEG}>
+      <p class="vincular__estado" data-region="estado-reenvio" role="status" aria-live="polite">
+        ¿No te llegó? Puedes pedir otro en <span data-region="cuenta">0:{String(ESPERA_REENVIO_SEG).padStart(2, '0')}</span>.
+      </p>
+      <Boton variante="secundario" icono="reintentar" data-action="reenviar" disabled>Reenviar código</Boton>
+    </div>
+
+    <details class="vincular__ayuda">
+      <summary>Qué hacer si el código no llega <Icono nombre="abajo" tamano={20} class="vincular__flecha" /></summary>
+      <ol>
+        <li>Revisa las carpetas de spam y promociones. Llega como «Tu código del OS Agéntico».</li>
+        <li>Confirma que creaste la cuenta con el mismo correo de Skool. Si no, vuelve y <a href={rutas.primeraVez()}>usa ese correo</a>.</li>
+        <li>Espera un minuto y toca «Reenviar código». Cada código nuevo anula el anterior.</li>
+        <li>Si cambiaste tu correo en Skool hace poco, escríbele al equipo desde Menú, Ayuda: lo vinculan a mano.</li>
+      </ol>
+    </details>
+
+    <div class="vincular__salida">
+      <h2 class="vincular__subtitulo">¿Lo haces después?</h2>
+      <p>
+        Puedes entrar ya y usar Hoy, Buscar y tu Roadmap. Hasta vincular no verás tus puntos ni tu puesto en el
+        Ranking. Te lo recordamos con una fila en Hoy, nunca encima de todo.
+      </p>
+      <Boton variante="secundario" href={hoyPrimeraVez} data-action="entrar-demo" data-identidad={IDS.yo}>Seguir sin vincular por ahora</Boton>
+    </div>
+
+  </section>
+</MarcoEntrada>
+
+<script>
+  import { almacenSeguro } from '../../../domain/almacenamiento.js';
+  import { validarFormulario, limpiarAlCorregir } from '../../../components/entrada/validar';
+  import { claveSesion } from '../../../interactions/estado-demo';
+  import { montarEntrar } from '../../../interactions/entrar';
+
+  const sesion = almacenSeguro('sessionStorage');
+  const form = document.querySelector<HTMLFormElement>('[data-form-vincular]');
+  const codigo = form?.querySelector<HTMLInputElement>('#codigo');
+  if (form && codigo) {
+    codigo.dataset['falta'] = 'Escribe el código de 6 dígitos que te llegó al correo.';
+    codigo.dataset['formato'] = 'El código son 6 números, sin espacios ni letras.';
+    // Acepta el código pegado con espacios o guiones («123 456»).
+    codigo.addEventListener('input', () => {
+      const limpio = codigo.value.replace(/\D/g, '').slice(0, 6);
+      if (limpio !== codigo.value) codigo.value = limpio;
+    });
+    limpiarAlCorregir(form);
+  }
+  const raiz = document.querySelector<HTMLElement>('[data-isla="entrar"]');
+  if (raiz) {
+    montarEntrar(raiz, (formulario, identidad) => {
+      if (!validarFormulario(formulario)) return false;
+      sesion.removeItem(claveSesion(identidad, 'vinculo-pendiente'));
+      return identidad;
+    });
+  }
+
+  const reenvio = document.querySelector<HTMLElement>('[data-reenvio]');
+  const boton = reenvio?.querySelector<HTMLButtonElement>('[data-action="reenviar"]');
+  const estado = reenvio?.querySelector<HTMLElement>('[data-region="estado-reenvio"]');
+  if (reenvio && boton && estado) {
+    const espera = Number(reenvio.dataset['espera']) || 30;
+    const reloj = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    let temporizador = 0;
+    const contar = (segundos: number, prefijo: string) => {
+      boton.disabled = true;
+      let quedan = segundos;
+      // El texto vivo se anuncia al empezar y al terminar, no cada segundo.
+      estado.setAttribute('aria-live', 'off');
+      estado.innerHTML = `${prefijo}Puedes pedir otro en <span data-region="cuenta">${reloj(quedan)}</span>.`;
+      window.clearInterval(temporizador);
+      temporizador = window.setInterval(() => {
+        quedan -= 1;
+        const cuenta = estado.querySelector('[data-region="cuenta"]');
+        if (cuenta) cuenta.textContent = reloj(quedan);
+        if (quedan <= 0) {
+          window.clearInterval(temporizador);
+          boton.disabled = false;
+          estado.setAttribute('aria-live', 'polite');
+          estado.textContent = '¿No te llegó? Ya puedes pedir otro código.';
+        }
+      }, 1000);
+    };
+    contar(espera, '¿No te llegó? ');
+    boton.addEventListener('click', () => {
+      contar(60, 'Te enviamos otro código. Puede tardar un minuto. ');
+      estado.setAttribute('aria-live', 'polite');
+    });
+  }
+</script>
+
+<style>
+  .vincular {
+    display: grid;
+    gap: var(--e-6);
+  }
+  .vincular__cabeza {
+    display: grid;
+    gap: var(--e-2);
+  }
+  .vincular__titulo {
+    font-size: var(--texto-2xl);
+  }
+  .vincular__texto {
+    color: var(--texto-1);
+  }
+  .vincular__form {
+    display: grid;
+    gap: var(--e-5);
+  }
+  .vincular__reenvio {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--e-3);
+  }
+  .vincular__estado {
+    flex: 1 1 12rem;
+    color: var(--texto-1);
+    font-size: var(--texto-sm);
+  }
+  .vincular__estado :global([data-region='cuenta']) {
+    font-family: var(--fuente-cifras);
+    font-variant-numeric: tabular-nums;
+    color: var(--texto-0);
+  }
+  .vincular__ayuda {
+    border-block: 1px solid var(--linea);
+  }
+  .vincular__ayuda summary {
+    display: flex;
+    align-items: center;
+    min-height: 52px;
+    justify-content: space-between;
+    gap: var(--e-3);
+    color: var(--texto-0);
+    font-weight: 500;
+    cursor: pointer;
+    list-style: none;
+  }
+  .vincular__ayuda summary::-webkit-details-marker {
+    display: none;
+  }
+  .vincular__ayuda :global(.vincular__flecha) {
+    color: var(--texto-1);
+    transition: rotate var(--dur-rapida) var(--curva);
+  }
+  .vincular__ayuda[open] :global(.vincular__flecha) {
+    rotate: 180deg;
+  }
+  .vincular__ayuda ol {
+    margin: 0 0 var(--e-4);
+    padding-left: var(--e-6);
+    display: grid;
+    gap: var(--e-2);
+    color: var(--texto-1);
+    font-size: var(--texto-sm);
+  }
+  .vincular__salida {
+    display: grid;
+    gap: var(--e-2);
+    justify-items: start;
+  }
+  .vincular__subtitulo {
+    font-size: var(--texto-lg);
+  }
+  .vincular__salida p {
+    color: var(--texto-1);
+    font-size: var(--texto-sm);
+  }
+</style>

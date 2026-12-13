@@ -1,0 +1,89 @@
+---
+/**
+ * Wrapped 2026: una página simple que explica cómo quedaría (no reconstruye el reproductor). Cerrable, sin sonido
+ * automático y con «Saltar al final». Colores del sistema, sin degradados. Opus · pantallas C.
+ */
+import Demo from '../../../../layouts/Demo.astro';
+import Boton from '../../../../components/ui/Boton.astro';
+import Icono from '../../../../components/ui/Icono.astro';
+import { plan, yo } from '../../../../data/catalogo';
+import { rutas } from '../../../../domain/manifiesto';
+import { miles, puesto, puntos } from '../../../../domain/formato';
+
+const hechas = plan.misiones.filter((m) => m.estado === 'hecha').length;
+const vencidos = plan.jefes.filter((j) => j.estado === 'vencido').length;
+const tarjetas = [
+  { titulo: 'Tu año en una frase', texto: 'Una línea escrita con lo que más hiciste: tus búsquedas, tus misiones y las sesiones a las que fuiste.' },
+  { titulo: 'Tu clase', texto: `El arte de tu clase del Roadmap (este año, ${plan.clase === 'mago' ? 'Mago' : plan.clase}) con las misiones que la definieron.` },
+  { titulo: 'Tus números', texto: 'Cifras con su periodo pegado: puntos del año, misiones hechas, jefes vencidos y sesiones en vivo.' },
+  { titulo: 'Tu gente', texto: 'Los miembros con quienes más conversaste y los que encontraste en el Radar.' },
+];
+---
+<Demo titulo="Wrapped 2026" destino={null} ancho="lectura">
+  <header class="cab">
+    <div class="cab__textos">
+      <h1 class="cab__titulo">Wrapped 2026</h1>
+      <p class="cab__desc">Tu año en el OS en cuatro tarjetas. Así quedaría el recorrido: lo ves a tu ritmo, sin sonido automático, y lo cierras cuando quieras.</p>
+    </div>
+    <Boton variante="fantasma" href={rutas.hoy()} icono="cerrar" aria-label="Cerrar Wrapped y volver a Hoy" />
+  </header>
+
+  <div class="controles" aria-label="Controles del recorrido" role="group">
+    <a class="control" href="#final"><Icono nombre="siguiente" tamano={16} />Saltar al final</a>
+    <p class="controles__nota">Sonido apagado. Se activa sólo si tú lo pides. Pausa con la barra espaciadora; flechas para avanzar.</p>
+  </div>
+
+  <ol class="tarjetas">
+    {tarjetas.map((t, i) => (
+      <li class="tarjeta">
+        <span class="tarjeta__n" aria-hidden="true">{i + 1}</span>
+        <div><h2 class="tarjeta__titulo">{t.titulo}</h2><p class="tarjeta__texto">{t.texto}</p></div>
+      </li>
+    ))}
+  </ol>
+
+  <section id="final" class="final" aria-labelledby="final-titulo" tabindex="-1">
+    <h2 id="final-titulo" class="final__titulo">Tu resumen de 2026</h2>
+    <dl class="final__datos">
+      <div><dt>Puntos acumulados</dt><dd>{puntos(yo.puntos)}</dd></div>
+      <div><dt>Nivel</dt><dd class="oro">{yo.nivel}, {yo.nombreNivel}</dd></div>
+      <div><dt>Misiones hechas en tu plan actual</dt><dd>{miles(hechas)}</dd></div>
+      <div><dt>Jefes vencidos en tu plan actual</dt><dd>{miles(vencidos)}</dd></div>
+      <div><dt>Puesto en el Ranking, últimos 30 días</dt><dd>{puesto(yo.puesto30d)}</dd></div>
+    </dl>
+    <p class="final__nota">Es una vista de diseño: el reproductor animado y compartir una tarjeta exacta quedan para la versión real.</p>
+    <Boton variante="principal" href={rutas.hoy()}>Volver a Hoy</Boton>
+  </section>
+</Demo>
+<style>
+  .cab { display: flex; gap: var(--e-3); align-items: flex-start; justify-content: space-between; margin-bottom: var(--e-5); }
+  .cab__textos { display: grid; gap: var(--e-2); min-width: 0; }
+  .cab__titulo { font-size: var(--texto-2xl); font-stretch: 118%; font-weight: 800; }
+  .cab__desc { color: var(--texto-1); }
+  .controles { display: grid; gap: var(--e-2); margin-bottom: var(--e-6); }
+  .control {
+    display: inline-flex; align-items: center; gap: var(--e-2); min-height: var(--tactil); justify-self: start;
+    padding: 0 var(--e-4); border-radius: var(--r-control); border: 1px solid var(--linea-fuerte); background: var(--superficie-2);
+    color: var(--texto-0); font: 600 var(--texto-sm) var(--fuente-ui); text-decoration: none; white-space: nowrap;
+  }
+  .controles__nota { font-size: var(--texto-sm); color: var(--texto-2); }
+  .tarjetas { list-style: none; margin: 0 0 var(--e-8); padding: 0; border-top: 1px solid var(--linea); }
+  .tarjeta { display: flex; gap: var(--e-4); padding: var(--e-4) 0; border-bottom: 1px solid var(--linea); }
+  .tarjeta__n {
+    display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: var(--r-control);
+    background: var(--superficie-2); font: 400 0.75rem var(--fuente-juego); color: var(--oro);
+  }
+  .tarjeta__titulo { font: 600 var(--texto-md) / 1.4 var(--fuente-ui); margin-bottom: var(--e-1); }
+  .tarjeta__texto { color: var(--texto-1); font-size: var(--texto-sm); }
+  .final {
+    display: grid; gap: var(--e-4); justify-items: start; padding: var(--e-5); border-radius: var(--r-tarjeta);
+    border: 1px solid var(--oro-borde); background: var(--superficie-1); scroll-margin-top: calc(var(--cabecera) + var(--e-4));
+  }
+  .final__titulo { font-size: var(--texto-xl); }
+  .final__datos { display: grid; gap: var(--e-3); margin: 0; width: 100%; }
+  .final__datos div { display: flex; justify-content: space-between; gap: var(--e-3); padding-bottom: var(--e-2); border-bottom: 1px solid var(--linea); }
+  .final__datos dt { color: var(--texto-1); font-size: var(--texto-sm); }
+  .final__datos dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+  .oro { color: var(--oro); }
+  .final__nota { font-size: var(--texto-sm); color: var(--texto-2); }
+</style>

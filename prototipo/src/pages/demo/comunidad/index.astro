@@ -1,0 +1,56 @@
+---
+/** Comunidad: una página con tres salidas (Resumen, Ranking, Radar) y un vistazo de cada una. Opus · pantallas C. */
+import Demo from '../../../layouts/Demo.astro';
+import Encabezado from '../../../components/ui/Encabezado.astro';
+import Tarjeta from '../../../components/ui/Tarjeta.astro';
+import Fila from '../../../components/ui/Fila.astro';
+import Boton from '../../../components/ui/Boton.astro';
+import { fuente, miembro, miembros, ranking, resumen } from '../../../data/catalogo';
+import { rutas } from '../../../domain/manifiesto';
+import { miles, puesto, puntos, rangoSemana } from '../../../domain/formato';
+
+const r = resumen()!;
+const top = ranking('30d');
+const muestra = miembros.slice(1, 4);
+---
+<Demo titulo="Comunidad" destino="comunidad">
+  <Encabezado titulo="Comunidad" descripcion="Lo que pasó esta semana, quién va adelante y a quién puedes encontrar." />
+  <div class="salidas">
+    <Tarjeta titulo="Resumen" class="salida">
+      <p class="salida__dato">Semana del {rangoSemana(r.semana)}: {miles(r.miembrosNuevos)} miembros nuevos y {miles(r.posts)} posts.</p>
+      <div class="salida__filas">
+        {r.destacados.slice(0, 2).map((id) => {
+          const f = fuente(id);
+          return f && <Fila href={rutas.fuente(id)} icono={f.tipo} titulo={f.titulo} />;
+        })}
+      </div>
+      <Boton variante="secundario" href={rutas.resumen(r.semana)} icono="resumen" ancho="completo">Abrir el resumen</Boton>
+    </Tarjeta>
+
+    <Tarjeta titulo="Ranking" class="salida">
+      <p class="salida__dato">Últimos 30 días. Vas en el puesto {puesto(top.tuFila.puesto)} con {puntos(top.tuFila.puntos)}.</p>
+      <div class="salida__filas">
+        {top.top.slice(0, 3).map((f) => (
+          <Fila href={rutas.miembro(f.miembroId)} titulo={miembro(f.miembroId)?.nombre ?? 'Miembro'} meta={`${puesto(f.puesto)}, ${puntos(f.puntos)}`} />
+        ))}
+      </div>
+      <Boton variante="secundario" href={rutas.ranking('30d')} icono="ranking" ancho="completo">Ver el ranking</Boton>
+    </Tarjeta>
+
+    <Tarjeta titulo="Radar" class="salida">
+      <p class="salida__dato">{miles(miembros.length)} miembros. Búscalos por lo que ofrecen o lo que buscan.</p>
+      <div class="salida__filas">
+        {muestra.map((m) => <Fila href={rutas.miembro(m.id)} titulo={m.nombre} detalle={`Ofrece: ${m.ofrece.join(', ')}`} />)}
+      </div>
+      <Boton variante="secundario" href={rutas.radar()} icono="radar" ancho="completo">Abrir el Radar</Boton>
+    </Tarjeta>
+  </div>
+</Demo>
+<style>
+  .salidas { display: grid; gap: var(--e-4); }
+  .salidas > :global(*) { min-width: 0; }
+  :global(.salida) { display: grid; gap: var(--e-3); align-content: start; }
+  .salida__dato { color: var(--texto-1); font-size: var(--texto-sm); }
+  .salida__filas { display: grid; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 1000px) { .salidas { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+</style>

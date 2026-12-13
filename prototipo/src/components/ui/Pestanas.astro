@@ -1,0 +1,70 @@
+---
+/** Pestañas como enlaces (cambian la URL: Atrás funciona). Desplazables en celular; nunca dos filas.
+ * Con cuatro o menos sin contador, se reparten el ancho y no se desplazan: ninguna queda cortada. */
+interface Item { nombre: string; href: string; activo: boolean; cuenta?: number | undefined }
+interface Props { items: Item[]; etiqueta: string }
+const { items, etiqueta } = Astro.props;
+const fmt = new Intl.NumberFormat('es-CL', { useGrouping: 'always' });
+const fijas = items.length <= 4 && items.every((it) => it.cuenta === undefined);
+---
+<nav class:list={['pestanas', { 'pestanas--fijas': fijas }]} aria-label={etiqueta}>
+  <ul class="pestanas__lista">
+    {items.map((it) => (
+      <li>
+        <a href={it.href} class="pestana" aria-current={it.activo ? 'page' : undefined}>
+          {it.nombre}
+          {it.cuenta !== undefined && <span class="pestana__cuenta cifra">{fmt.format(it.cuenta)}</span>}
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>
+<style>
+  .pestanas {
+    position: relative;
+    border-bottom: 1px solid var(--linea);
+    margin-bottom: var(--e-5);
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+  }
+  .pestanas::-webkit-scrollbar { display: none; }
+  .pestanas__lista { display: flex; gap: var(--e-1); margin: 0; padding: 0 28px 0 0; list-style: none; width: max-content; }
+  .pestana {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--e-2);
+    min-height: var(--tactil);
+    padding: 0 var(--e-3);
+    color: var(--texto-2);
+    font-weight: 500;
+    font-size: var(--texto-sm);
+    white-space: nowrap;
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: color var(--dur-rapida) var(--curva);
+  }
+  .pestana:hover { color: var(--texto-0); }
+  .pestana[aria-current='page'] { color: var(--texto-0); font-weight: 600; border-bottom-color: var(--verde); }
+  .pestana__cuenta {
+    font-size: var(--texto-xs);
+    padding: 1px 6px;
+    border-radius: var(--r-chip);
+    background: var(--superficie-2);
+    color: var(--texto-1);
+  }
+  .pestana[aria-current='page'] .pestana__cuenta { background: var(--superficie-3); color: var(--texto-0); }
+  .pestanas--fijas { overflow-x: visible; -webkit-mask-image: none; mask-image: none; }
+  .pestanas--fijas .pestanas__lista { width: 100%; padding-right: 0; gap: 0; }
+  .pestanas--fijas li { flex: 1 1 0; min-width: 0; }
+  .pestanas--fijas .pestana { width: 100%; justify-content: center; padding: 0 var(--e-1); }
+  @media (min-width: 900px) {
+    .pestanas--fijas .pestanas__lista { width: max-content; gap: var(--e-1); }
+    .pestanas--fijas li { flex: none; }
+    .pestanas--fijas .pestana { padding: 0 var(--e-3); }
+    .pestanas { -webkit-mask-image: none; mask-image: none; }
+    .pestanas__lista { padding-right: 0; }
+  }
+</style>

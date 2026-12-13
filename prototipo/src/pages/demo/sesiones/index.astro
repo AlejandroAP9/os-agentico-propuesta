@@ -1,0 +1,102 @@
+---
+/**
+ * Sesiones: la agenda de la comunidad (en vivo, próximas y grabaciones), con día y hora siempre.
+ * Reemplaza la página vieja /events (P03) y existe igual en el celular (P09). Opus · pantallas A.
+ * La sesión «en vivo» depende del escenario: con el reloj normal sube a su propio bloque; antes queda entre las próximas.
+ */
+import Demo from '../../../layouts/Demo.astro';
+import Encabezado from '../../../components/ui/Encabezado.astro';
+import Tarjeta from '../../../components/ui/Tarjeta.astro';
+import Fila from '../../../components/ui/Fila.astro';
+import Chip from '../../../components/ui/Chip.astro';
+import { sesiones } from '../../../data/catalogo';
+import { rutas } from '../../../domain/manifiesto';
+import { fechaCorta, hora } from '../../../domain/formato';
+import { duracionDe, enVivoCon, horario, momento, proximasCon, zonaDe } from '../../../components/hoy/sesiones';
+
+// Todo sale del reloj de la demo (sesiones.ts), sin excepciones por id. El HTML trae las dos lecturas:
+// con la sesión en curso y antes de que empiece.
+const enVivo = enVivoCon(sesiones, 'normal');
+const proximasVivo = new Set(proximasCon(sesiones, 'normal').map((s) => s.id));
+const proximasAntes = proximasCon(sesiones, 'antes-del-vivo');
+const proximas = proximasAntes.map((s) => ({ s, soloSinVivo: !proximasVivo.has(s.id) }));
+const grabaciones = [...sesiones]
+  .filter((s) => s.grabacion && momento(s, 'normal') === 'pasada')
+  .sort((a, b) => b.inicio.localeCompare(a.inicio));
+const zona = zonaDe(sesiones[0]?.inicio ?? new Date().toISOString());
+---
+<Demo titulo="Sesiones" destino="comunidad" sinFranjaEnVivo descripcion="Sesiones en vivo de la comunidad, con día y hora.">
+  <Encabezado titulo="Sesiones" descripcion={`Sesiones en vivo de la comunidad. Todos los horarios en ${zona}.`} />
+
+  <div class="sesiones">
+    <div class="sesiones__ancho si-sesion-en-vivo" hidden={enVivo.length === 0}>
+      <Tarjeta titulo="En vivo ahora" class="sesiones__vivo">
+        {enVivo.map((s) => (
+          <Fila
+            href={rutas.sesion(s.id)}
+            icono="en-vivo"
+            titulo={s.titulo}
+            detalle={`Empezó a las ${hora(s.inicio)} y termina a las ${hora(s.fin)}. Con ${s.anfitrion}.`}
+          >
+            <Chip slot="final" tono="neutro">En vivo</Chip>
+          </Fila>
+        ))}
+      </Tarjeta>
+    </div>
+
+    <Tarjeta titulo="Próximas" class="sesiones__proximas">
+      {proximas.map(({ s, soloSinVivo }) => (
+        <Fila
+          class={soloSinVivo ? 'no-sesion-en-vivo' : undefined}
+          href={rutas.sesion(s.id)}
+          icono="sesiones"
+          titulo={s.titulo}
+          detalle={`${horario(s)}. Con ${s.anfitrion}.`}
+          meta={duracionDe(s)}
+        />
+      ))}
+      {proximasVivo.size === 0 && <p class:list={['sesiones__vacio', proximasAntes.length && 'si-sesion-en-vivo']}>No hay sesiones agendadas. Las nuevas aparecen aquí con su día y hora.</p>}
+    </Tarjeta>
+
+    <Tarjeta titulo="Grabaciones" class="sesiones__grabaciones">
+      {grabaciones.map((s) => (
+        <Fila
+          href={rutas.sesion(s.id)}
+          icono="video"
+          titulo={s.titulo}
+          detalle={`Fue el ${fechaCorta(s.inicio)}. Con ${s.anfitrion}.`}
+          meta={duracionDe(s)}
+        />
+      ))}
+      {grabaciones.length === 0 && <p class="sesiones__vacio">Todavía no hay grabaciones. Cada sesión queda aquí cuando termina.</p>}
+    </Tarjeta>
+  </div>
+</Demo>
+
+<style>
+  .sesiones {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--e-4);
+    align-items: start;
+  }
+  .sesiones > :global(*) {
+    min-width: 0;
+  }
+  .sesiones :global(.sesiones__vivo) {
+    border-color: var(--verde-borde);
+  }
+  .sesiones__vacio {
+    color: var(--texto-1);
+    padding-block: var(--e-2);
+  }
+  @media (min-width: 1024px) {
+    .sesiones {
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: var(--e-5);
+    }
+    .sesiones__ancho {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

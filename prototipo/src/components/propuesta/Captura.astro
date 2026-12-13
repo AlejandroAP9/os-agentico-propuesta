@@ -1,0 +1,229 @@
+---
+/**
+ * Captura de una pantalla de la demo dentro de un marco sobrio (celular 390 px o escritorio 1440 px), con
+ * anotaciones numeradas opcionales y un enlace para abrirla a tamaño completo (se puede ampliar en el teléfono).
+ *
+ * `src` es el nombre del archivo en `src/assets/capturas/` sin extensión (p. ej. «pantallas-buscar-390»), o una
+ * imagen ya importada. Si el archivo todavía no existe, se muestra «Captura pendiente: <nombre>» y la página compila.
+ * Las anotaciones van en porcentajes del ancho y del alto de la captura.
+ * Dueño: Opus · propuesta.
+ */
+import { Image, getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+export interface Anotacion {
+  n: number;
+  x: number;
+  y: number;
+  texto: string;
+}
+interface Props {
+  src: string | ImageMetadata;
+  alt: string;
+  ancho: 390 | 1440;
+  anotaciones?: Anotacion[];
+  titulo?: string;
+  demo?: { ruta: string; texto: string };
+}
+const { src, alt, ancho, anotaciones = [], titulo, demo } = Astro.props;
+
+const archivos = import.meta.glob<ImageMetadata>('../../assets/capturas/*.{png,jpg,jpeg,webp}', {
+  eager: true,
+  import: 'default',
+});
+const nombre = typeof src === 'string' ? src : null;
+const imagen: ImageMetadata | undefined =
+  typeof src === 'string'
+    ? Object.entries(archivos).find(([ruta]) => ruta.replace(/^.*\//, '').replace(/\.[a-z]+$/, '') === src)?.[1]
+    : src;
+
+const completa = imagen
+  ? await getImage({ src: imagen, width: imagen.width, format: 'webp', quality: 90 })
+  : undefined;
+const proporcion = imagen ? `${imagen.width} / ${imagen.height}` : ancho === 390 ? '390 / 844' : '1440 / 900';
+const anchos = ancho === 390 ? [360, 720] : [720, 1100, 1600];
+const tamanos = ancho === 390 ? '(min-width: 900px) 320px, 78vw' : '(min-width: 1180px) 1100px, 92vw';
+---
+<figure class:list={['captura', `captura--${ancho}`]}>
+  <div class="captura__marco">
+    {ancho === 1440 && <div class="captura__barra" aria-hidden="true"></div>}
+    <div class="captura__pantalla" style={`aspect-ratio: ${proporcion}`}>
+      {imagen && completa ? (
+        <a class="captura__ampliar" href={completa.src} aria-label={`Ampliar la captura: ${alt}`}>
+          <Image src={imagen} alt={alt} widths={anchos} sizes={tamanos} loading="lazy" decoding="async" />
+        </a>
+      ) : (
+        <div class="captura__pendiente" role="img" aria-label={`Captura pendiente: ${nombre ?? alt}`}>
+          <span>Captura pendiente: {nombre ?? 'sin nombre'}</span>
+          <span class="captura__pendiente-detalle">{ancho} px de ancho</span>
+        </div>
+      )}
+      {anotaciones.length > 0 && (
+        <ol class="captura__marcas" aria-hidden="true">
+          {anotaciones.map((a) => (
+            <li class="captura__marca" style={`left: ${a.x}%; top: ${a.y}%`}>{a.n}</li>
+          ))}
+        </ol>
+      )}
+    </div>
+  </div>
+  {(titulo || anotaciones.length > 0 || demo || completa) && (
+    <figcaption class="captura__pie">
+      {titulo && <span class="captura__titulo">{titulo}</span>}
+      {anotaciones.length > 0 && (
+        <ol class="captura__notas">
+          {anotaciones.map((a) => (
+            <li>
+              <span class="captura__num" aria-hidden="true">{a.n}</span>
+              <span><span class="solo-lectores">Marca {a.n}: </span>{a.texto}</span>
+            </li>
+          ))}
+        </ol>
+      )}
+      <span class="captura__enlaces">
+        {completa && <a href={completa.src}>Ver a tamaño completo</a>}
+        {demo && <a href={demo.ruta}>{demo.texto}</a>}
+      </span>
+    </figcaption>
+  )}
+</figure>
+
+<style>
+  .captura {
+    margin: 0;
+    min-width: 0;
+  }
+  .captura__marco {
+    position: relative;
+    margin-inline: auto;
+    background: var(--superficie-1);
+    border: 1px solid var(--linea-fuerte);
+    box-shadow: var(--sombra-2);
+  }
+  .captura--390 .captura__marco {
+    max-width: 320px;
+    padding: 8px;
+    border-radius: 30px;
+  }
+  .captura--390 .captura__pantalla {
+    border-radius: 22px;
+  }
+  .captura--1440 .captura__marco {
+    padding: 0 6px 6px;
+    border-radius: 12px;
+  }
+  .captura__barra {
+    height: 18px;
+  }
+  .captura--1440 .captura__pantalla {
+    border-radius: 6px;
+  }
+  .captura__pantalla {
+    position: relative;
+    overflow: hidden;
+    background: var(--fondo);
+  }
+  .captura__ampliar {
+    display: block;
+    height: 100%;
+    cursor: zoom-in;
+  }
+  .captura__ampliar :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+  .captura__ampliar:focus-visible {
+    border-radius: inherit;
+  }
+  .captura__pendiente {
+    display: grid;
+    place-content: center;
+    gap: var(--e-1);
+    height: 100%;
+    padding: var(--e-4);
+    text-align: center;
+    border: 1px dashed var(--linea-fuerte);
+    border-radius: inherit;
+    color: var(--texto-1);
+    font-size: var(--texto-sm);
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+  .captura__pendiente-detalle {
+    color: var(--texto-2);
+    font-size: var(--texto-xs);
+  }
+  .captura__marcas {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    pointer-events: none;
+  }
+  .captura__marca,
+  .captura__num {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: var(--r-total);
+    background: var(--texto-0);
+    color: var(--fondo);
+    font: 700 13px / 1 var(--fuente-ui);
+    font-variant-numeric: tabular-nums;
+    flex: none;
+  }
+  .captura__marca {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 0 3px var(--fondo), var(--sombra-1);
+  }
+  .captura__pie {
+    display: grid;
+    gap: var(--e-3);
+    margin-top: var(--e-4);
+    font-size: var(--texto-sm);
+    color: var(--texto-1);
+  }
+  .captura--390 .captura__pie {
+    max-width: 420px;
+    margin-inline: auto;
+  }
+  .captura__titulo {
+    color: var(--texto-0);
+    font-weight: 600;
+  }
+  .captura__notas {
+    display: grid;
+    gap: var(--e-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .captura__notas li {
+    display: flex;
+    gap: var(--e-3);
+    align-items: flex-start;
+  }
+  .captura__notas .captura__num {
+    width: 24px;
+    height: 24px;
+    font-size: 12.5px;
+  }
+  .captura__enlaces {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--e-5);
+  }
+  .captura__enlaces a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tactil);
+    color: var(--verde-texto);
+    font-weight: 600;
+  }
+</style>

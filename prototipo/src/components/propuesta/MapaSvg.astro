@@ -1,0 +1,195 @@
+---
+/**
+ * Dibujo del mapa de secciones en una distribución (`ancho` o `movil`). Es un SVG hecho a mano a partir de
+ * `mapa.ts`. Decorativo para lectores de pantalla: la versión accesible es la lista que la página pone debajo
+ * (con los mismos enlaces). Los nodos son enlaces a la demo para quien toca o hace clic.
+ */
+import { ICONOS } from '../ui/iconos';
+import { ANCHO, CONEXIONES, MOVIL, NODOS, trazo, type NodoId, type Punto } from './mapa';
+
+interface Props {
+  distribucion: 'ancho' | 'movil';
+  class?: string;
+}
+const { distribucion, class: clase } = Astro.props;
+const d = distribucion === 'ancho' ? ANCHO : MOVIL;
+const idFlecha = `flecha-${distribucion}`;
+const idVolver = `flecha-volver-${distribucion}`;
+const idEstado = `flecha-estado-${distribucion}`;
+const ids = Object.keys(d.nodos) as NodoId[];
+const largo = (p: Punto[]) => p.reduce((t, [x, y], i) => (i ? t + Math.abs(x - p[i - 1]![0]) + Math.abs(y - p[i - 1]![1]) : 0), 0);
+// Las largas primero: las cortas quedan encima y, donde se cruzan, su halo hace de puente.
+const flechas = CONEXIONES.map((c) => ({ ...c, puntos: c[distribucion] }))
+  .sort((a, b) => largo(b.puntos) - largo(a.puntos));
+const marcador = { enlace: idFlecha, volver: idVolver, estado: idEstado } as const;
+---
+<svg
+  class:list={['mapa-svg', `mapa-svg--${distribucion}`, clase]}
+  viewBox={`0 0 ${d.ancho} ${d.alto}`}
+  width={d.ancho}
+  height={d.alto}
+  aria-hidden="true"
+  focusable="false"
+>
+  <defs>
+    <marker id={idFlecha} viewBox="0 0 10 10" refX="9.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M0 0.5 L10 5 L0 9.5 z" class="mapa-punta" />
+    </marker>
+    <marker id={idEstado} viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto">
+      <path d="M1 1 L9 5 L1 9" class="mapa-punta-abierta" />
+    </marker>
+    <marker id={idVolver} viewBox="0 0 10 10" refX="9.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M0 0.5 L10 5 L0 9.5 z" class="mapa-punta mapa-punta--volver" />
+    </marker>
+  </defs>
+
+  {d.banda && <rect class="mapa-banda" x={d.banda.x} y={d.banda.y} width={d.banda.w} height={d.banda.h} rx="16" />}
+
+  {d.rotulos.map((t) => (
+    <text class="mapa-rotulo" x={t.x} y={t.y} text-anchor={t.ancla ?? 'start'}>{t.texto}</text>
+  ))}
+
+  <g class="mapa-flechas">
+    {flechas.map((f) => {
+      const camino = trazo(f.puntos);
+      return (
+        <g>
+          <path class="mapa-halo" d={camino} />
+          <path class:list={['mapa-flecha', `mapa-flecha--${f.tipo}`]} d={camino} marker-end={`url(#${marcador[f.tipo]})`} />
+        </g>
+      );
+    })}
+  </g>
+
+  <g class="mapa-nodos">
+    {ids.map((id) => {
+      const n = NODOS[id];
+      const r = d.nodos[id];
+      const centro = r.y + r.h / 2;
+      return (
+        <a href={n.ruta} tabindex="-1" class:list={['mapa-nodo', `mapa-nodo--${n.tipo}`, n.disenado && 'mapa-nodo--disenado']}>
+          <rect x={r.x} y={r.y} width={r.w} height={r.h} rx="10" />
+          <svg
+            class="mapa-nodo__icono"
+            x={r.x + 12}
+            y={centro - 10}
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            set:html={ICONOS[n.icono]}
+          />
+          <text class="mapa-nodo__nombre" x={r.x + 42} y={centro - 4}>{n.nombreCorto ?? n.nombre}</text>
+          <text class:list={['mapa-nodo__ruta', n.tipo === 'cabecera' && 'mapa-nodo__ruta--texto']} x={r.x + 42} y={centro + 14}>{n.rutaCorta}</text>
+        </a>
+      );
+    })}
+  </g>
+</svg>
+
+<style>
+  .mapa-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .mapa-svg--ancho {
+    max-width: 1226px;
+  }
+  .mapa-svg--movil {
+    max-width: 360px;
+    margin-inline: auto;
+  }
+  .mapa-banda {
+    fill: rgb(242 246 244 / 0.025);
+    stroke: var(--linea-fuerte);
+    stroke-width: 1;
+  }
+  .mapa-rotulo {
+    fill: var(--texto-2);
+    font: 500 13px var(--fuente-ui);
+  }
+  .mapa-halo {
+    fill: none;
+    stroke: var(--superficie-1);
+    stroke-width: 7;
+    stroke-linejoin: round;
+  }
+  .mapa-flecha {
+    fill: none;
+    stroke: var(--texto-2);
+    stroke-width: 1.75;
+    stroke-linejoin: round;
+  }
+  .mapa-flecha--volver {
+    stroke: var(--texto-1);
+    stroke-dasharray: 5 4;
+  }
+  .mapa-flecha--estado {
+    stroke: var(--texto-1);
+    stroke-dasharray: 0.1 5;
+    stroke-linecap: round;
+    stroke-width: 2.5;
+  }
+  .mapa-punta-abierta {
+    fill: none;
+    stroke: var(--texto-1);
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .mapa-punta {
+    fill: var(--texto-2);
+  }
+  .mapa-punta--volver {
+    fill: var(--texto-1);
+  }
+  .mapa-nodo rect {
+    fill: var(--superficie-2);
+    stroke: var(--linea-fuerte);
+    stroke-width: 1;
+    transition: stroke var(--dur-rapida) var(--curva);
+  }
+  .mapa-nodo--destino rect {
+    fill: var(--superficie-3);
+    stroke: rgb(242 246 244 / 0.32);
+    stroke-width: 1.5;
+  }
+  .mapa-nodo--entrada rect,
+  .mapa-nodo--cabecera rect {
+    fill: var(--superficie-1);
+  }
+  .mapa-nodo--disenado rect {
+    stroke-dasharray: 4 3;
+  }
+  .mapa-nodo:hover rect {
+    stroke: var(--verde);
+  }
+  .mapa-nodo__icono {
+    color: var(--texto-1);
+  }
+  .mapa-nodo--destino .mapa-nodo__icono {
+    color: var(--texto-0);
+  }
+  .mapa-nodo__nombre {
+    fill: var(--texto-0);
+    font: 600 15px var(--fuente-ui);
+  }
+  .mapa-nodo--destino .mapa-nodo__nombre {
+    font-family: var(--fuente-display);
+    font-stretch: 112%;
+    font-weight: 750;
+  }
+  .mapa-nodo__ruta {
+    fill: var(--texto-2);
+    font: 400 12.5px var(--fuente-cifras);
+  }
+  .mapa-nodo__ruta--texto {
+    font: 400 13px var(--fuente-ui);
+  }
+</style>

@@ -1,0 +1,65 @@
+---
+/**
+ * Beneficios (`?vista=convenios|apps|plantillas`). Convenios primero, dos niveles como máximo: lista y detalle
+ * (P34). Fecha de los datos visible. Lo bloqueado no se abre: plan anual, o vencer al jefe (proyeccion.ts).
+ * Opus · pantallas C.
+ */
+import Demo from '../../../layouts/Demo.astro';
+import Encabezado from '../../../components/ui/Encabezado.astro';
+import Pestanas from '../../../components/ui/Pestanas.astro';
+import Fila from '../../../components/ui/Fila.astro';
+import SelectorConsulta from '../../../components/comunidad/SelectorConsulta.astro';
+import ProyeccionJefes from '../../../components/roadmap/ProyeccionJefes.astro';
+import { beneficios, plan, yo } from '../../../data/catalogo';
+import { IDS, rutas, type VistaBeneficios } from '../../../domain/manifiesto';
+import { fechaCorta } from '../../../domain/formato';
+
+const VISTAS: { id: VistaBeneficios; nombre: string; tipo: 'convenio' | 'app' | 'plantilla'; intro: string }[] = [
+  { id: 'convenios', nombre: 'Convenios', tipo: 'convenio', intro: 'Descuentos y créditos con herramientas que usan los miembros.' },
+  { id: 'apps', nombre: 'Apps', tipo: 'app', intro: 'Herramientas de la comunidad para practicar y medir tu trabajo.' },
+  { id: 'plantillas', nombre: 'Plantillas', tipo: 'plantilla', intro: 'Documentos listos para tu próxima reunión, propuesta o entrega.' },
+];
+const jefe = plan.jefes.find((j) => j.id === IDS.jefe);
+const jefeVencido = jefe?.estado === 'vencido';
+---
+<Demo titulo="Beneficios" destino={null}>
+  <SelectorConsulta nombre="beneficios" parametro="vista" valores={VISTAS.map((v) => v.id)} porDefecto="convenios" />
+  <Encabezado titulo="Beneficios" descripcion="Convenios, apps y plantillas incluidos en tu membresía." />
+
+  {VISTAS.map((v) => {
+    const lista = beneficios.filter((b) => b.tipo === v.tipo);
+    return (
+      <div class="vista" data-beneficios-bloque={v.id}>
+        <Pestanas etiqueta="Tipo de beneficio"
+          items={VISTAS.map((x) => ({ nombre: x.nombre, href: rutas.beneficios(x.id), activo: x.id === v.id,
+            cuenta: beneficios.filter((b) => b.tipo === x.tipo).length }))} />
+        <p class="intro">{v.intro}</p>
+        <div class="filas">
+          {lista.map((b) => {
+            const datos = `Datos al ${fechaCorta(b.actualizado)}`;
+            if (b.requiere === 'anual' && yo.plan !== 'anual') {
+              return <Fila icono="candado" titulo={b.titulo} detalle={`Requiere plan anual. ${b.oferta}`} meta={datos} />;
+            }
+            if (b.requiere === 'jefe-vencido') {
+              return (
+                <div class="desbloqueo" data-desbloqueo={jefe?.id} data-bloqueada={jefeVencido ? 'no' : 'si'}>
+                  <div class="desbloqueo__si"><Fila href={rutas.beneficio(b.id)} icono="beneficios" titulo={b.titulo} detalle={`Lo ganaste al vencer al jefe. ${b.oferta}`} meta={datos} /></div>
+                  <div class="desbloqueo__no"><Fila href={rutas.beneficio(b.id)} icono="candado" titulo={b.titulo} detalle={`Se abre al vencer al jefe «${jefe?.nombre}».`} meta={datos} /></div>
+                </div>
+              );
+            }
+            return <Fila href={rutas.beneficio(b.id)} icono="beneficios" titulo={b.titulo} detalle={b.oferta} meta={datos} />;
+          })}
+        </div>
+      </div>
+    );
+  })}
+  <ProyeccionJefes />
+</Demo>
+<style>
+  .vista { min-width: 0; }
+  .intro { color: var(--texto-1); margin: var(--e-4) 0 var(--e-3); }
+  .filas { display: grid; grid-template-columns: minmax(0, 1fr); border-top: 1px solid var(--linea); }
+  .desbloqueo[data-bloqueada='si'] .desbloqueo__si, .desbloqueo[data-bloqueada='no'] .desbloqueo__no { display: none; }
+  .desbloqueo, .desbloqueo > div { min-width: 0; }
+</style>

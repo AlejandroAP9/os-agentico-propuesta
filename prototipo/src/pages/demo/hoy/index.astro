@@ -1,0 +1,68 @@
+---
+/**
+ * Hoy: la tercera pantalla elegida. Responde «¿qué hago ahora con mis diez minutos?» con, como máximo, tres bloques:
+ * (1) la misión a medias, (2) la sesión, (3) lo que BenjaBot encontró ayer. Opus · pantallas A.
+ * Variantes por escenario en el HTML (clases si-/no- de base.css):
+ * - Reloj normal: la sesión en vivo sube al primer lugar y su «Entrar» es el único botón relleno.
+ * - primera-vez: tres primeros pasos que se marcan solos y acceso a la sesión.
+ * - error-region: sólo el hallazgo muestra el error con «Reintentar».
+ */
+import Demo from '../../../layouts/Demo.astro';
+import Encabezado from '../../../components/ui/Encabezado.astro';
+import BloqueEnVivo from '../../../components/hoy/BloqueEnVivo.astro';
+import BloqueMision from '../../../components/hoy/BloqueMision.astro';
+import PrimerosPasos from '../../../components/hoy/PrimerosPasos.astro';
+import BloqueAgenda from '../../../components/hoy/BloqueAgenda.astro';
+import BloqueHallazgo from '../../../components/hoy/BloqueHallazgo.astro';
+import { AHORA_DEMO, ZONA } from '../../../domain/manifiesto';
+
+const dia = new Intl.DateTimeFormat('es-CL', { timeZone: ZONA, weekday: 'long', day: 'numeric', month: 'long' })
+  .format(new Date(AHORA_DEMO))
+  .replace(',', '');
+const fecha = dia.charAt(0).toUpperCase() + dia.slice(1);
+---
+<Demo titulo="Hoy" destino="hoy" sinFranjaEnVivo descripcion="Tu actividad, tus sesiones y lo que encontró BenjaBot.">
+  <Encabezado titulo="Hoy" descripcion={fecha} />
+
+  <div class="hoy">
+    <div class="hoy__ancho si-sesion-en-vivo"><BloqueEnVivo /></div>
+    <div class="hoy__izquierda no-primera-vez"><BloqueMision /></div>
+    <div class="hoy__izquierda si-primera-vez"><PrimerosPasos /></div>
+    <div class="hoy__derecha no-sesion-en-vivo"><BloqueAgenda /></div>
+    <div class="hoy__derecha no-primera-vez"><BloqueHallazgo /></div>
+  </div>
+</Demo>
+
+<script>
+  import { montarHoy } from '../../../components/hoy/hoy';
+  montarHoy();
+</script>
+
+<style>
+  .hoy {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--e-4);
+    align-items: start;
+  }
+  .hoy > div {
+    min-width: 0;
+  }
+  @media (min-width: 1024px) {
+    .hoy {
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      grid-auto-flow: row dense;
+      gap: var(--e-5);
+    }
+    .hoy__ancho {
+      grid-column: 1 / -1;
+    }
+    .hoy__izquierda {
+      grid-column: 1;
+      grid-row: span 2;
+    }
+    .hoy__derecha {
+      grid-column: 2;
+    }
+  }
+</style>

@@ -1,0 +1,86 @@
+---
+/**
+ * Resumen de la semana (`?semana=2026-W50`). Cada semana va en el HTML con sus cifras de ESA semana (P30); el
+ * parámetro elige cuál se ve. Anterior y siguiente son enlaces propios. Opus · pantallas C.
+ */
+import Demo from '../../../../layouts/Demo.astro';
+import Encabezado from '../../../../components/ui/Encabezado.astro';
+import Fila from '../../../../components/ui/Fila.astro';
+import Cifra from '../../../../components/ui/Cifra.astro';
+import Icono from '../../../../components/ui/Icono.astro';
+import SelectorConsulta from '../../../../components/comunidad/SelectorConsulta.astro';
+import { fuente, miembro, resumenes } from '../../../../data/catalogo';
+import { rutas } from '../../../../domain/manifiesto';
+import { fechaCorta, miles, rangoSemana } from '../../../../domain/formato';
+
+const TIPO = { post: 'Post', comentario: 'Comentario', clase: 'Clase', video: 'Video' } as const;
+// resumenes viene de la más reciente a la más antigua.
+const semanas = resumenes.map((r) => r.semana);
+---
+<Demo titulo="Resumen" destino="comunidad" volver={{ ruta: rutas.comunidad(), texto: 'Comunidad' }}>
+  <SelectorConsulta nombre="semana" parametro="semana" valores={semanas} porDefecto={semanas[0] ?? ''} />
+  <Encabezado titulo="Resumen de la semana" descripcion="Lo que pasó en la comunidad, semana por semana. Las cifras son sólo de la semana que miras." />
+
+  {resumenes.map((r, i) => {
+    const anterior = resumenes[i + 1];
+    const siguiente = resumenes[i - 1];
+    return (
+      <section class="semana" data-semana-bloque={r.semana} aria-labelledby={`sem-${r.semana}`}>
+        <nav class="semana__nav" aria-label="Cambiar de semana">
+          {anterior
+            ? <a class="semana__paso" href={rutas.resumen(anterior.semana)}><Icono nombre="anterior" tamano={16} /><span>Semana anterior</span></a>
+            : <span class="semana__paso semana__paso--fin">No hay semanas anteriores</span>}
+          <h2 id={`sem-${r.semana}`} class="semana__titulo">Del {rangoSemana(r.semana)}</h2>
+          {siguiente
+            ? <a class="semana__paso semana__paso--der" href={rutas.resumen(siguiente.semana)}><span>Semana siguiente</span><Icono nombre="siguiente" tamano={16} /></a>
+            : <span class="semana__paso semana__paso--der semana__paso--fin">Es la semana más reciente</span>}
+        </nav>
+
+        <div class="semana__cifras">
+          <Cifra valor={miles(r.miembrosNuevos)} etiqueta="miembros nuevos" periodo={`del ${rangoSemana(r.semana)}`} />
+          <Cifra valor={miles(r.posts)} etiqueta="posts publicados" periodo={`del ${rangoSemana(r.semana)}`} />
+        </div>
+
+        <h3 class="semana__sub">Destacados</h3>
+        <div class="semana__filas">
+          {r.destacados.map((id) => {
+            const f = fuente(id);
+            if (!f) return null;
+            const autor = miembro(f.autorId);
+            return (
+              <Fila href={rutas.fuente(id)} icono={f.tipo} titulo={f.titulo}
+                detalle={`${TIPO[f.tipo]}${autor ? ` de ${autor.nombre}` : ''}`}
+                meta={fechaCorta(f.fecha)} />
+            );
+          })}
+        </div>
+      </section>
+    );
+  })}
+</Demo>
+<style>
+  .semana { min-width: 0; }
+  .semana__nav {
+    display: grid; grid-template-columns: 1fr; gap: var(--e-2); align-items: center; margin-bottom: var(--e-5);
+  }
+  .semana__titulo { font-size: var(--texto-xl); order: -1; }
+  .semana__paso {
+    display: inline-flex; align-items: center; gap: var(--e-2); min-height: var(--tactil); font-size: var(--texto-sm);
+    font-weight: 500; white-space: nowrap;
+  }
+  .semana__paso--fin { color: var(--texto-2); font-weight: 400; }
+  .semana__cifras { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-4); margin-bottom: var(--e-6); }
+  .semana__sub { font-size: var(--texto-lg); margin-bottom: var(--e-2); }
+  .semana__filas { display: grid; grid-template-columns: minmax(0, 1fr); border-top: 1px solid var(--linea); }
+  @media (min-width: 700px) {
+    .semana__nav { grid-template-columns: 1fr auto 1fr; }
+    .semana__titulo { order: 0; text-align: center; }
+    .semana__paso--der { justify-self: end; }
+  }
+  @media (max-width: 699px) {
+    .semana__nav { grid-template-columns: 1fr 1fr; }
+    .semana__titulo { grid-column: 1 / -1; }
+    .semana__paso--der { justify-self: end; }
+    .semana__paso--fin { white-space: normal; font-size: var(--texto-xs); }
+  }
+</style>

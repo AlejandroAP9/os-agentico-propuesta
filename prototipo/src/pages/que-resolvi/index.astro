@@ -1,0 +1,609 @@
+---
+/** Entregable 5: qué problemas del informe se resolvieron y qué cambió, con su número P01 a P38. */
+import Propuesta from '../../layouts/Propuesta.astro';
+import Icono from '../../components/ui/Icono.astro';
+import {
+  ADOPTAR_PRIMERO, CLASES, LOS_CINCO, NUEVOS, PROBLEMAS, TEMAS, type Clasificacion, type Tema,
+} from '../../components/propuesta/problemas';
+
+const temas = Object.keys(TEMAS) as Tema[];
+const clases = Object.keys(CLASES) as Clasificacion[];
+const porClase = (c: Clasificacion) => PROBLEMAS.filter((p) => p.clase === c);
+const ancla = (id: string) => id.toLowerCase();
+const nombreDe = (id: string) => PROBLEMAS.find((p) => p.id === id)?.nombre ?? id;
+---
+<Propuesta
+  titulo="5. Qué resolví"
+  actual="que-resolvi"
+  descripcion="Entregable 5: los 38 problemas del informe, P01 a P38, con qué cambió, qué puede probar el jurado y el enlace a la vista que lo muestra."
+>
+  <header>
+    <h1>Qué resolví</h1>
+    <p class="doc-bajada">
+      Los 38 problemas del informe del 4 de diciembre, con su número. En cada uno: qué cambié, qué puedes probar tú y
+      el enlace a la vista que lo muestra. Lo que quedó a medias dice qué parte queda como diseño.
+    </p>
+    <ul class="cuentas" aria-label="Cuántos hay de cada clase">
+      {clases.map((c) => (
+        <li class="cuenta">
+          <span class="cuenta__n cifra">{porClase(c).length}</span>
+          <span class="cuenta__texto">
+            <span class="cuenta__nombre">{CLASES[c].nombre}</span>
+            <span class="cuenta__detalle">{CLASES[c].descripcion}</span>
+          </span>
+        </li>
+      ))}
+    </ul>
+  </header>
+
+  <section class="doc-seccion" aria-labelledby="titulo-cinco">
+    <h2 id="titulo-cinco">Las cinco decisiones que más pesan</h2>
+    <p class="doc-secundario">Responden a los cinco problemas que el informe pide leer primero. Cada una trae su prueba.</p>
+    <ol class="cinco">
+      {LOS_CINCO.map((c, i) => (
+        <li class="cinco__fila">
+          <span class="cinco__n" aria-hidden="true">{i + 1}</span>
+          <div class="cinco__cuerpo">
+            <h3 class="cinco__titulo">
+              {c.decision}
+              <span class="cinco__ids">
+                {c.ids.map((id) => <a href={`#${ancla(id)}`} aria-label={`${id}: ${nombreDe(id)}`}>{id}</a>)}
+              </span>
+            </h3>
+            <p><span class="cinco__rotulo">El problema.</span> {c.titulo}: {c.antes.charAt(0).toLowerCase() + c.antes.slice(1)}</p>
+            <p><span class="cinco__rotulo">Ahora.</span> {c.ahora}</p>
+            <p><span class="cinco__rotulo">La prueba.</span> {c.prueba}</p>
+            <a class="doc-ir" href={c.enlace.ruta}><span>Probarlo: {c.enlace.texto}</span><Icono nombre="siguiente" tamano={16} /></a>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="doc-seccion" aria-labelledby="titulo-todos" id="todos">
+    <h2 id="titulo-todos">Los 38, uno por fila</h2>
+
+    <div class="filtros" data-filtros>
+      <nav class="filtros__anclas" aria-label="Ir a un tema" data-sin-js>
+        <span class="filtros__rotulo">Ir al tema</span>
+        <ul>
+          {temas.map((t) => (
+            <li><a href={`#tema-${t.toLowerCase()}`} title={TEMAS[t]}>{t}. {TEMAS[t]}</a></li>
+          ))}
+        </ul>
+      </nav>
+
+      <div class="filtros__botones" data-con-js hidden>
+        <div class="filtros__grupo" role="group" aria-labelledby="filtro-tema">
+          <span class="filtros__rotulo" id="filtro-tema">Tema</span>
+          <div class="filtros__opciones">
+            <button type="button" class="filtro" data-filtro="tema" data-valor="" aria-pressed="true">Todos</button>
+            {temas.map((t) => (
+              <button type="button" class="filtro" data-filtro="tema" data-valor={t} aria-pressed="false" title={TEMAS[t]}>
+                {t}<span class="filtro__largo">. {TEMAS[t]}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+        <div class="filtros__grupo" role="group" aria-labelledby="filtro-clase">
+          <span class="filtros__rotulo" id="filtro-clase">Clasificación</span>
+          <div class="filtros__opciones">
+            <button type="button" class="filtro" data-filtro="clase" data-valor="" aria-pressed="true">Todas</button>
+            {clases.map((c) => (
+              <button type="button" class="filtro" data-filtro="clase" data-valor={c} aria-pressed="false">{CLASES[c].nombre}</button>
+            ))}
+          </div>
+        </div>
+        <p class="filtros__estado" role="status" data-estado-filtros></p>
+      </div>
+
+      <details class="indice" data-sin-js>
+        <summary>Ver por clasificación</summary>
+        <div class="indice__cuerpo">
+          {clases.map((c) => (
+            <div class="indice__grupo">
+              <h3 class="indice__titulo">{CLASES[c].nombre} ({porClase(c).length})</h3>
+              <ul class="indice__ids">
+                {porClase(c).map((p) => (
+                  <li><a href={`#${ancla(p.id)}`} aria-label={`${p.id}: ${p.nombre}`}>{p.id}</a></li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </details>
+    </div>
+
+    <div class="temas">
+      {temas.map((t) => (
+        <section class="tema" id={`tema-${t.toLowerCase()}`} data-tema={t} aria-labelledby={`titulo-tema-${t}`}>
+          <h3 class="tema__titulo" id={`titulo-tema-${t}`}>{t}. {TEMAS[t]}</h3>
+          <ol class="problemas">
+            {PROBLEMAS.filter((p) => p.tema === t).map((p) => (
+              <li class="problema" id={ancla(p.id)} data-tema={p.tema} data-clase={p.clase}>
+                <div class="problema__cabeza">
+                  <span class="problema__id cifra">{p.id}</span>
+                  <h4 class="problema__nombre">{p.nombre}</h4>
+                  <div class="problema__etiquetas">
+                    <span class="doc-etiqueta">Gravedad {p.gravedad.toLowerCase()}</span>
+                    <span class:list={['doc-etiqueta', p.clase === 'entero' && 'doc-etiqueta--estado']}>
+                      {CLASES[p.clase].nombre}
+                    </span>
+                  </div>
+                </div>
+                <dl class="problema__detalle">
+                  <div>
+                    <dt>Qué cambié</dt>
+                    <dd>{p.cambio}</dd>
+                  </div>
+                  <div>
+                    <dt>Qué puedes probar</dt>
+                    <dd>{p.prueba}</dd>
+                  </div>
+                  {p.queda && (
+                    <div class="problema__queda">
+                      <dt>{p.clase === 'disenado' ? 'Lo que no se puede probar' : 'Lo que queda como diseño'}</dt>
+                      <dd>{p.queda}</dd>
+                    </div>
+                  )}
+                  <div class="problema__enlace">
+                    <dt class="solo-lectores">Dónde verlo</dt>
+                    <dd>
+                      <a class="doc-ir" href={p.enlace.ruta}>
+                        <span>Ver en la demo: {p.enlace.texto}</span>
+                        <Icono nombre="siguiente" tamano={16} />
+                      </a>
+                    </dd>
+                  </div>
+                </dl>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ))}
+    </div>
+  </section>
+
+  <section class="doc-seccion" aria-labelledby="titulo-nuevos">
+    <h2 id="titulo-nuevos">Lo que encontramos además del informe</h2>
+    <p class="doc-prosa doc-secundario">
+      Una auditoría con tres métodos (Impeccable, Taste Skill y Hallmark) sobre las mismas capturas encontró problemas
+      que el informe no lista. Estos son los más fuertes; los números son de esa auditoría.
+    </p>
+    <ol class="nuevos">
+      {NUEVOS.map((n) => (
+        <li class="nuevo">
+          <span class="problema__id cifra">{n.id}</span>
+          <div class="nuevo__cuerpo">
+            <h3 class="nuevo__titulo">{n.titulo}</h3>
+            <p><span class="cinco__rotulo">Lo que vimos.</span> {n.visto}</p>
+            <p><span class="cinco__rotulo">Cómo lo resolvimos.</span> {n.resuelto}</p>
+            <a class="doc-ir" href={n.enlace.ruta}><span>{n.enlace.texto}</span><Icono nombre="siguiente" tamano={16} /></a>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="doc-seccion" aria-labelledby="titulo-adoptar" id="adoptar">
+    <h2 id="titulo-adoptar">Qué adoptaría primero el equipo</h2>
+    <p class="doc-prosa doc-secundario">
+      Si el equipo del OS sólo puede tomar una parte, estas cuatro no exigen aceptar el rediseño completo y cada una
+      tiene un beneficio que se nota la primera semana.
+    </p>
+    <table class="doc-tabla doc-tabla--apilada adoptar">
+      <thead>
+        <tr><th scope="col">Decisión</th><th scope="col">Problemas</th><th scope="col">Beneficio inmediato</th><th scope="col">Dónde verlo</th></tr>
+      </thead>
+      <tbody>
+        {ADOPTAR_PRIMERO.map((a) => (
+          <tr>
+            <th scope="row" data-etiqueta="Decisión">{a.decision}</th>
+            <td data-etiqueta="Problemas">
+              <span class="adoptar__ids">
+                {a.ids.map((id) => <a class="cifra" href={`#${ancla(id)}`} aria-label={`${id}: ${nombreDe(id)}`}>{id}</a>)}
+              </span>
+            </td>
+            <td data-etiqueta="Beneficio inmediato">{a.beneficio}</td>
+            <td data-etiqueta="Dónde verlo"><a class="doc-ir" href={a.enlace.ruta}><span>{a.enlace.texto}</span><Icono nombre="siguiente" tamano={16} /></a></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </section>
+
+  <p class="doc-seccion doc-secundario fuente-informe">
+    Fuente: «Problemas de usabilidad del OS Agéntico», informe del 4 de diciembre de 2026. Los nombres cortos, los
+    temas y la gravedad son los del informe.
+  </p>
+</Propuesta>
+
+<script>
+  // Mejora con JS: filtros por tema y clasificación que ocultan filas. Sin JS quedan las anclas y el índice.
+  const raiz = document.querySelector<HTMLElement>('[data-filtros]');
+  if (raiz) {
+    const botones = Array.from(raiz.querySelectorAll<HTMLButtonElement>('button[data-filtro]'));
+    const estado = raiz.querySelector<HTMLElement>('[data-estado-filtros]');
+    const filas = Array.from(document.querySelectorAll<HTMLElement>('.problema'));
+    const temas = Array.from(document.querySelectorAll<HTMLElement>('.tema'));
+    const filtro = { tema: '', clase: '' };
+
+    const params = new URLSearchParams(location.search);
+    filtro.tema = params.get('tema') ?? '';
+    filtro.clase = params.get('clase') ?? '';
+
+    const aplicar = (anunciar: boolean) => {
+      let visibles = 0;
+      for (const f of filas) {
+        const ver = (!filtro.tema || f.dataset['tema'] === filtro.tema) && (!filtro.clase || f.dataset['clase'] === filtro.clase);
+        f.hidden = !ver;
+        if (ver) visibles++;
+      }
+      for (const t of temas) t.hidden = !t.querySelector('.problema:not([hidden])');
+      for (const b of botones) {
+        const clave = b.dataset['filtro'] as 'tema' | 'clase';
+        b.setAttribute('aria-pressed', String(filtro[clave] === (b.dataset['valor'] ?? '')));
+      }
+      if (estado && anunciar) estado.textContent = `Mostrando ${visibles} de ${filas.length} problemas.`;
+      const url = new URL(location.href);
+      for (const k of ['tema', 'clase'] as const) {
+        if (filtro[k]) url.searchParams.set(k, filtro[k]);
+        else url.searchParams.delete(k);
+      }
+      history.replaceState(null, '', url);
+    };
+
+    for (const b of botones) {
+      b.addEventListener('click', () => {
+        const clave = b.dataset['filtro'] as 'tema' | 'clase';
+        filtro[clave] = b.dataset['valor'] ?? '';
+        aplicar(true);
+      });
+    }
+    raiz.querySelectorAll<HTMLElement>('[data-sin-js]').forEach((el) => (el.hidden = true));
+    raiz.querySelectorAll<HTMLElement>('[data-con-js]').forEach((el) => (el.hidden = false));
+    aplicar(Boolean(filtro.tema || filtro.clase));
+  }
+</script>
+
+<style>
+  .cuentas {
+    display: grid;
+    gap: var(--e-3);
+    margin: var(--e-6) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 760px) {
+    .cuentas {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--e-6);
+    }
+  }
+  .cuenta {
+    display: flex;
+    gap: var(--e-3);
+    align-items: flex-start;
+  }
+  .cuenta__n {
+    font-size: var(--texto-2xl);
+    font-weight: 600;
+    line-height: 1;
+    min-width: 2ch;
+  }
+  .cuenta__texto {
+    display: grid;
+    gap: 2px;
+  }
+  .cuenta__nombre {
+    font-weight: 600;
+  }
+  .cuenta__detalle {
+    color: var(--texto-2);
+    font-size: var(--texto-sm);
+  }
+
+  .cinco {
+    margin: var(--e-4) 0 0;
+    padding: 0;
+    list-style: none;
+    background: var(--superficie-1);
+    border: 1px solid var(--linea);
+    border-radius: var(--r-tarjeta);
+  }
+  .cinco__fila {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--e-4);
+    padding: var(--e-5) var(--e-4);
+  }
+  .cinco__fila + .cinco__fila {
+    border-top: 1px solid var(--linea);
+  }
+  .cinco__n {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--r-total);
+    border: 1px solid var(--linea-fuerte);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .cinco__cuerpo {
+    display: grid;
+    gap: var(--e-2);
+    min-width: 0;
+  }
+  .cinco__cuerpo p {
+    color: var(--texto-1);
+  }
+  .cinco__titulo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--e-1) var(--e-3);
+  }
+  .cinco__ids {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--e-2);
+    font-family: var(--fuente-cifras);
+    font-size: var(--texto-sm);
+    font-weight: 400;
+  }
+  .cinco__ids a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    padding: 0 6px;
+    border-radius: var(--r-chip);
+    background: var(--superficie-2);
+    text-decoration: none;
+  }
+  .cinco__rotulo {
+    color: var(--texto-0);
+    font-weight: 600;
+  }
+
+  .filtros {
+    display: grid;
+    gap: var(--e-4);
+    margin-top: var(--e-5);
+    padding-bottom: var(--e-4);
+    border-bottom: 1px solid var(--linea);
+  }
+  .filtros [hidden] {
+    display: none !important;
+  }
+  .filtros__rotulo {
+    display: block;
+    color: var(--texto-2);
+    font-size: var(--texto-sm);
+    font-weight: 500;
+    margin-bottom: var(--e-2);
+  }
+  .filtros__anclas ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e-1) var(--e-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .filtros__anclas a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tactil);
+    font-size: var(--texto-sm);
+  }
+  .filtros__botones {
+    display: grid;
+    gap: var(--e-4);
+  }
+  .filtros__opciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e-2);
+  }
+  .filtro {
+    min-height: var(--tactil);
+    min-width: var(--tactil);
+    padding: 0 var(--e-3);
+    border-radius: var(--r-control);
+    border: 1px solid var(--linea-fuerte);
+    background: transparent;
+    color: var(--texto-1);
+    font: 500 var(--texto-sm) var(--fuente-ui);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .filtro:hover {
+    background: var(--superficie-2);
+    color: var(--texto-0);
+  }
+  .filtro[aria-pressed='true'] {
+    background: var(--verde-suave);
+    border-color: var(--verde-borde);
+    color: var(--texto-0);
+    font-weight: 600;
+  }
+  .filtro__largo {
+    display: none;
+  }
+  @media (min-width: 1100px) {
+    .filtro__largo {
+      display: inline;
+    }
+  }
+  .filtros__estado {
+    color: var(--texto-2);
+    font-size: var(--texto-sm);
+    min-height: 1.4em;
+  }
+
+  .indice summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tactil);
+    color: var(--verde-texto);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .indice__cuerpo {
+    display: grid;
+    gap: var(--e-4);
+    margin-top: var(--e-2);
+  }
+  .indice__titulo {
+    font-family: var(--fuente-ui);
+    font-size: var(--texto-sm);
+    font-weight: 600;
+  }
+  .indice__ids {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e-2);
+    margin: var(--e-2) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .indice__ids a {
+    display: inline-grid;
+    place-items: center;
+    min-width: var(--tactil);
+    min-height: var(--tactil);
+    padding: 0 6px;
+    border-radius: var(--r-chip);
+    background: var(--superficie-2);
+    font-family: var(--fuente-cifras);
+    font-size: var(--texto-sm);
+    text-decoration: none;
+  }
+
+  .temas {
+    display: grid;
+    gap: var(--e-10);
+    margin-top: var(--e-8);
+  }
+  .tema {
+    scroll-margin-top: 120px;
+  }
+  .tema__titulo {
+    font-size: var(--texto-xl);
+  }
+  .problemas {
+    margin: var(--e-3) 0 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--linea-fuerte);
+  }
+  .problema {
+    display: grid;
+    gap: var(--e-3);
+    padding: var(--e-5) 0;
+    border-bottom: 1px solid var(--linea);
+    scroll-margin-top: 120px;
+  }
+  .problema:target {
+    background: var(--superficie-1);
+    box-shadow: -12px 0 0 var(--superficie-1), 12px 0 0 var(--superficie-1);
+  }
+  .problema__cabeza {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: baseline;
+    gap: var(--e-1) var(--e-3);
+  }
+  .problema__id {
+    font-size: var(--texto-lg);
+    font-weight: 600;
+    color: var(--texto-0);
+  }
+  .problema__nombre {
+    font-family: var(--fuente-display);
+    font-stretch: 105%;
+    font-size: var(--texto-lg);
+    font-weight: 700;
+    line-height: 1.25;
+    margin: 0;
+  }
+  .problema__etiquetas {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e-2);
+    margin-top: var(--e-1);
+  }
+  .problema__detalle {
+    display: grid;
+    gap: var(--e-3);
+    margin: 0;
+  }
+  .problema__detalle dt {
+    color: var(--texto-2);
+    font-size: var(--texto-sm);
+    font-weight: 500;
+  }
+  .problema__detalle dd {
+    margin: 2px 0 0;
+    color: var(--texto-1);
+    max-width: 68ch;
+  }
+  .problema__queda dd {
+    color: var(--texto-0);
+  }
+  .problema__queda {
+    padding-left: var(--e-3);
+    border-left: 2px solid var(--aviso);
+  }
+  .problema__enlace dd {
+    margin: 0;
+  }
+  @media (min-width: 900px) {
+    .problema {
+      grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+      gap: var(--e-8);
+    }
+    .problema__cabeza {
+      align-content: start;
+    }
+  }
+
+  .nuevos {
+    margin: var(--e-4) 0 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--linea-fuerte);
+  }
+  .nuevo {
+    display: grid;
+    grid-template-columns: 3.2ch 1fr;
+    gap: var(--e-3);
+    padding: var(--e-5) 0;
+    border-bottom: 1px solid var(--linea);
+  }
+  .nuevo__cuerpo {
+    display: grid;
+    gap: var(--e-2);
+    min-width: 0;
+  }
+  .nuevo__cuerpo p {
+    color: var(--texto-1);
+    max-width: 70ch;
+  }
+  .nuevo__titulo {
+    font-size: var(--texto-lg);
+  }
+  .fuente-informe {
+    max-width: 70ch;
+  }
+  .adoptar__ids {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--e-1) var(--e-2);
+  }
+  .adoptar__ids a {
+    color: var(--texto-0);
+  }
+</style>

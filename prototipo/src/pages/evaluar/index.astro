@@ -1,0 +1,260 @@
+---
+/** Cómo probar la demo en 5 minutos: los tres recorridos completos y los enlaces de cada escenario. */
+import Propuesta from '../../layouts/Propuesta.astro';
+import Icono from '../../components/ui/Icono.astro';
+import { conEscenario } from '../../components/propuesta/enlaces';
+import ReiniciarDemo from '../../components/propuesta/ReiniciarDemo.astro';
+import { IDS, rutas } from '../../domain/manifiesto';
+import type { Escenario } from '../../domain/contratos';
+
+/** Consulta comprobada contra el catálogo de la demo: devuelve fuentes, video incluido. */
+const pregunta = 'primera reunión';
+/** Los recorridos parten en el estado normal, aunque antes hayas probado otro escenario en esta pestaña. */
+const normal = (ruta: string) => conEscenario(ruta, 'normal');
+
+const recorridos = [
+  {
+    titulo: 'Buscar, preguntar y guardar',
+    minutos: 2,
+    problemas: 'P06, P23, P28, P29',
+    inicio: { ruta: normal(rutas.buscar()), texto: 'Abrir Buscar' },
+    pasos: [
+      'Escribe «primera reunión». Mientras escribes ves coincidencias por tipo, video incluido; el filtro Video deja sólo la clase en video.',
+      'Toca la primera fila, «Preguntarle a BenjaBot», que conserva lo que escribiste.',
+      'Cuando responda, abre una de las fuentes que cita: se abre dentro del OS.',
+      'Toca «Guardar» y abre Mis cosas: ahí está.',
+      'Vuelve atrás hasta la conversación: estás en la misma posición.',
+    ],
+  },
+  {
+    titulo: 'Hoy con una sesión en vivo',
+    minutos: 1,
+    problemas: 'P09, P10, P05',
+    inicio: { ruta: conEscenario(rutas.hoy(), 'en-vivo'), texto: 'Abrir Hoy con sesión en vivo' },
+    pasos: [
+      'La sesión en vivo está en la primera fila de Hoy, con su hora de término.',
+      'Tócala: llegas a la ficha de la sesión, con su horario y un acceso de muestra.',
+      'Ve a otra sección: una franja bajo la cabecera sigue avisando que hay una sesión en vivo.',
+    ],
+  },
+  {
+    titulo: 'Retomar la misión y vencer al jefe',
+    minutos: 2,
+    problemas: 'P01, P12, P32',
+    inicio: { ruta: normal(rutas.hoy()), texto: 'Abrir Hoy' },
+    pasos: [
+      'En Hoy, toca «Continuar» en la misión que quedó a medias: el Roadmap abre en el paso exacto.',
+      'Marca el paso pendiente y baja hasta el jefe de la semana, «Primera reunión con un cliente».',
+      'Da el golpe final, la reunión hecha, con una nota corta sin nombres.',
+      'Comprueba cada recompensa anunciada: la misión siguiente, la plantilla en Beneficios y la insignia en tu perfil.',
+    ],
+    extra: [
+      { ruta: normal(rutas.jefe()), texto: 'Jefe de la semana 2' },
+      { ruta: normal(rutas.beneficio(IDS.plantillaPropuesta)), texto: 'Plantilla de propuesta' },
+      { ruta: normal(rutas.perfil()), texto: 'Mi perfil' },
+    ],
+  },
+];
+
+const escenarios: { id: Escenario; nombre: string; ves: string; ruta: string; destino: string }[] = [
+  { id: 'en-vivo', nombre: 'Sesión en vivo', ves: 'La sesión sube a la primera fila de Hoy y las demás secciones muestran la franja «En vivo».', ruta: conEscenario(rutas.hoy(), 'en-vivo'), destino: 'Hoy' },
+  { id: 'ia-40s', nombre: 'BenjaBot tarda 40 segundos', ves: 'Reloj transcurrido, «suele tardar…», «Detener» e «Ir al final» si subes. Pregúntale desde la primera fila.', ruta: conEscenario(rutas.buscar({ q: pregunta }), 'ia-40s'), destino: 'Buscar' },
+  { id: 'ia-corte', nombre: 'La respuesta se corta', ves: 'Se conserva el texto que llegó y aparecen «Reintentar» y una conversación de ejemplo, marcada como ejemplo.', ruta: conEscenario(rutas.buscar({ q: pregunta }), 'ia-corte'), destino: 'Buscar' },
+  { id: 'ia-falla', nombre: 'La respuesta falla antes de empezar', ves: 'Un aviso dice qué pasó y ofrece «Reintentar»; tu pregunta no se pierde.', ruta: conEscenario(rutas.buscar({ q: pregunta }), 'ia-falla'), destino: 'Buscar' },
+  { id: 'error-guardado', nombre: 'Falla el guardado', ves: '«Guardar» vuelve a su estado anterior y te avisa. La fuente sigue disponible y puedes reintentar.', ruta: conEscenario(rutas.fuente(IDS.fuenteHallazgo), 'error-guardado'), destino: 'Fuente' },
+  { id: 'error-region', nombre: 'Falla una sola región', ves: 'Sólo «Lo que BenjaBot encontró» muestra el error con «Reintentar»; la misión y la sesión siguen funcionando.', ruta: conEscenario(rutas.hoy(), 'error-region'), destino: 'Hoy' },
+  { id: 'vacio', nombre: 'Sin elementos', ves: 'Buscar y Mis cosas vacíos: una frase que dice para qué sirve la sección y una sola acción.', ruta: conEscenario(rutas.misCosas(), 'vacio'), destino: 'Mis cosas' },
+  { id: 'lento', nombre: 'Red lenta', ves: 'Cada lectura tarda 2,5 s: ves el esqueleto de carga en vez de una pantalla en blanco.', ruta: conEscenario(rutas.buscar(), 'lento'), destino: 'Buscar' },
+  { id: 'primera-vez', nombre: 'Cuenta nueva', ves: 'Hoy muestra tres primeros pasos en vez de un tour.', ruta: conEscenario(rutas.hoy(), 'primera-vez'), destino: 'Hoy' },
+  { id: 'normal', nombre: 'Volver a la normalidad', ves: 'Quita cualquier escenario activo en esta pestaña.', ruta: conEscenario(rutas.hoy(), 'normal'), destino: 'Hoy' },
+];
+---
+<Propuesta
+  titulo="Cómo evaluar"
+  actual="evaluar"
+  descripcion="Cómo probar la demo del OS Agéntico en 5 minutos: tres recorridos paso a paso y enlaces para ver cada estado."
+>
+  <header>
+    <h1>Cómo probar la demo en 5 minutos</h1>
+    <p class="doc-bajada">
+      Tres recorridos funcionan de punta a punta y comparten los mismos datos. Abajo están los enlaces para ver los
+      estados difíciles: sesión en vivo, IA lenta, errores y vacíos. Todo funciona desde el teléfono.
+    </p>
+    <div class="reinicio">
+      <p class="doc-secundario">
+        La cuenta de la demo es ficticia y no pide datos reales. Tu progreso queda sólo en este navegador y el
+        escenario, en esta pestaña. Para empezar de cero:
+      </p>
+      <ReiniciarDemo />
+    </div>
+  </header>
+
+  <section class="doc-seccion" aria-labelledby="t-recorridos">
+    <h2 id="t-recorridos">Los tres recorridos</h2>
+    <ol class="recorridos">
+      {recorridos.map((r, i) => (
+        <li class="recorrido">
+          <div class="recorrido__cabeza">
+            <span class="recorrido__n" aria-hidden="true">{i + 1}</span>
+            <div>
+              <h3>{r.titulo}</h3>
+              <p class="doc-secundario">Unos {r.minutos} {r.minutos === 1 ? 'minuto' : 'minutos'}. Muestra {r.problemas}.</p>
+            </div>
+          </div>
+          <ol class="recorrido__pasos">
+            {r.pasos.map((p) => <li>{p}</li>)}
+          </ol>
+          <div class="recorrido__enlaces">
+            <a class="doc-ir" href={r.inicio.ruta}><span>{r.inicio.texto}</span><Icono nombre="siguiente" tamano={16} /></a>
+            {r.extra?.map((e) => <a class="recorrido__extra" href={e.ruta}>{e.texto}</a>)}
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="doc-seccion" aria-labelledby="t-escenarios">
+    <h2 id="t-escenarios">Los estados, uno por enlace</h2>
+    <p class="doc-prosa doc-secundario">
+      Cada enlace activa un escenario que cambia una sola operación. El escenario sigue activo mientras navegas en esa
+      pestaña; para quitarlo, usa el último enlace o abre otra pestaña.
+    </p>
+    <ul class="doc-filas escenarios">
+      {escenarios.map((e) => (
+        <li class="escenario">
+          <div class="escenario__texto">
+            <h3 class="escenario__nombre">{e.nombre}</h3>
+            <p>{e.ves}</p>
+            <code class="doc-ruta escenario__id">?escenario={e.id}</code>
+          </div>
+          <a class="doc-ir escenario__ir" href={e.ruta}>
+            <span>Abrir {e.destino}</span>
+            <Icono nombre="siguiente" tamano={16} />
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+</Propuesta>
+
+<style>
+  .nota-demo {
+    margin-top: var(--e-3);
+  }
+  .recorridos {
+    display: grid;
+    gap: var(--e-4);
+    margin: var(--e-4) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 1000px) {
+    .recorridos {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .recorrido {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: var(--e-4);
+    padding: var(--e-5);
+    background: var(--superficie-1);
+    border: 1px solid var(--linea);
+    border-radius: var(--r-tarjeta);
+  }
+  .recorrido__cabeza {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--e-3);
+    align-items: start;
+  }
+  .recorrido__cabeza h3 {
+    font-size: var(--texto-lg);
+  }
+  .recorrido__n {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--r-total);
+    border: 1px solid var(--linea-fuerte);
+    font-weight: 700;
+  }
+  .recorrido__pasos {
+    display: grid;
+    gap: var(--e-2);
+    margin: 0;
+    padding-left: 1.3em;
+    color: var(--texto-1);
+  }
+  .recorrido__pasos li::marker {
+    color: var(--texto-2);
+  }
+  .recorrido__enlaces {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--e-4);
+    padding-top: var(--e-2);
+    border-top: 1px solid var(--linea);
+  }
+  .recorrido__extra {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tactil);
+    font-size: var(--texto-sm);
+    color: var(--texto-1);
+  }
+  .escenarios {
+    margin-top: var(--e-4);
+    border-top: 1px solid var(--linea-fuerte);
+  }
+  .escenario {
+    display: grid;
+    gap: var(--e-2);
+    padding: var(--e-4) 0;
+  }
+  @media (min-width: 760px) {
+    .escenario {
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: var(--e-6);
+    }
+  }
+  .escenario__texto {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+  .escenario__nombre {
+    font-family: var(--fuente-ui);
+    font-size: var(--texto-md);
+    font-weight: 600;
+  }
+  .escenario__texto p {
+    color: var(--texto-1);
+    max-width: 70ch;
+  }
+  .escenario__id {
+    font-size: var(--texto-xs);
+    color: var(--texto-2);
+  }
+  .escenario__ir {
+    white-space: nowrap;
+  }
+  .reinicio {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--e-3) var(--e-4);
+    margin-top: var(--e-4);
+    padding: var(--e-4);
+    border: 1px solid var(--linea);
+    border-radius: var(--r-tarjeta);
+    background: var(--superficie-1);
+  }
+  .reinicio p {
+    flex: 1 1 260px;
+    margin: 0;
+  }
+</style>

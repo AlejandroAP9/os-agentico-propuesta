@@ -1,0 +1,119 @@
+---
+/**
+ * Lo que retomas, arriba de todo: arte de la clase, semana, paso exacto y un solo botón «Continuar».
+ * Se calcula con `siguienteAccion` (src/domain/progreso.ts) desde el estado inicial y se vuelve a proyectar en el
+ * navegador por identidad (proyeccion.ts, `data-proy-siguiente`). `compacta` cuando miras otra semana.
+ */
+import { Image } from 'astro:assets';
+import type { Plan } from '../../domain/contratos';
+import { IDS, rutas } from '../../domain/manifiesto';
+import { duracion, xp } from '../../domain/formato';
+import { siguienteAccion } from '../../domain/progreso';
+import { estadoInicial } from '../../interactions/estado-demo';
+import Boton from '../ui/Boton.astro';
+import Icono from '../ui/Icono.astro';
+import { ALT_CLASE, ARTE_CLASE } from './plan';
+
+interface Props { plan: Plan; semanaVista: number }
+const { plan, semanaVista } = Astro.props;
+const accion = siguienteAccion(plan, estadoInicial(IDS.yo));
+
+let titulo = 'Completaste todo lo de esta semana';
+let paso = 'La semana siguiente se abre en su primer día.';
+let destino = rutas.roadmap({ semana: plan.semanaActual, vista: 'historial' });
+let minutos = '';
+let premio = '';
+let semana: number = plan.semanaActual;
+let consulta = '';
+if (accion.tipo === 'paso' || accion.tipo === 'recompensa') {
+  const m = accion.mision;
+  titulo = m.titulo;
+  semana = m.semana;
+  minutos = duracion(m.minutos);
+  premio = xp(m.xp);
+  consulta = m.consultaBenjaBot;
+  const ancla = accion.tipo === 'paso' ? accion.paso.id : m.id;
+  destino = `${m.semana === semanaVista ? '' : rutas.roadmap({ semana: m.semana })}#${ancla}`;
+  paso = accion.tipo === 'paso'
+    ? `Paso ${accion.indice} de ${accion.total}: ${accion.paso.texto}`
+    : 'La desbloqueaste al vencer al jefe. Empieza con lo que anotaste de la reunión.';
+} else if (accion.tipo === 'jefe') {
+  titulo = `Jefe: ${accion.jefe.nombre}`;
+  paso = `Golpe pendiente: ${accion.golpe.titulo}.`;
+  destino = rutas.jefe(accion.jefe.semana);
+  minutos = `${accion.golpe.dano} de vida`;
+  semana = accion.jefe.semana;
+  consulta = accion.golpe.consultaBenjaBot;
+}
+const compacta = semanaVista !== semana;
+---
+{compacta ? (
+  <section class="franja" aria-labelledby="actual-titulo" data-proy-siguiente={semanaVista}>
+    <div class="franja__textos">
+      <h2 id="actual-titulo" class="franja__titulo">Lo que sigue: <span data-proy="siguiente-titulo">{titulo}</span></h2>
+      <p class="franja__detalle"><span data-proy="siguiente-semana">Semana {semana} de 4</span>. <span data-proy="paso-actual">{paso}</span></p>
+    </div>
+    <Boton variante="principal" href={destino} data-action="continuar-mision">Continuar</Boton>
+  </section>
+) : (
+  <section class="actual" aria-labelledby="actual-titulo" data-proy-siguiente={semanaVista}>
+    <div class="actual__arte">
+      <Image src={ARTE_CLASE[plan.clase]} alt={ALT_CLASE[plan.clase]} widths={[480, 720, 960]}
+        sizes="(min-width: 900px) 400px, calc(100vw - 32px)" loading="eager" fetchpriority="high" />
+    </div>
+    <div class="actual__cuerpo">
+      <h2 id="actual-titulo" class="actual__titulo" data-proy="siguiente-titulo">{titulo}</h2>
+      <ul class="actual__meta" aria-label="Datos de lo que sigue">
+        <li data-proy="siguiente-semana">Semana {semana} de 4</li>
+        <li><Icono nombre="reloj" tamano={16} /><span data-proy="siguiente-minutos">{minutos}</span></li>
+        <li class="actual__xp"><Icono nombre="xp" tamano={16} /><span data-proy="siguiente-xp">{premio}</span></li>
+      </ul>
+      <p class="actual__paso" data-proy="paso-actual">{paso}</p>
+      <div class="actual__acciones">
+        <Boton variante="principal" href={destino} data-action="continuar-mision">Continuar</Boton>
+        {consulta && <Boton variante="fantasma" href={rutas.buscar({ q: consulta })} icono="buscar">Hazlo con BenjaBot</Boton>}
+      </div>
+    </div>
+  </section>
+)}
+
+<style>
+  .actual {
+    display: grid; overflow: hidden; border: 1px solid var(--linea-fuerte); border-radius: var(--r-tarjeta);
+    background: var(--superficie-1);
+  }
+  .actual__arte { aspect-ratio: 16 / 8; overflow: hidden; background: var(--superficie-2); }
+  @media (max-width: 599px) { .actual__arte { aspect-ratio: 16 / 5; } }
+  .actual__arte :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+  .actual__cuerpo { display: grid; gap: var(--e-3); padding: var(--e-5); align-content: center; }
+  .actual__titulo { font-size: var(--texto-xl); }
+  .actual__meta {
+    display: flex; flex-wrap: wrap; gap: var(--e-2) var(--e-4); margin: 0; padding: 0; list-style: none;
+    font-size: var(--texto-sm); color: var(--texto-1);
+  }
+  .actual__meta li { display: inline-flex; align-items: center; gap: var(--e-1); }
+  .actual__meta li:has(span:empty) { display: none; }
+  .actual__xp { color: var(--oro); font-weight: 600; }
+  .actual__paso {
+    padding: var(--e-3) var(--e-4); border-radius: var(--r-control); background: var(--superficie-2);
+    color: var(--texto-0); border-left: 3px solid var(--verde);
+  }
+  .actual__acciones { display: flex; flex-wrap: wrap; gap: var(--e-2); margin-top: var(--e-1); }
+  .actual__acciones :global(.boton--principal) { flex: 1 1 10rem; }
+
+  .franja {
+    display: flex; flex-wrap: wrap; gap: var(--e-3) var(--e-4); align-items: center; justify-content: space-between;
+    padding: var(--e-4); border: 1px solid var(--linea-fuerte); border-radius: var(--r-tarjeta); background: var(--superficie-1);
+  }
+  .franja__textos { display: grid; gap: var(--e-1); min-width: 0; flex: 1 1 18rem; }
+  .franja__titulo { font: 600 var(--texto-md) / 1.35 var(--fuente-ui); }
+  .franja__detalle { color: var(--texto-1); font-size: var(--texto-sm); }
+
+  @media (min-width: 900px) {
+    .actual { grid-template-columns: minmax(0, 400px) 1fr; }
+    .actual__arte { aspect-ratio: auto; min-height: 100%; }
+    .actual__cuerpo { padding: var(--e-8); gap: var(--e-4); }
+    .actual__titulo { font-size: var(--texto-2xl); }
+    .actual__acciones :global(.boton--principal) { flex: 0 0 auto; min-width: 10rem; }
+  }
+</style>

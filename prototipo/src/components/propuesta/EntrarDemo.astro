@@ -1,0 +1,15 @@
+---
+/**
+ * «Probar la demo»: lleva directo a Hoy con la cuenta de muestra (A3-01). Isla `entrar` de Sol
+ * (src/interactions/entrar.ts): al tocar activa la identidad `m-yo` y sigue el enlace. Sin JS, el enlace igual abre
+ * Hoy, porque el marco ya trata a la cuenta de muestra como sesión activa. Dueño del aspecto: Opus · propuesta.
+ */
+import { IDS, rutas } from '../../domain/manifiesto';
+interface Props { class?: string }
+const { class: clase } = Astro.props;
+---
+<a class={clase} href={rutas.hoy()} data-isla="entrar" data-action="entrar-demo" data-identidad={IDS.yo}><slot /></a>
+<script>
+  import { montarEntrar } from '../../interactions/entrar';
+  document.querySelectorAll<HTMLElement>('[data-isla="entrar"]').forEach((el) => montarEntrar(el));
+</script>

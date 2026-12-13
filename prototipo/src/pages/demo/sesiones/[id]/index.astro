@@ -1,0 +1,246 @@
+---
+/**
+ * Ficha de una sesión: horario en Santiago, anfitrión, descripción y el acceso de muestra (no hay enlaces reales
+ * de Zoom). Recorrido 2: desde la primera fila de Hoy con el reloj normal se llega aquí. Opus · pantallas A.
+ * Para Playwright: [data-region="horario"] y [data-action="acceso-demo"].
+ */
+import Demo from '../../../../layouts/Demo.astro';
+import Tarjeta from '../../../../components/ui/Tarjeta.astro';
+import Boton from '../../../../components/ui/Boton.astro';
+import Chip from '../../../../components/ui/Chip.astro';
+import Icono from '../../../../components/ui/Icono.astro';
+import { sesiones } from '../../../../data/catalogo';
+import { rutas } from '../../../../domain/manifiesto';
+import { fechaCorta, hora } from '../../../../domain/formato';
+import type { Sesion } from '../../../../domain/contratos';
+import { ahoraDemo, aperturaSala, duracionDe, enlaceCalendario, horario, momento, zonaDe, type Reloj } from '../../../../components/hoy/sesiones';
+
+export function getStaticPaths() {
+  return sesiones.map((s) => ({ params: { id: s.id }, props: { s } }));
+}
+
+interface Props { s: Sesion }
+const { s } = Astro.props;
+const apertura = aperturaSala(s);
+const accesoCon = (reloj: Reloj) => ({
+  reloj, m: momento(s, reloj), abierto: ahoraDemo(reloj) >= Date.parse(apertura),
+});
+const normal = accesoCon('normal');
+const antes = accesoCon('antes-del-vivo');
+const variantes = normal.m === antes.m && normal.abierto === antes.abierto
+  ? [{ ...normal, clase: '' }]
+  : [{ ...normal, clase: 'si-sesion-en-vivo' }, { ...antes, clase: 'no-sesion-en-vivo' }];
+const enVivoAhora = normal.m === 'en-vivo';
+const pasada = normal.m === 'pasada';
+const zonaTexto = zonaDe(s.inicio);
+const zona = zonaTexto.charAt(0).toUpperCase() + zonaTexto.slice(1);
+const ics = enlaceCalendario(s, new URL(rutas.sesion(s.id), Astro.site ?? Astro.url).href);
+const archivoIcs = `${s.id}-${s.inicio.slice(0, 10)}.ics`;
+---
+<Demo titulo={s.titulo} destino="comunidad" volver={{ ruta: rutas.sesiones(), texto: 'Sesiones' }} sinFranjaEnVivo={enVivoAhora} descripcion={s.descripcion}>
+  <article class="ficha" aria-labelledby="ficha-titulo">
+    <header class="ficha__cabeza">
+      {enVivoAhora && (
+        <p class="ficha__estado si-sesion-en-vivo">
+          <span class="ficha__punto" aria-hidden="true"></span>En vivo. Empezó a las {hora(s.inicio)} y termina a las {hora(s.fin)}.
+        </p>
+      )}
+      {pasada && <Chip icono="video">Grabación</Chip>}
+      <h1 id="ficha-titulo" class="ficha__titulo">{s.titulo}</h1>
+      <p class="ficha__descripcion">{s.descripcion}</p>
+    </header>
+
+    <Tarjeta como="div" class="ficha__datos">
+      <dl class="ficha__lista">
+        <div class="ficha__dato">
+          <dt><Icono nombre="sesiones" tamano={20} /><span>Cuándo</span></dt>
+          <dd data-region="horario">
+            <span class="ficha__horario">{horario(s)}.</span>{' '}
+            <span class="ficha__zona">{zona}. Dura {duracionDe(s)}.</span>
+          </dd>
+        </div>
+        <div class="ficha__dato">
+          <dt><Icono nombre="perfil" tamano={20} /><span>Anfitrión</span></dt>
+          <dd>{s.anfitrion}</dd>
+        </div>
+        <div class="ficha__dato">
+          <dt><Icono nombre="video" tamano={20} /><span>Dónde</span></dt>
+          <dd>{pasada ? 'Grabación dentro del OS' : 'Sala en vivo. En esta demo es una sala de muestra.'}</dd>
+        </div>
+      </dl>
+    </Tarjeta>
+
+    {variantes.map(({ m, clase, reloj, abierto }) => (
+      <section class:list={['ficha__acceso', clase]} aria-label="Acceso" data-isla={m !== 'pasada' && abierto ? 'sala-muestra' : undefined}>
+        {m === 'pasada' ? (
+          s.grabacion ? (
+            <Boton variante="principal" href={s.grabacion} icono="video">Ver la grabación</Boton>
+          ) : (
+            <p class="ficha__nota">Esta sesión ya terminó y no quedó grabación.</p>
+          )
+        ) : m === 'proxima' && !abierto ? (
+          <>
+            <Boton variante="principal" href={ics} download={archivoIcs} icono="sesiones">Agregar a mi calendario</Boton>
+            <p class="ficha__nota">
+              La sala se abre el {fechaCorta(apertura)} a las {hora(apertura)}, 10 minutos antes de empezar.
+            </p>
+          </>
+        ) : (
+          <>
+            <div class="ficha__botones">
+              <Boton
+                variante="principal"
+                icono="en-vivo"
+                data-action="acceso-demo"
+                aria-expanded="false"
+                aria-controls={`sala-muestra-${reloj}`}
+              >
+                Entrar a la sala de muestra
+              </Boton>
+              <Boton variante="fantasma" href={ics} download={archivoIcs} icono="sesiones">Agregar a mi calendario</Boton>
+            </div>
+            <div id={`sala-muestra-${reloj}`} class="ficha__sala" data-region="sala" hidden tabindex="-1">
+              <p class="ficha__sala-titulo">Estás en la sala de muestra de «{s.titulo}».</p>
+              <p>
+                En el OS, este botón abre la sala real de la sesión. Aquí no hay enlaces de Zoom: es una demostración y
+                no se conecta con nadie.
+              </p>
+            </div>
+          </>
+        )}
+      </section>
+    ))}
+  </article>
+</Demo>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-isla="sala-muestra"]').forEach((raiz) => {
+    const boton = raiz.querySelector<HTMLButtonElement>('[data-action="acceso-demo"]');
+    const sala = raiz.querySelector<HTMLElement>('[data-region="sala"]');
+    if (!boton || !sala) return;
+    boton.addEventListener('click', () => {
+      const abrir = sala.hidden;
+      sala.hidden = !abrir;
+      boton.setAttribute('aria-expanded', String(abrir));
+      if (abrir) sala.focus();
+    });
+    raiz.dataset['montado'] = 'true';
+  });
+</script>
+
+<style>
+  .ficha {
+    display: grid;
+    gap: var(--e-6);
+    max-width: 44rem;
+  }
+  .ficha__cabeza {
+    display: grid;
+    gap: var(--e-3);
+    justify-items: start;
+  }
+  .ficha__estado {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--e-2);
+    color: var(--texto-0);
+    font-size: var(--texto-sm);
+    font-weight: 600;
+  }
+  .ficha__punto {
+    width: 8px;
+    height: 8px;
+    border-radius: var(--r-total);
+    background: var(--en-vivo);
+  }
+  .ficha__titulo {
+    font-size: var(--texto-2xl);
+    font-stretch: 118%;
+    font-weight: 800;
+  }
+  .ficha__descripcion {
+    color: var(--texto-1);
+    font-size: var(--texto-lg);
+    max-width: var(--medida);
+  }
+  .ficha__lista {
+    margin: 0;
+    display: grid;
+  }
+  .ficha__dato {
+    display: grid;
+    grid-template-columns: minmax(0, 9rem) minmax(0, 1fr);
+    gap: var(--e-3);
+    padding-block: var(--e-3);
+  }
+  .ficha__dato + .ficha__dato {
+    border-top: 1px solid var(--linea);
+  }
+  .ficha__dato dt {
+    display: flex;
+    align-items: center;
+    gap: var(--e-2);
+    color: var(--texto-2);
+    font-size: var(--texto-sm);
+    align-self: start;
+    min-height: 1.55em;
+  }
+  .ficha__dato dd {
+    margin: 0;
+    display: grid;
+    gap: 2px;
+    color: var(--texto-0);
+  }
+  .ficha__horario {
+    font-weight: 600;
+  }
+  .ficha__zona {
+    color: var(--texto-2);
+    font-size: var(--texto-sm);
+  }
+  .ficha__acceso {
+    display: grid;
+    gap: var(--e-3);
+    justify-items: start;
+  }
+  .ficha__botones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e-2);
+  }
+  .ficha__nota {
+    color: var(--texto-1);
+    font-size: var(--texto-sm);
+    max-width: var(--medida);
+  }
+  .ficha__sala {
+    display: grid;
+    gap: var(--e-2);
+    width: 100%;
+    padding: var(--e-4);
+    border: 1px solid var(--verde-borde);
+    border-radius: var(--r-control);
+    background: var(--verde-suave);
+    color: var(--texto-1);
+    font-size: var(--texto-sm);
+    outline: none;
+  }
+  .ficha__sala[hidden] {
+    display: none;
+  }
+  .ficha__sala-titulo {
+    color: var(--texto-0);
+    font-weight: 600;
+    font-size: var(--texto-md);
+  }
+  @media (max-width: 479px) {
+    .ficha__dato {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--e-1);
+    }
+    .ficha__botones,
+    .ficha__acceso :global(.boton) {
+      width: 100%;
+    }
+  }
+</style>

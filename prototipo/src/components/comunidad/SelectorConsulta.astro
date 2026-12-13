@@ -1,0 +1,19 @@
+---
+/**
+ * Elige qué bloque de una página estática se ve según un parámetro de la URL (`?semana=`, `?vista=`), antes de
+ * pintar. Los bloques llevan `data-<nombre>-bloque="<valor>"`. Sin JS se ve el valor por defecto.
+ * Opus · pantallas C.
+ */
+interface Props { nombre: string; parametro: string; valores: readonly string[]; porDefecto: string }
+const { nombre, parametro, valores, porDefecto } = Astro.props;
+const lista = JSON.stringify(valores);
+const script = `(()=>{var v=new URLSearchParams(location.search).get(${JSON.stringify(parametro)}),l=${lista};document.documentElement.dataset[${JSON.stringify(nombre)}]=l.indexOf(v)>-1?v:${JSON.stringify(porDefecto)}})();`;
+const attr = `data-${nombre}`;
+const css = [
+  `[${attr}-bloque]{display:none}`,
+  `:root:not([${attr}]) [${attr}-bloque="${porDefecto}"]{display:revert}`,
+  ...valores.map((v) => `:root[${attr}="${v}"] [${attr}-bloque="${v}"]{display:revert}`),
+].join('');
+---
+<script is:inline set:html={script}></script>
+<style is:inline set:html={css}></style>

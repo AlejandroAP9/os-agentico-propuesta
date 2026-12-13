@@ -1,0 +1,165 @@
+---
+/**
+ * Misiones de una semana como filas (sin tarjetas anidadas). Cada misión abre sus pasos, que son la isla `pasos`
+ * (lógica: src/interactions/pasos.ts). El estado visible sale de las casillas con :has(), así se actualiza solo.
+ * Una misión que es recompensa de un jefe queda bloqueada hasta vencerlo (`data-desbloqueo`, proyeccion.ts).
+ */
+import type { Mision, Plan } from '../../domain/contratos';
+import { rutas } from '../../domain/manifiesto';
+import { duracion, fechaCorta, xp } from '../../domain/formato';
+import Icono from '../ui/Icono.astro';
+
+interface Props {
+  plan: Plan; misiones: Mision[]; actualId?: string | undefined;
+  /** Si la semana todavía no empieza: se mira, pero las casillas quedan deshabilitadas con su motivo (A3-13). */
+  empiezaEl?: string | undefined;
+}
+const { plan, misiones, actualId, empiezaEl } = Astro.props;
+
+const jefeQueDesbloquea = (id: string) =>
+  plan.jefes.find((j) => j.recompensas.some((r) => r.tipo === 'mision' && r.id === id));
+---
+<ol class="misiones">
+  {misiones.map((m) => {
+    const jefe = jefeQueDesbloquea(m.id);
+    const bloqueada = jefe ? jefe.estado !== 'vencido' : false;
+    // La misión que regala un jefe se adelanta aunque su semana no haya empezado.
+    const futura = Boolean(empiezaEl) && !jefe;
+    return (
+      <li class:list={['mision', { 'mision--actual': m.id === actualId }]} id={m.id}
+        data-desbloqueo={jefe?.id} data-bloqueada={jefe ? (bloqueada ? 'si' : 'no') : undefined}>
+        <div class="mision__bloqueo">
+          <span class="mision__marca mision__marca--candado" aria-hidden="true"><Icono nombre="candado" tamano={16} /></span>
+          <div class="mision__texto">
+            <span class="mision__titulo">{m.titulo}</span>
+            <span class="mision__meta">
+              <span>{duracion(m.minutos)}</span><span class="mision__xp">{xp(m.xp)}</span>
+              <span>Se abre al vencer al jefe «{jefe?.nombre}»</span>
+            </span>
+          </div>
+        </div>
+        <details class="mision__detalles" open={m.id === actualId}>
+          <summary class="mision__fila">
+            <span class="mision__marca" aria-hidden="true"><Icono nombre="check" tamano={16} /></span>
+            <span class="mision__texto">
+              <span class="mision__titulo">{m.titulo}</span>
+              <span class="mision__meta">
+                <span>{duracion(m.minutos)}</span>
+                <span class="mision__xp">{xp(m.xp)}</span>
+                <span class="est est--hecha">Hecha</span>
+                <span class="est est--curso">En curso</span>
+                <span class="est est--pendiente">Pendiente</span>
+                <span class="solo-lectores">, {m.pasos.length} pasos</span>
+              </span>
+            </span>
+            <span class="mision__chevron" aria-hidden="true"><Icono nombre="abajo" tamano={20} /></span>
+          </summary>
+          <div class="mision__cuerpo" data-isla="pasos" data-mision={m.id} data-xp={m.xp}>
+            {futura && <p class="mision__nota"><Icono nombre="reloj" tamano={16} />Empieza el {fechaCorta(empiezaEl!)}. Puedes mirarla, pero se marca desde ese día.</p>}
+            {jefe && empiezaEl && <p class="mision__nota mision__nota--oro"><Icono nombre="espada" tamano={16} />Se adelantó: la desbloqueaste al vencer al jefe «{jefe.nombre}».</p>}
+            <p class="mision__porque">{m.porQue}</p>
+            {jefe && (
+              <div class="mision__partida" data-proy-notas-reunion hidden>
+                <p class="mision__partida-titulo">Tu punto de partida, de la reunión</p>
+                <dl>
+                  <dt>Problema que descubriste</dt><dd data-proy="problema"></dd>
+                  <dt>Lo que acordaron hacer</dt><dd data-proy="acuerdo"></dd>
+                </dl>
+              </div>
+            )}
+            <fieldset class="pasos">
+              <legend class="solo-lectores">Pasos de «{m.titulo}»</legend>
+              <ol class="pasos__lista">
+                {m.pasos.map((p) => (
+                  <li class="paso" id={p.id}>
+                    <label class="paso__etiqueta">
+                      <input type="checkbox" class="paso__casilla" data-action="paso" data-paso={p.id} checked={p.hecho} disabled={futura} />
+                      <span>{p.texto}</span>
+                    </label>
+                  </li>
+                ))}
+              </ol>
+            </fieldset>
+            <p data-region="aviso" role="status" class="mision__aviso"></p>
+            <a class="mision__benjabot" href={rutas.buscar({ q: m.consultaBenjaBot })}>
+              <Icono nombre="buscar" tamano={16} /><span>Hazlo con BenjaBot</span>
+            </a>
+          </div>
+        </details>
+      </li>
+    );
+  })}
+</ol>
+
+<script>
+  import { montarPasos } from '../../interactions/pasos';
+  import { adaptador } from '../../interactions/adaptador';
+  document.querySelectorAll<HTMLElement>('[data-isla="pasos"]').forEach((el) => montarPasos(el, adaptador));
+</script>
+
+<style>
+  .misiones { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--linea); }
+  .mision { border-bottom: 1px solid var(--linea); scroll-margin-top: calc(var(--cabecera) + var(--e-4)); }
+  .mision__bloqueo { display: none; }
+  .mision[data-bloqueada='si'] .mision__bloqueo { display: flex; gap: var(--e-3); padding: var(--e-4) 0; color: var(--texto-2); }
+  .mision[data-bloqueada='si'] .mision__detalles { display: none; }
+
+  .mision__fila {
+    display: flex; align-items: center; gap: var(--e-3); min-height: 64px; padding: var(--e-3) 0;
+    list-style: none; cursor: pointer; border-radius: var(--r-control);
+  }
+  .mision__fila::-webkit-details-marker { display: none; }
+  .mision__marca {
+    display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: var(--r-total);
+    border: 2px solid var(--linea-fuerte); color: transparent;
+  }
+  .mision__marca--candado { border-color: var(--linea); color: var(--texto-2); }
+  .mision__texto { display: grid; gap: 2px; min-width: 0; flex: 1; }
+  .mision__titulo { font-weight: 600; color: var(--texto-0); overflow-wrap: anywhere; }
+  .mision__bloqueo .mision__titulo { color: var(--texto-1); }
+  .mision__meta { display: flex; flex-wrap: wrap; gap: 0 var(--e-3); font-size: var(--texto-xs); color: var(--texto-2); }
+  .mision__xp { color: var(--oro); font-weight: 600; }
+  .mision__chevron { color: var(--texto-2); transition: transform var(--dur-media) var(--curva); }
+  .mision__detalles[open] .mision__chevron { transform: rotate(180deg); }
+
+  /* Estado según las casillas: todas, alguna o ninguna. */
+  .est { display: none; font-weight: 500; }
+  .mision:not(:has(.paso__casilla:not(:checked))) .est--hecha { display: inline; color: var(--verde-texto); }
+  .mision:has(.paso__casilla:checked):has(.paso__casilla:not(:checked)) .est--curso,
+  .mision--actual:not(:has(.paso__casilla:checked)) .est--curso { display: inline; color: var(--texto-0); }
+  .mision:not(.mision--actual):not(:has(.paso__casilla:checked)) .est--pendiente { display: inline; }
+  .mision:not(:has(.paso__casilla:not(:checked))) .mision__marca { background: var(--verde); border-color: var(--verde); color: var(--texto-sobre-accion); }
+  .mision:has(.paso__casilla:checked):has(.paso__casilla:not(:checked)) .mision__marca,
+  .mision--actual .mision__marca { border-color: var(--verde); }
+  .mision:not(:has(.paso__casilla:not(:checked))) .mision__titulo { color: var(--texto-1); }
+
+  .mision__cuerpo { display: grid; gap: var(--e-3); padding: 0 0 var(--e-4) calc(28px + var(--e-3)); }
+  .mision__nota { display: flex; gap: var(--e-2); align-items: center; font-size: var(--texto-sm); color: var(--texto-1); }
+  .mision__nota--oro { color: var(--oro); }
+  .paso__casilla:disabled, .paso__casilla:disabled + span { cursor: not-allowed; }
+  .paso__etiqueta:has(.paso__casilla:disabled) { cursor: not-allowed; color: var(--texto-2); }
+  .mision__partida { padding: var(--e-3) var(--e-4); border-left: 3px solid var(--oro-borde); background: var(--superficie-1); border-radius: 0 var(--r-control) var(--r-control) 0; }
+  .mision__partida[hidden] { display: none; }
+  .mision__partida-titulo { font-size: var(--texto-sm); font-weight: 600; margin-bottom: var(--e-2); }
+  .mision__partida dl { margin: 0; display: grid; gap: var(--e-1); }
+  .mision__partida dt { font-size: var(--texto-xs); color: var(--texto-2); }
+  .mision__partida dd { margin: 0 0 var(--e-2); color: var(--texto-0); overflow-wrap: anywhere; }
+  .mision__porque { color: var(--texto-1); font-size: var(--texto-sm); max-width: var(--medida); }
+  .pasos { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .pasos__lista { list-style: none; margin: 0; padding: 0; display: grid; }
+  .paso { border-radius: var(--r-control); scroll-margin-top: calc(var(--cabecera) + var(--e-8)); }
+  .paso:target { background: var(--verde-suave); box-shadow: inset 0 0 0 1px var(--verde-borde); }
+  .paso__etiqueta {
+    display: flex; gap: var(--e-3); align-items: flex-start; min-height: var(--tactil); padding: var(--e-2) var(--e-2);
+    cursor: pointer; overflow-wrap: anywhere;
+  }
+  .paso__casilla { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--verde); cursor: pointer; }
+  .paso__casilla:checked + span { color: var(--texto-2); text-decoration: line-through; text-decoration-color: var(--linea-fuerte); }
+  .mision__aviso { font-size: var(--texto-xs); color: var(--texto-2); }
+  .mision__aviso:empty { display: none; }
+  .mision__benjabot {
+    display: inline-flex; align-items: center; gap: var(--e-2); min-height: var(--tactil); justify-self: start;
+    font-size: var(--texto-sm); font-weight: 500; white-space: nowrap;
+  }
+  @media (prefers-reduced-motion: reduce) { .mision__chevron { transition: none; } }
+</style>

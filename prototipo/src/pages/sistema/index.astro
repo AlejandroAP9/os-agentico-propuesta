@@ -1,0 +1,757 @@
+---
+/** Mini sistema de diseño para el jurado. Dueño: Opus · sistema y marco. Los contrastes se calculan aquí (WCAG 2.2). */
+import '../../styles/base.css';
+import Corona from '../../components/ui/Corona.astro';
+import Icono from '../../components/ui/Icono.astro';
+import Boton from '../../components/ui/Boton.astro';
+import Tarjeta from '../../components/ui/Tarjeta.astro';
+import Fila from '../../components/ui/Fila.astro';
+import Pestanas from '../../components/ui/Pestanas.astro';
+import Chip from '../../components/ui/Chip.astro';
+import Avatar from '../../components/ui/Avatar.astro';
+import Cifra from '../../components/ui/Cifra.astro';
+import Region from '../../components/ui/Region.astro';
+import EsperaIA from '../../components/ui/EsperaIA.astro';
+import Aviso from '../../components/ui/Aviso.astro';
+import Esqueleto from '../../components/ui/Esqueleto.astro';
+import { NOMBRES_ICONOS } from '../../components/ui/iconos';
+import { SCRIPT_ESCENARIO } from '../../domain/escenario';
+import { rutas } from '../../domain/manifiesto';
+
+/* ---------- Contraste medido (fórmula WCAG) ---------- */
+const canal = (c: number) => {
+  const v = c / 255;
+  return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+};
+const luminancia = (hex: string) => {
+  const n = Number.parseInt(hex.slice(1), 16);
+  return 0.2126 * canal((n >> 16) & 255) + 0.7152 * canal((n >> 8) & 255) + 0.0722 * canal(n & 255);
+};
+const contraste = (a: string, b: string) => {
+  const [x, y] = [luminancia(a), luminancia(b)].sort((p, q) => q - p) as [number, number];
+  return (x + 0.05) / (y + 0.05);
+};
+const fmt = (r: number) => `${r.toLocaleString('es-CL', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}:1`;
+
+const FONDO = '#0a0d0c';
+const SUP3 = '#222c28';
+const superficies = [
+  { token: '--fondo', hex: FONDO, uso: 'Fondo de la app' },
+  { token: '--superficie-1', hex: '#121816', uso: 'Tarjetas, menú lateral' },
+  { token: '--superficie-2', hex: '#1a221f', uso: 'Elevado, hover, menús' },
+  { token: '--superficie-3', hex: SUP3, uso: 'Activo, campo con foco' },
+];
+const tintas = [
+  { token: '--texto-0', hex: '#f2f6f4', uso: 'Texto principal', piso: 7 },
+  { token: '--texto-1', hex: '#c9d2ce', uso: 'Texto de apoyo', piso: 7 },
+  { token: '--texto-2', hex: '#8f9996', uso: 'Secundario: el piso', piso: 4.5 },
+  { token: '--verde', hex: '#14c457', uso: 'Acción, selección, en vivo', piso: 3 },
+  { token: '--verde-texto', hex: '#5fd98a', uso: 'Enlaces y texto verde', piso: 4.5 },
+  { token: '--oro', hex: '#ffc83d', uso: 'Sólo logros, nivel y XP', piso: 4.5 },
+  { token: '--aviso', hex: '#f0b35a', uso: 'Errores: borde e ícono', piso: 3 },
+].map((t) => ({ ...t, sobreFondo: contraste(t.hex, FONDO), sobreSup3: contraste(t.hex, SUP3) }));
+const botonPrincipal = contraste('#0a0d0c', '#14c457');
+---
+<!doctype html>
+<html lang="es-CL">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a0d0c" />
+    <meta name="description" content="Colores con su contraste medido, tipografía y componentes del OS Agéntico rediseñado." />
+    <title>Sistema de diseño · OS Agéntico</title>
+    <link rel="icon" href="/marca/favicon-32.png" sizes="32x32" type="image/png" />
+    <script is:inline set:html={SCRIPT_ESCENARIO}></script>
+  </head>
+  <body>
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+    <header class="barra-sup">
+      <a class="marca" href={rutas.portada()}>
+        <Corona tamano={26} />
+        <span>OS Agéntico</span>
+      </a>
+      <nav class="barra-sup__nav" aria-label="Salidas">
+        <a href={rutas.portada()}>Propuesta</a>
+        <a href={rutas.hoy()}>Abrir la demo</a>
+      </nav>
+    </header>
+
+    <div class="pagina">
+      <nav class="indice" aria-label="En esta página">
+        <ul>
+          <li><a href="#color">Color</a></li>
+          <li><a href="#tipografia">Tipografía</a></li>
+          <li><a href="#iconos">Íconos</a></li>
+          <li><a href="#botones">Botones</a></li>
+          <li><a href="#contencion">Tarjetas y filas</a></li>
+          <li><a href="#navegacion">Pestañas y chips</a></li>
+          <li><a href="#cifras">Cifras y avatares</a></li>
+          <li><a href="#estados">Cuatro estados</a></li>
+          <li><a href="#avisos">Espera y avisos</a></li>
+          <li><a href="#formularios">Formularios</a></li>
+        </ul>
+      </nav>
+
+      <main id="contenido" class="contenido" tabindex="-1">
+        <header class="portada">
+          <h1>Sistema de diseño</h1>
+          <p class="portada__bajada">
+            Las piezas con que está hecha la demo, cada una en su forma real. Un color de acción, un dorado que sólo
+            premia, superficies que suben por luminosidad y una corona. Todo sale de <code>tokens.css</code>.
+          </p>
+        </header>
+
+        <section id="color" class="seccion" aria-labelledby="t-color">
+          <h2 id="t-color">Color</h2>
+          <p class="seccion__bajada">
+            Neutros teñidos de verde. La elevación se hace subiendo la luminosidad, no con sombras de color ni halos.
+          </p>
+          <ol class="superficies">
+            {superficies.map((s) => (
+              <li class="superficie" style={`background:${s.hex}`}>
+                <span class="superficie__token">{s.token}</span>
+                <span class="superficie__dato cifra">{s.hex.toUpperCase()}</span>
+                <span class="superficie__uso">{s.uso}</span>
+              </li>
+            ))}
+          </ol>
+
+          <div class="tabla-envoltura" tabindex="0" role="region" aria-labelledby="t-contraste">
+            <table class="tabla">
+              <caption id="t-contraste">Contraste medido con la fórmula WCAG, sobre el fondo y sobre la superficie más clara</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Color</th>
+                  <th scope="col">Uso</th>
+                  <th scope="col" class="num">Sobre el fondo</th>
+                  <th scope="col" class="num">Sobre superficie 3</th>
+                  <th scope="col" class="num">Mínimo</th>
+                </tr>
+              </thead>
+              <tbody>
+                {tintas.map((t) => (
+                  <tr>
+                    <th scope="row">
+                      <span class="muestra" style={`background:${t.hex}`} aria-hidden="true"></span>
+                      <span class="cifra">{t.token}</span>
+                    </th>
+                    <td>{t.uso}</td>
+                    <td class="num cifra">{fmt(t.sobreFondo)}</td>
+                    <td class="num cifra">{fmt(t.sobreSup3)}</td>
+                    <td class="num">
+                      {t.sobreSup3 >= t.piso ? (
+                        <span class="cumple"><Icono nombre="check" tamano={16} /> <span class="cifra">{fmt(t.piso)}</span></span>
+                      ) : (
+                        <span class="cifra">{fmt(t.piso)}</span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+                <tr>
+                  <th scope="row">
+                    <span class="muestra muestra--boton" aria-hidden="true">Aa</span>
+                    <span>Botón principal</span>
+                  </th>
+                  <td>Texto oscuro sobre verde</td>
+                  <td class="num cifra" colspan="2">{fmt(botonPrincipal)}</td>
+                  <td class="num"><span class="cumple"><Icono nombre="check" tamano={16} /> <span class="cifra">{fmt(4.5)}</span></span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="nota">
+            Los grises que hoy usa el OS para texto (#5F6864 y #3D4542) quedan fuera: miden 3,4:1 y 2,0:1 sobre el fondo.
+          </p>
+        </section>
+
+        <section id="tipografia" class="seccion" aria-labelledby="t-tipo">
+          <h2 id="t-tipo">Tipografía</h2>
+          <p class="seccion__bajada">Tres familias para la interfaz y una cuarta sólo para el juego, cada una con un solo trabajo. Todas se sirven desde el mismo dominio.</p>
+          <div class="tipos">
+            <div class="tipo">
+              <p class="tipo__muestra tipo__muestra--display">Semana 2 de 4</p>
+              <p class="tipo__ficha"><strong>Archivo</strong>, ancho 112 a 125 %, peso 700 a 800. Sólo títulos.</p>
+            </div>
+            <div class="tipo">
+              <p class="tipo__muestra tipo__muestra--ui">Retoma tu misión, encuentra una clase y entra a la próxima sesión.</p>
+              <p class="tipo__ficha"><strong>Inter</strong>, cuerpo de 16 px, etiquetas desde 13 px. Toda la interfaz.</p>
+            </div>
+            <div class="tipo">
+              <p class="tipo__muestra tipo__muestra--cifras cifra"><span>18.734 pts</span> <span>214.º</span> <span>+40 XP</span></p>
+              <p class="tipo__ficha"><strong>JetBrains Mono</strong> con numerales tabulares. Sólo cifras.</p>
+            </div>
+            <div class="tipo">
+              <p class="tipo__muestra" style="font: 400 1rem/1.6 var(--fuente-juego)">El Muro del Silencio</p>
+              <p class="tipo__ficha"><strong>Press Start 2P</strong>. Sólo el nombre de los jefes, dentro del juego.</p>
+            </div>
+          </div>
+          <ol class="escala">
+            <li><span class="escala__tam cifra">34</span><span style="font: 800 var(--texto-2xl)/1.1 var(--fuente-display); font-stretch: 118%">Título de página</span></li>
+            <li><span class="escala__tam cifra">22</span><span style="font: 750 var(--texto-xl)/1.2 var(--fuente-display); font-stretch: 115%">Título de sección</span></li>
+            <li><span class="escala__tam cifra">18</span><span style="font: 700 var(--texto-lg)/1.3 var(--fuente-display); font-stretch: 112%">Título de tarjeta</span></li>
+            <li><span class="escala__tam cifra">16</span><span>Cuerpo de texto para leer sin esfuerzo</span></li>
+            <li><span class="escala__tam cifra">14</span><span class="pequeno texto-1">Detalle de una fila</span></li>
+            <li><span class="escala__tam cifra">13</span><span style="font-size: var(--texto-xs)" class="texto-2">Etiqueta, en minúscula de oración</span></li>
+          </ol>
+        </section>
+
+        <section id="iconos" class="seccion" aria-labelledby="t-iconos">
+          <h2 id="t-iconos">Íconos</h2>
+          <p class="seccion__bajada">
+            Un solo set dibujado para el OS: línea de 1,75 sobre 24 × 24, puntas redondeadas. Cero emojis en la interfaz.
+          </p>
+          <ul class="iconos">
+            {NOMBRES_ICONOS.map((n) => (
+              <li class="icono-celda">
+                <Icono nombre={n} tamano={24} />
+                <span>{n}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section id="botones" class="seccion" aria-labelledby="t-botones">
+          <h2 id="t-botones">Botones</h2>
+          <p class="seccion__bajada">Un solo botón relleno por vista. Alto mínimo de 44 px y nunca en dos líneas.</p>
+          <div class="hilera">
+            <Boton variante="principal" icono="siguiente">Continuar misión</Boton>
+            <Boton variante="secundario" icono="guardar">Guardar</Boton>
+            <Boton variante="fantasma">Cancelar</Boton>
+            <Boton variante="secundario" icono="mas" aria-label="Nueva nota" />
+            <Boton variante="secundario" disabled>No disponible</Boton>
+          </div>
+        </section>
+
+        <section id="contencion" class="seccion" aria-labelledby="t-contencion">
+          <h2 id="t-contencion">Tarjetas y filas</h2>
+          <p class="seccion__bajada">Una sola capa de contención. Dentro van filas y divisores, nunca otra tarjeta.</p>
+          <div class="grilla" style="--grilla-min: 20rem">
+            <Tarjeta titulo="Semana 2" nivel={3}>
+              <Boton slot="acciones" variante="fantasma" href={rutas.roadmap()}>Ver plan</Boton>
+              <Fila href="#contencion" icono="check" titulo="Arma tu lista de 10 prospectos" detalle="Hecho el jueves" meta="+40 XP" />
+              <Fila href="#contencion" icono="espada" titulo="Envía cinco mensajes" detalle="Paso 3 de 5, te quedan 25 min" meta="+60 XP" />
+              <Fila icono="candado" titulo="Primera reunión con un cliente" detalle="El jefe de la semana: te faltan 3 golpes" meta="+200 XP" />
+            </Tarjeta>
+            <Tarjeta titulo="Sesiones" nivel={3}>
+              <Fila href="#contencion" icono="en-vivo" titulo="Soporte en vivo" detalle="lun 14 dic, 19:00 a 20:00" />
+              <Fila href="#contencion" icono="sesiones" titulo="Masterclass: agentes que venden" detalle="mié 16 dic, 19:00" />
+              <Fila href="#contencion" icono="video" titulo="Cómo conseguir tu primera reunión" detalle="Video de 34 min" >
+                <Chip slot="final" tono="verde">Nuevo</Chip>
+              </Fila>
+            </Tarjeta>
+          </div>
+        </section>
+
+        <section id="navegacion" class="seccion" aria-labelledby="t-nav">
+          <h2 id="t-nav">Pestañas y chips</h2>
+          <p class="seccion__bajada">Las pestañas son enlaces: cambian la URL y Atrás funciona. En celular se desplazan, nunca se apilan.</p>
+          <Pestanas
+            etiqueta="Vistas de Mis cosas (muestra)"
+            items={[
+              { nombre: 'Guardados', href: '#navegacion', activo: true, cuenta: 12 },
+              { nombre: 'Notas', href: '#navegacion', activo: false, cuenta: 4 },
+              { nombre: 'Ideas', href: '#navegacion', activo: false, cuenta: 0 },
+            ]}
+          />
+          <div class="hilera">
+            <Chip icono="video">Video</Chip>
+            <Chip icono="clase">Clase</Chip>
+            <Chip tono="verde" icono="en-vivo">En vivo</Chip>
+            <Chip tono="oro" icono="xp">+40 XP</Chip>
+            <Chip tono="oro" icono="escudo">Insignia: primera reunión</Chip>
+          </div>
+        </section>
+
+        <section id="cifras" class="seccion" aria-labelledby="t-cifras">
+          <h2 id="t-cifras">Cifras y avatares</h2>
+          <p class="seccion__bajada">Cada cifra lleva su unidad y su periodo pegados. El dorado marca el nivel, nada más.</p>
+          <div class="cifras">
+            <Cifra valor="4.870 pts" etiqueta="Tus puntos" periodo="últimos 30 días" />
+            <Cifra valor="214.º" etiqueta="Tu puesto" periodo="últimos 30 días" />
+            <Cifra valor="4 h 30 min" etiqueta="Planificado" periodo="de 10 h esta semana" />
+          </div>
+          <div class="hilera" style="--hilera: var(--e-4); margin-top: var(--e-6)">
+            <Avatar nombre="Camila Fuentes Arancibia" iniciales="CF" tamano={80} nivel={6} />
+            <Avatar nombre="María José Valenzuela" iniciales="MV" tamano={56} nivel={8} />
+            <Avatar nombre="Tomás Riquelme" iniciales="TR" tamano={40} nivel={3} />
+            <Avatar nombre="Rosa Ibáñez" iniciales="RI" tamano={32} />
+          </div>
+        </section>
+
+        <section id="estados" class="seccion" aria-labelledby="t-estados">
+          <h2 id="t-estados">Cuatro estados por región</h2>
+          <p class="seccion__bajada">
+            Cada región se pinta cargando, vacía, con error o llena. Un error nunca se disfraza de vacío y siempre ofrece
+            reintentar; si falla una región, el resto de la página sigue.
+          </p>
+          <div class="estados">
+            <Tarjeta titulo="Cargando" nivel={3} como="div">
+              <Region estado="cargando" />
+            </Tarjeta>
+            <Tarjeta titulo="Vacío" nivel={3} como="div">
+              <Region estado="vacio">
+                <div slot="vacio" class="vacio">
+                  <p>Las notas son para lo que quieres recordar de una clase.</p>
+                  <Boton variante="secundario" icono="nota">Escribir una nota</Boton>
+                </div>
+              </Region>
+            </Tarjeta>
+            <Tarjeta titulo="Error" nivel={3} como="div">
+              <Region estado="error">
+                <p slot="error" data-region="mensaje-error">No pudimos traer lo que BenjaBot encontró. Tu misión y tus sesiones siguen aquí.</p>
+              </Region>
+            </Tarjeta>
+            <Tarjeta titulo="Lleno" nivel={3} como="div">
+              <Region estado="lleno">
+                <Fila href="#estados" icono="clase" titulo="Cómo conseguir tu primera reunión sin parecer vendedor" detalle="Un guion de tres mensajes para pasar de un comentario a una llamada." />
+              </Region>
+            </Tarjeta>
+          </div>
+        </section>
+
+        <section id="avisos" class="seccion" aria-labelledby="t-avisos">
+          <h2 id="t-avisos">Espera de IA y avisos</h2>
+          <p class="seccion__bajada">
+            La espera dice cuánto lleva y cuánto suele tardar: el patrón de la forja, que funciona y se conserva.
+          </p>
+          <div class="pila">
+            <EsperaIA titulo="BenjaBot está buscando en las clases" duracionTipica="15 a 40 s" />
+            <Aviso tono="info" titulo="Tu plan se puede regenerar">Se reemplazan las misiones de las semanas que no empezaste. Lo hecho se conserva.</Aviso>
+            <Aviso tono="exito">Guardado en Mis cosas.</Aviso>
+            <Aviso tono="error" titulo="No se pudo guardar">La conexión se cortó. Tu estrella no quedó marcada; toca de nuevo para reintentar.</Aviso>
+          </div>
+          <div class="esqueleto-muestra">
+            <Esqueleto alto="88px" />
+          </div>
+        </section>
+
+        <section id="formularios" class="seccion" aria-labelledby="t-form">
+          <h2 id="t-form">Formularios</h2>
+          <p class="seccion__bajada">Etiqueta visible siempre, 16 px dentro del campo (el celular no hace zoom) y el foco en verde.</p>
+          <form class="formulario" onsubmit="return false">
+            <div class="campo">
+              <label for="f-correo">Correo de tu cuenta de Skool</label>
+              <input id="f-correo" type="email" autocomplete="email" placeholder="tu@correo.cl" />
+              <p class="campo__ayuda">Te enviamos un código de 6 dígitos para vincularla.</p>
+            </div>
+            <div class="campo">
+              <label for="f-nota">Qué necesidad descubriste</label>
+              <textarea id="f-nota" maxlength="280" placeholder="Por ejemplo: pierden clientes porque responden tarde"></textarea>
+            </div>
+            <label class="casilla"><input type="checkbox" checked /> Avísame cuando empiece una sesión</label>
+          </form>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>
+
+<style>
+  .saltar {
+    position: fixed;
+    top: var(--e-2);
+    left: var(--e-2);
+    z-index: var(--z-aviso);
+    padding: var(--e-3) var(--e-4);
+    border-radius: var(--r-control);
+    background: var(--verde);
+    color: var(--texto-sobre-accion);
+    font-weight: 600;
+    text-decoration: none;
+    translate: 0 -200%;
+  }
+  .saltar:focus-visible {
+    translate: 0 0;
+  }
+  .barra-sup {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-cabecera);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--e-3);
+    height: var(--cabecera);
+    padding: 0 max(var(--margen-pantalla), calc((100% - var(--contenedor)) / 2));
+    background: rgb(10 13 12 / 0.92);
+    border-bottom: 1px solid var(--linea);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+  .marca {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: var(--tactil);
+    color: var(--texto-0);
+    text-decoration: none;
+    font: 800 1.0625rem var(--fuente-display);
+    font-stretch: 122%;
+    white-space: nowrap;
+  }
+  .barra-sup__nav {
+    display: flex;
+    gap: var(--e-1);
+  }
+  .barra-sup__nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tactil);
+    padding: 0 var(--e-3);
+    border-radius: var(--r-control);
+    color: var(--texto-1);
+    font-size: var(--texto-sm);
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  @media (max-width: 479px) {
+    .barra-sup__nav a:first-child {
+      display: none;
+    }
+  }
+  .barra-sup__nav a:hover {
+    background: var(--superficie-2);
+    color: var(--texto-0);
+  }
+
+  .pagina {
+    max-width: calc(var(--contenedor) + 2 * var(--margen-pantalla));
+    margin-inline: auto;
+    padding: 0 var(--margen-pantalla);
+  }
+  .indice {
+    display: none;
+  }
+  .contenido {
+    min-width: 0;
+    padding: var(--e-8) 0 var(--e-16);
+  }
+  .contenido:focus {
+    box-shadow: none;
+  }
+  .portada {
+    display: grid;
+    gap: var(--e-3);
+    padding-bottom: var(--e-8);
+    border-bottom: 1px solid var(--linea);
+  }
+  .portada h1 {
+    font-size: var(--texto-3xl);
+    font-stretch: 125%;
+  }
+  .portada__bajada {
+    color: var(--texto-1);
+    max-width: var(--medida);
+    font-size: var(--texto-lg);
+  }
+  code {
+    font-family: var(--fuente-cifras);
+    font-size: 0.875em;
+    padding: 1px 5px;
+    border-radius: var(--r-chip);
+    background: var(--superficie-2);
+    color: var(--texto-0);
+  }
+
+  .seccion {
+    padding: var(--e-10) 0;
+    border-bottom: 1px solid var(--linea);
+    display: grid;
+    gap: var(--e-4);
+    min-width: 0;
+  }
+  .seccion__bajada {
+    color: var(--texto-1);
+    max-width: var(--medida);
+    margin-top: calc(var(--e-2) * -1);
+  }
+  .nota {
+    font-size: var(--texto-sm);
+    color: var(--texto-2);
+  }
+
+  /* Color */
+  .superficies {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    border: 1px solid var(--linea-fuerte);
+    border-radius: var(--r-tarjeta);
+    overflow: hidden;
+  }
+  .superficie {
+    display: grid;
+    gap: 2px;
+    align-content: end;
+    min-height: 120px;
+    padding: var(--e-4);
+  }
+  .superficie + .superficie {
+    border-left: 1px solid var(--linea);
+  }
+  .superficie:nth-child(3) {
+    border-left: 0;
+  }
+  .superficie:nth-child(n + 3) {
+    border-top: 1px solid var(--linea);
+  }
+  .superficie__token {
+    font-weight: 600;
+    font-size: var(--texto-sm);
+  }
+  .superficie__dato {
+    font-size: var(--texto-xs);
+    color: var(--texto-1);
+  }
+  .superficie__uso {
+    font-size: var(--texto-xs);
+    color: var(--texto-2);
+  }
+  .tabla-envoltura {
+    overflow-x: auto;
+    border: 1px solid var(--linea);
+    border-radius: var(--r-tarjeta);
+    background: var(--superficie-1);
+  }
+  .tabla-envoltura:focus-visible {
+    border-radius: var(--r-tarjeta);
+  }
+  .tabla {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--texto-sm);
+    min-width: 36rem;
+  }
+  .tabla caption {
+    text-align: left;
+    padding: var(--e-4) var(--e-4) var(--e-2);
+    color: var(--texto-1);
+    font-weight: 500;
+  }
+  .tabla th,
+  .tabla td {
+    padding: var(--e-3) var(--e-4);
+    text-align: left;
+    border-top: 1px solid var(--linea);
+    white-space: nowrap;
+  }
+  .tabla thead th {
+    font-size: var(--texto-xs);
+    font-weight: 600;
+    color: var(--texto-2);
+  }
+  .tabla tbody th {
+    font-weight: 500;
+  }
+  .tabla tbody th > * {
+    vertical-align: middle;
+  }
+  .tabla td {
+    color: var(--texto-1);
+  }
+  .tabla .num {
+    text-align: right;
+  }
+  .muestra {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    margin-right: var(--e-2);
+    border-radius: var(--r-chip);
+    border: 1px solid var(--linea-fuerte);
+  }
+  .muestra--boton {
+    width: auto;
+    height: auto;
+    padding: 2px 6px;
+    background: var(--verde);
+    color: var(--texto-sobre-accion);
+    font-weight: 700;
+    font-size: var(--texto-xs);
+  }
+  .cumple {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--verde-texto);
+  }
+
+  /* Tipografía */
+  .tipos {
+    display: grid;
+    gap: var(--e-3);
+  }
+  .tipo {
+    display: grid;
+    gap: var(--e-2);
+    padding: var(--e-5);
+    border: 1px solid var(--linea);
+    border-radius: var(--r-tarjeta);
+    background: var(--superficie-1);
+  }
+  .tipo__muestra {
+    color: var(--texto-0);
+    overflow-wrap: anywhere;
+  }
+  .tipo__muestra--display {
+    font: 800 var(--texto-3xl) / 1.05 var(--fuente-display);
+    font-stretch: 125%;
+    letter-spacing: -0.02em;
+  }
+  .tipo__muestra--ui {
+    font-size: var(--texto-xl);
+    line-height: 1.35;
+    font-weight: 500;
+  }
+  .tipo__muestra--cifras {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--e-5);
+    font-size: var(--texto-xl);
+    font-weight: 600;
+  }
+  .tipo__muestra--cifras span {
+    white-space: nowrap;
+  }
+  .tipo__ficha {
+    font-size: var(--texto-sm);
+    color: var(--texto-2);
+  }
+  .tipo__ficha strong {
+    color: var(--texto-1);
+    font-weight: 600;
+  }
+  .escala {
+    display: grid;
+  }
+  .escala li {
+    display: flex;
+    align-items: baseline;
+    gap: var(--e-4);
+    padding: var(--e-3) 0;
+    border-top: 1px solid var(--linea);
+    min-width: 0;
+  }
+  .escala__tam {
+    flex: none;
+    width: 2.5rem;
+    font-size: var(--texto-xs);
+    color: var(--texto-2);
+  }
+
+  /* Íconos */
+  .iconos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    border-top: 1px solid var(--linea);
+    border-left: 1px solid var(--linea);
+  }
+  .icono-celda {
+    display: grid;
+    justify-items: center;
+    gap: var(--e-2);
+    padding: var(--e-4) var(--e-2);
+    border-right: 1px solid var(--linea);
+    border-bottom: 1px solid var(--linea);
+    color: var(--texto-0);
+  }
+  .icono-celda span {
+    font-size: var(--texto-xs);
+    color: var(--texto-2);
+  }
+
+  /* Cifras */
+  .cifras {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: var(--e-4);
+    padding: var(--e-5);
+    border: 1px solid var(--linea);
+    border-radius: var(--r-tarjeta);
+    background: var(--superficie-1);
+  }
+
+  /* Estados */
+  .estados {
+    display: grid;
+    gap: var(--e-4);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    align-items: start;
+  }
+  .vacio {
+    display: grid;
+    gap: var(--e-3);
+    justify-items: start;
+  }
+  .esqueleto-muestra {
+    max-width: 24rem;
+  }
+
+  /* Formularios */
+  .formulario {
+    display: grid;
+    gap: var(--e-5);
+    max-width: 30rem;
+  }
+  .casilla {
+    display: flex;
+    align-items: center;
+    gap: var(--e-3);
+    min-height: var(--tactil);
+    color: var(--texto-1);
+  }
+
+  @media (min-width: 640px) {
+    .superficies {
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .superficie:nth-child(3) {
+      border-left: 1px solid var(--linea);
+    }
+    .superficie:nth-child(n + 3) {
+      border-top: 0;
+    }
+    .tipos {
+      grid-template-columns: 1fr 1fr;
+    }
+    .tipo:first-child {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (min-width: 1100px) {
+    .pagina {
+      display: grid;
+      grid-template-columns: 12rem minmax(0, 1fr);
+      gap: var(--e-10);
+    }
+    .indice {
+      display: block;
+      position: sticky;
+      top: calc(var(--cabecera) + var(--e-8));
+      align-self: start;
+      padding-top: var(--e-8);
+    }
+    .indice ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 2px;
+    }
+    .indice a {
+      display: flex;
+      align-items: center;
+      min-height: 36px;
+      padding: 0 var(--e-3);
+      border-radius: var(--r-control);
+      color: var(--texto-2);
+      font-size: var(--texto-sm);
+      text-decoration: none;
+    }
+    .indice a:hover {
+      color: var(--texto-0);
+      background: var(--superficie-1);
+    }
+  }
+</style>

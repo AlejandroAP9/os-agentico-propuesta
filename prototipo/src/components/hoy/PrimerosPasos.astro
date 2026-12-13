@@ -1,0 +1,191 @@
+---
+/**
+ * Hoy con el escenario primera-vez: tres primeros pasos que se marcan solos al hacerlos (sin tour modal, P16)
+ * y Buscar como acción principal si no hay sesión en curso. Opus · pantallas A. `hoy.ts` proyecta el progreso desde estado-demo.
+ */
+import Tarjeta from '../ui/Tarjeta.astro';
+import Boton from '../ui/Boton.astro';
+import Icono from '../ui/Icono.astro';
+import { rutas } from '../../domain/manifiesto';
+
+const pasos = [
+  {
+    id: 'pp-buscar',
+    titulo: 'Pregúntale algo a BenjaBot',
+    detalle: 'Por ejemplo, cómo conseguir tu primera reunión con un cliente.',
+    ruta: rutas.buscar({ q: 'cómo conseguir tu primera reunión' }),
+  },
+  {
+    id: 'pp-guardar',
+    titulo: 'Guarda una clase que te sirva',
+    detalle: 'Queda en Mis cosas para volver a ella cuando la necesites.',
+    ruta: rutas.buscar({ tipo: 'clase' }),
+  },
+  {
+    id: 'pp-roadmap',
+    titulo: 'Explora un Roadmap de 4 semanas',
+    detalle: 'Abre el plan de ejemplo y revisa sus misiones, tiempo y XP.',
+    ruta: rutas.roadmap(),
+  },
+] as const;
+---
+<Tarjeta class="pasos si-primera-vez" aria-labelledby="pasos-titulo" data-hoy-primeros-pasos>
+  <div class="pasos__cabeza">
+    <h2 id="pasos-titulo" class="pasos__titulo">Tus primeros pasos</h2>
+    <p class="pasos__cuenta" data-region="cuenta">0 de 3 hechos. Se marcan solos cuando los haces.</p>
+  </div>
+
+  <ol class="pasos__lista">
+    {pasos.map((p, i) => (
+      <li class="pasos__item" data-primer-paso={p.id} data-hecho="false">
+        <a class="pasos__enlace" href={p.ruta}>
+          <span class="pasos__marca" aria-hidden="true">
+            <span class="pasos__numero">{i + 1}</span>
+            <span class="pasos__check"><Icono nombre="check" tamano={16} /></span>
+          </span>
+          <span class="pasos__textos">
+            <span class="pasos__nombre">{p.titulo}</span>
+            <span class="pasos__detalle">{p.detalle}</span>
+          </span>
+          <span class="pasos__estado" data-region="estado-paso">Pendiente</span>
+        </a>
+      </li>
+    ))}
+  </ol>
+
+  <div class="pasos__vinculo" data-region="vinculo-pendiente" hidden>
+    <Icono nombre="info" tamano={20} />
+    <p>Tu cuenta de Skool aún no está vinculada: tus puntos y tu puesto aparecen al vincularla.</p>
+    <a href={rutas.vincular()}>Vincular</a>
+  </div>
+
+  <Boton variante="principal" href={rutas.buscar()} icono="buscar" ancho="completo" class="no-sesion-en-vivo">Buscar con BenjaBot</Boton>
+  <Boton variante="secundario" href={rutas.buscar()} icono="buscar" ancho="completo" class="si-sesion-en-vivo">Buscar con BenjaBot</Boton>
+</Tarjeta>
+
+<style>
+  .pasos :global(.tarjeta__cuerpo) {
+    display: grid;
+    gap: var(--e-4);
+  }
+  .pasos__cabeza {
+    display: grid;
+    gap: var(--e-1);
+  }
+  .pasos__titulo {
+    font-size: var(--texto-xl);
+  }
+  .pasos__cuenta {
+    color: var(--texto-1);
+    font-size: var(--texto-sm);
+  }
+  .pasos__lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .pasos__item {
+    position: relative;
+  }
+  .pasos__item + .pasos__item::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    border-top: 1px solid var(--linea);
+  }
+  .pasos__enlace {
+    display: flex;
+    align-items: center;
+    gap: var(--e-3);
+    min-height: 56px;
+    padding: var(--e-3);
+    margin-inline: calc(var(--e-3) * -1);
+    border-radius: var(--r-control);
+    color: var(--texto-0);
+    text-decoration: none;
+  }
+  .pasos__enlace:hover {
+    background: var(--superficie-2);
+  }
+  .pasos__marca {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--linea-fuerte);
+    border-radius: var(--r-total);
+    color: var(--texto-1);
+    font-size: var(--texto-sm);
+    font-weight: 600;
+  }
+  .pasos__check {
+    display: none;
+  }
+  .pasos__textos {
+    display: grid;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+  }
+  .pasos__nombre {
+    font-weight: 500;
+  }
+  .pasos__detalle {
+    color: var(--texto-2);
+    font-size: var(--texto-sm);
+  }
+  .pasos__estado {
+    flex: none;
+    color: var(--texto-2);
+    font-size: var(--texto-xs);
+  }
+  .pasos__item[data-hecho='true'] .pasos__marca {
+    border-color: var(--verde);
+    background: var(--verde);
+    color: var(--texto-sobre-accion);
+  }
+  .pasos__item[data-hecho='true'] .pasos__numero {
+    display: none;
+  }
+  .pasos__item[data-hecho='true'] .pasos__check {
+    display: grid;
+  }
+  .pasos__item[data-hecho='true'] .pasos__nombre {
+    color: var(--texto-1);
+  }
+  .pasos__item[data-hecho='true'] .pasos__estado {
+    color: var(--verde-texto);
+  }
+  .pasos__vinculo {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--e-3);
+    padding: var(--e-2) var(--e-4);
+    border-radius: var(--r-control);
+    background: var(--superficie-2);
+    color: var(--texto-1);
+    font-size: var(--texto-sm);
+  }
+  .pasos__vinculo[hidden] {
+    display: none;
+  }
+  .pasos__vinculo a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tactil);
+    font-weight: 600;
+  }
+  @media (max-width: 479px) {
+    /* En celular el estado se ve en la marca; el texto queda para lectores de pantalla. */
+    .pasos__estado {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+  }
+</style>

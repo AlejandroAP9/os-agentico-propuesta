@@ -1,0 +1,72 @@
+---
+/**
+ * Región con sus cuatro estados (regla 12). Siempre renderiza los cuatro; sólo el de `estado` queda visible.
+ * Las islas cambian `data-estado` en la raíz y el `hidden` de cada hijo (`data-region="cargando|vacio|error|lleno"`).
+ * Error: `data-region="mensaje-error"` y botón `data-action="reintentar"`. Un error nunca se muestra como vacío.
+ */
+import Esqueleto from './Esqueleto.astro';
+import Icono from './Icono.astro';
+interface Props {
+  estado: 'cargando' | 'vacio' | 'error' | 'lleno';
+  'data-region'?: string;
+  class?: string;
+  [atributo: `data-${string}`]: string | undefined;
+}
+const { estado, class: clase, ...resto } = Astro.props;
+---
+<div class:list={['region', clase]} data-estado={estado} aria-busy={estado === 'cargando' ? 'true' : 'false'} {...resto}>
+  <div class="region__estado" data-region="cargando" hidden={estado !== 'cargando'}>
+    {Astro.slots.has('cargando') ? <slot name="cargando" /> : <Esqueleto lineas={3} />}
+    <span class="solo-lectores">Cargando…</span>
+  </div>
+  <div class="region__estado region__vacio" data-region="vacio" hidden={estado !== 'vacio'}>
+    {Astro.slots.has('vacio') ? <slot name="vacio" /> : <p data-region="mensaje-vacio">Aquí todavía no hay nada.</p>}
+  </div>
+  <div class="region__estado region__error" data-region="error" hidden={estado !== 'error'}>
+    <span class="region__error-icono"><Icono nombre="error" tamano={20} /></span>
+    <div class="region__error-texto">
+      {Astro.slots.has('error') ? <slot name="error" /> : <p data-region="mensaje-error">No pudimos cargar esta parte. El resto de la página sigue funcionando.</p>}
+      <button type="button" class="region__reintentar" data-action="reintentar">
+        <Icono nombre="reintentar" tamano={16} />Reintentar
+      </button>
+    </div>
+  </div>
+  <div class="region__estado" data-region="lleno" hidden={estado !== 'lleno'}>
+    <slot />
+  </div>
+  <p class="region__aviso" data-region="aviso" role="status"></p>
+</div>
+<style>
+  .region { min-width: 0; }
+  .region__vacio { color: var(--texto-1); }
+  .region__error {
+    display: flex;
+    gap: var(--e-3);
+    align-items: flex-start;
+    padding: var(--e-4);
+    border: 1px solid var(--aviso);
+    border-radius: var(--r-control);
+    background: var(--aviso-suave);
+    color: var(--texto-0);
+  }
+  .region__error[hidden] { display: none; }
+  .region__error-icono { color: var(--aviso); padding-top: 2px; }
+  .region__error-texto { display: grid; gap: var(--e-3); justify-items: start; min-width: 0; }
+  .region__reintentar {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--e-2);
+    min-height: var(--tactil);
+    padding: 0 var(--e-4);
+    border: 1px solid var(--linea-fuerte);
+    border-radius: var(--r-control);
+    background: var(--superficie-2);
+    color: var(--texto-0);
+    font: 600 var(--texto-sm) / 1 var(--fuente-ui);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .region__reintentar:hover { background: var(--superficie-3); }
+  .region__aviso { font-size: var(--texto-xs); color: var(--texto-2); }
+  .region__aviso:empty { display: none; }
+</style>

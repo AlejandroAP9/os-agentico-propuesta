@@ -1,0 +1,202 @@
+---
+/**
+ * Fuente: el detalle de una clase, video, post o comentario DENTRO del OS (P06). Dueño: Opus · pantallas B.
+ * Estáticas desde `fuentes`. `?desde=<conversación>` muestra «Volver a la conversación» (la isla de la conversación
+ * restaura la posición); `?q=` muestra «Volver a los resultados». Guardar: isla guardar (BotonGuardar).
+ */
+import type { Fuente } from '../../../domain/contratos';
+import Demo from '../../../layouts/Demo.astro';
+import Icono from '../../../components/ui/Icono.astro';
+import Avatar from '../../../components/ui/Avatar.astro';
+import Chip from '../../../components/ui/Chip.astro';
+import BotonGuardar from '../../../components/BotonGuardar.astro';
+import FilaFuente from '../../../components/buscar/FilaFuente.astro';
+import { conversaciones, fuentes } from '../../../data/catalogo';
+import { rutas } from '../../../domain/manifiesto';
+import { duracion, fechaCorta, miles } from '../../../domain/formato';
+import { autorDe, ICONO_TIPO, NOMBRE_TIPO, PLURAL_TIPO } from '../../../components/buscar/fuentes';
+
+export function getStaticPaths() {
+  return fuentes.map((f) => ({ params: { id: f.id }, props: { fuente: f } }));
+}
+
+const { fuente: f } = Astro.props as { fuente: Fuente };
+const autor = autorDe(f);
+const relacionadas = fuentes
+  .filter((o) => o.id !== f.id && (o.tipo === f.tipo || (f.curso && o.curso === f.curso)))
+  .slice(0, 3);
+// Momentos destacados de videos y clases: una frase del cuerpo por momento, repartidos en la duración.
+const frases = f.cuerpo.flatMap((p) => p.match(/[^.?!]+[.?!]+/g) ?? [p]).map((t) => t.trim()).filter(Boolean);
+const momentos = (f.tipo === 'video' || f.tipo === 'clase') && f.duracionMin
+  ? frases.slice(0, 4).map((frase, i, todas) => {
+      const segundos = Math.round((f.duracionMin! * 60 * (0.04 + (0.86 * i) / Math.max(1, todas.length - 1))) / 5) * 5;
+      const mm = Math.floor(segundos / 60);
+      const ss = String(segundos % 60).padStart(2, '0');
+      return { marca: `${mm}:${ss}`, duracion: `PT${mm}M${segundos % 60}S`, frase };
+    })
+  : [];
+// Conversaciones que la citan: el «Volver a la conversación» sólo se ofrece para una conversación que existe.
+const idsConversacion = [...conversaciones.map((c) => c.id), 'nueva'];
+---
+<Demo titulo={f.titulo} destino="buscar" volver={{ ruta: rutas.buscar(), texto: 'Buscar' }} ancho="normal">
+  <article class="fuente" data-tipo={f.tipo}>
+    <a class="regreso" data-regreso hidden href={rutas.buscar()} data-conversaciones={idsConversacion.join(' ')}>
+      <Icono nombre="anterior" tamano={20} /><span data-regreso-texto>Volver</span>
+    </a>
+    <script is:inline>
+      // Antes de pintar: el regreso a la conversación (o a los resultados) que trajo hasta aquí.
+      (() => {
+        const enlace = document.querySelector('[data-regreso]');
+        if (!enlace) return;
+        const p = new URLSearchParams(location.search);
+        const desde = p.get('desde');
+        const q = p.get('q');
+        const tipo = p.get('tipo');
+        const hilo = p.get('hilo');
+        const escenario = p.get('escenario');
+        const validas = (enlace.dataset.conversaciones || '').split(' ');
+        let url = null;
+        let texto = '';
+        if (desde && validas.includes(desde)) {
+          url = new URL('/demo/buscar/conversacion/' + desde + '/', location.href);
+          if (hilo && /^[\w-]+$/.test(hilo)) url.searchParams.set('hilo', hilo);
+          texto = 'Volver a la conversación';
+        } else if (q || tipo) {
+          url = new URL('/demo/buscar/', location.href);
+          if (q) url.searchParams.set('q', q);
+          if (tipo && ['post', 'comentario', 'clase', 'video'].includes(tipo)) url.searchParams.set('tipo', tipo);
+          texto = 'Volver a los resultados';
+        }
+        if (!url) return;
+        if (escenario) url.searchParams.set('escenario', escenario);
+        enlace.href = url.pathname + url.search;
+        enlace.querySelector('[data-regreso-texto]').textContent = texto;
+        enlace.hidden = false;
+      })();
+    </script>
+
+    <header class="fuente__cabecera">
+      <p class="fuente__tipo">
+        <Icono nombre={ICONO_TIPO[f.tipo]} tamano={16} />
+        {NOMBRE_TIPO[f.tipo]}{f.curso && <span class="fuente__curso">, del curso {f.curso}</span>}
+      </p>
+      <h1 class="fuente__titulo">{f.titulo}</h1>
+      <div class="fuente__autoria">
+        {autor && <Avatar nombre={autor.nombre} iniciales={autor.iniciales} tamano={40} />}
+        <div class="fuente__autoria-textos">
+          {autor ? <a class="fuente__autor" href={rutas.miembro(autor.id)}>{autor.nombre}</a> : <span>Autor desconocido</span>}
+          <p class="fuente__datos">
+            <time datetime={f.fecha}>{fechaCorta(f.fecha)}</time>
+            {f.duracionMin && <span>, {duracion(f.duracionMin)}</span>}
+            {f.votos !== undefined && <span>, {miles(f.votos)} votos</span>}
+            {f.comentarios !== undefined && <span>, {miles(f.comentarios)} comentarios</span>}
+          </p>
+        </div>
+      </div>
+    </header>
+
+    <div class="acciones">
+      <BotonGuardar fuenteId={f.id} />
+      <Chip icono="info">Fuente de demostración</Chip>
+    </div>
+
+    {(f.tipo === 'video' || f.tipo === 'clase') && (
+      <figure class="marco-video">
+        <div class="marco-video__pantalla" role="img" aria-label={`Vista previa de ${NOMBRE_TIPO[f.tipo].toLowerCase()}: ${f.titulo}`}>
+          <span class="marco-video__icono"><Icono nombre={ICONO_TIPO[f.tipo]} tamano={24} /></span>
+          {f.duracionMin && <span class="marco-video__duracion cifra">{duracion(f.duracionMin)}</span>}
+        </div>
+        <figcaption class="marco-video__pie">Vista previa: la demo no reproduce {f.tipo === 'video' ? 'el video' : 'la clase'}.</figcaption>
+      </figure>
+    )}
+    {momentos.length > 0 && (
+      <section class="momentos" aria-labelledby="momentos-titulo">
+        <h2 id="momentos-titulo" class="momentos__titulo">Momentos destacados</h2>
+        <ol class="momentos__lista">
+          {momentos.map((m) => (
+            <li class="momento">
+              <time class="momento__tiempo cifra" datetime={m.duracion}>{m.marca}</time>
+              <p class="momento__frase">{m.frase}</p>
+            </li>
+          ))}
+        </ol>
+        <p class="momentos__nota">Transcripción breve de demostración.</p>
+      </section>
+    )}
+
+    <div class="cuerpo">
+      {f.cuerpo.map((parrafo) => <p>{parrafo}</p>)}
+    </div>
+
+    {relacionadas.length > 0 && (
+      <section class="relacionadas" aria-labelledby="relacionadas-titulo">
+        <h2 id="relacionadas-titulo" class="relacionadas__titulo">{f.curso ? 'Más de este curso' : `Más ${PLURAL_TIPO[f.tipo].toLowerCase()}`}</h2>
+        <ul class="relacionadas__lista">
+          {relacionadas.map((o) => <FilaFuente fuente={o} href={rutas.fuente(o.id)} extracto={false} />)}
+        </ul>
+      </section>
+    )}
+  </article>
+</Demo>
+
+<style>
+  .fuente { display: grid; gap: var(--e-6); max-width: 760px; }
+  .regreso {
+    justify-self: start; display: inline-flex; align-items: center; gap: var(--e-1); min-height: var(--tactil);
+    margin-block: calc(-1 * var(--e-3)) calc(-1 * var(--e-2)); margin-inline-start: calc(-1 * var(--e-2));
+    padding: 0 var(--e-3) 0 var(--e-1); border-radius: var(--r-control);
+    color: var(--verde-texto); font: 500 var(--texto-sm) var(--fuente-ui); text-decoration: none;
+  }
+  .regreso[hidden] { display: none; }
+  .regreso:hover { background: var(--superficie-2); }
+
+  .fuente__cabecera { display: grid; gap: var(--e-3); }
+  .fuente__tipo { display: inline-flex; align-items: center; gap: var(--e-2); flex-wrap: wrap; font-size: var(--texto-sm); color: var(--texto-1); }
+  .fuente__curso { color: var(--texto-2); }
+  .fuente__titulo { font-size: var(--texto-2xl); overflow-wrap: anywhere; }
+  .fuente__autoria { display: flex; align-items: center; gap: var(--e-3); min-width: 0; }
+  .fuente__autoria-textos { min-width: 0; display: grid; }
+  .fuente__autor {
+    color: var(--texto-0); font-weight: 600; text-decoration: none; overflow-wrap: anywhere;
+    padding-block: var(--e-1);
+  }
+  .fuente__autor:hover { text-decoration: underline; }
+  .fuente__datos { font-size: var(--texto-xs); color: var(--texto-2); }
+
+  .marco-video { margin: 0; display: grid; gap: var(--e-2); }
+  .marco-video__pantalla {
+    position: relative; aspect-ratio: 16 / 9; display: grid; place-items: center;
+    border: 1px solid var(--linea); border-radius: var(--r-tarjeta); background: var(--superficie-1);
+  }
+  .marco-video__icono {
+    display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%;
+    border: 1px solid var(--linea-fuerte); background: var(--superficie-2); color: var(--texto-0);
+  }
+  .marco-video__duracion {
+    position: absolute; inset-inline-end: var(--e-3); inset-block-end: var(--e-3); padding: 2px var(--e-2);
+    border-radius: var(--r-chip); background: var(--fondo); color: var(--texto-0); font-size: var(--texto-xs);
+  }
+  .marco-video__pie { font-size: var(--texto-xs); color: var(--texto-2); }
+
+  .momentos { display: grid; gap: var(--e-2); max-width: 640px; }
+  .momentos__titulo { font: 600 var(--texto-md) var(--fuente-ui); letter-spacing: 0; }
+  .momentos__lista { list-style: none; margin: 0; padding: 0; border: 1px solid var(--linea); border-radius: var(--r-tarjeta); }
+  .momento { display: grid; grid-template-columns: 4.5ch minmax(0, 1fr); gap: var(--e-3); padding: var(--e-3) var(--e-4); }
+  .momento + .momento { border-block-start: 1px solid var(--linea); }
+  .momento__tiempo { color: var(--verde-texto); font-size: var(--texto-sm); padding-top: 1px; }
+  .momento__frase { color: var(--texto-1); font-size: var(--texto-sm); }
+  .momentos__nota { font-size: var(--texto-xs); color: var(--texto-2); }
+  .acciones { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2) var(--e-4); }
+
+  .cuerpo { display: grid; gap: var(--e-4); max-width: var(--medida); font-size: var(--texto-md); color: var(--texto-0); }
+  .cuerpo p:first-child { font-size: var(--texto-lg); color: var(--texto-0); }
+  .cuerpo p + p { color: var(--texto-1); }
+
+  .relacionadas { display: grid; gap: var(--e-2); padding-block-start: var(--e-4); border-block-start: 1px solid var(--linea); }
+  .relacionadas__titulo { font: 600 var(--texto-md) var(--fuente-ui); letter-spacing: 0; }
+  .relacionadas__lista { list-style: none; margin: 0; padding: 0; }
+
+  @media (min-width: 900px) {
+    .marco-video { max-width: 640px; }
+  }
+</style>

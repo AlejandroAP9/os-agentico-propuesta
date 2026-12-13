@@ -1,0 +1,190 @@
+---
+/**
+ * Documento para el jurado: portada, los cinco entregables, ficha técnica y cómo evaluar.
+ * Dueño: Opus · propuesta. Se lee sin JavaScript; el script sólo centra la página activa en la navegación del celular.
+ */
+import '../styles/base.css';
+import '../components/propuesta/propuesta.css';
+import Corona from '../components/ui/Corona.astro';
+import Icono from '../components/ui/Icono.astro';
+import EntrarDemo from '../components/propuesta/EntrarDemo.astro';
+import { rutas } from '../domain/manifiesto';
+import type { ClavePagina } from '../components/propuesta/enlaces';
+
+interface Props {
+  titulo: string;
+  descripcion: string;
+  actual: ClavePagina;
+  ancho?: 'lectura' | 'normal' | 'ancho';
+}
+const { titulo, descripcion, actual, ancho = 'normal' } = Astro.props;
+
+const entregables: { clave: ClavePagina; n: number; nombre: string; ruta: string }[] = [
+  { clave: 'mapa', n: 1, nombre: 'Mapa de secciones', ruta: rutas.mapa() },
+  { clave: 'navegacion', n: 2, nombre: 'Navegación', ruta: rutas.navegacion() },
+  { clave: 'entrada', n: 3, nombre: 'Entrada', ruta: rutas.entrada() },
+  { clave: 'pantallas', n: 4, nombre: 'Tres pantallas', ruta: rutas.pantallas() },
+  { clave: 'que-resolvi', n: 5, nombre: 'Qué resolví', ruta: rutas.queResolvi() },
+];
+const complementarios: { clave: ClavePagina; nombre: string; ruta: string }[] = [
+  { clave: 'portada', nombre: 'Inicio', ruta: rutas.portada() },
+  { clave: 'evaluar', nombre: 'Cómo evaluar', ruta: rutas.evaluar() },
+  { clave: 'ficha-tecnica', nombre: 'Ficha técnica', ruta: rutas.fichaTecnica() },
+  { clave: 'sistema', nombre: 'Sistema de diseño', ruta: rutas.sistema() },
+];
+const indice = entregables.findIndex((e) => e.clave === actual);
+const esEntregable = indice >= 0;
+const anterior = esEntregable ? (indice === 0 ? { texto: 'Inicio', ruta: rutas.portada() } : { texto: `${entregables[indice - 1]!.n}. ${entregables[indice - 1]!.nombre}`, ruta: entregables[indice - 1]!.ruta }) : null;
+const siguiente = esEntregable
+  ? indice === entregables.length - 1
+    ? { texto: 'Cómo evaluar la demo', ruta: rutas.evaluar() }
+    : { texto: `${entregables[indice + 1]!.n}. ${entregables[indice + 1]!.nombre}`, ruta: entregables[indice + 1]!.ruta }
+  : actual === 'portada'
+    ? { texto: `1. ${entregables[0]!.nombre}`, ruta: entregables[0]!.ruta }
+    : null;
+const tituloCompleto = actual === 'portada' ? 'OS Agéntico, propuesta de rediseño' : `${titulo} · Propuesta OS Agéntico`;
+---
+<!doctype html>
+<html lang="es-CL">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{tituloCompleto}</title>
+    <meta name="description" content={descripcion} />
+    <meta name="theme-color" content="#0a0d0c" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/marca/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/marca/apple-touch-icon.png" />
+    <meta property="og:title" content={tituloCompleto} />
+    <meta property="og:description" content={descripcion} />
+  </head>
+  <body class="doc">
+    <a class="doc-saltar" href="#contenido">Saltar al contenido</a>
+    <header class="doc-cabecera">
+      <div class="doc-cabecera__fila">
+        <a class="doc-marca" href={rutas.portada()}>
+          <Corona tamano={30} />
+          <span class="doc-marca__texto">
+            <span class="doc-marca__nombre">OS Agéntico</span>
+            <span class="doc-marca__sub">Propuesta de rediseño</span>
+          </span>
+        </a>
+        <nav class="doc-ademas" aria-label="Además de los entregables">
+          <ul class="doc-nav__lista">
+            {complementarios.map((c) => (
+              <li><a class="doc-nav__enlace" href={c.ruta} aria-current={c.clave === actual ? 'page' : undefined}>{c.nombre}</a></li>
+            ))}
+          </ul>
+        </nav>
+        <EntrarDemo class="doc-cabecera__demo">
+          <span>Probar la demo</span>
+          <Icono nombre="siguiente" tamano={16} />
+        </EntrarDemo>
+
+        <details class="doc-indice" data-indice>
+          <summary class="doc-indice__boton">
+            <Icono nombre="menu" tamano={20} />
+            <span>Índice</span>
+            {esEntregable && <span class="doc-indice__pos">{indice + 1} de 5</span>}
+          </summary>
+          <nav class="doc-indice__panel" aria-label="Índice de la propuesta">
+            <p class="doc-indice__grupo" id="indice-entregables">Los cinco entregables</p>
+            <ol class="doc-indice__lista" aria-labelledby="indice-entregables">
+              {entregables.map((e) => (
+                <li>
+                  <a class="doc-indice__enlace" href={e.ruta} aria-current={e.clave === actual ? 'page' : undefined}>
+                    <span class="doc-nav__n" aria-hidden="true">{e.n}</span>
+                    <span><span class="solo-lectores">Entregable {e.n}: </span>{e.nombre}</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+            <p class="doc-indice__grupo" id="indice-ademas">Además</p>
+            <ul class="doc-indice__lista" aria-labelledby="indice-ademas">
+              {complementarios.map((c) => (
+                <li>
+                  <a class="doc-indice__enlace" href={c.ruta} aria-current={c.clave === actual ? 'page' : undefined}>{c.nombre}</a>
+                </li>
+              ))}
+            </ul>
+            <EntrarDemo class="doc-indice__demo">
+              <span>Probar la demo</span>
+              <Icono nombre="siguiente" tamano={16} />
+            </EntrarDemo>
+          </nav>
+        </details>
+      </div>
+
+      <nav class="doc-nav" aria-label="Los cinco entregables">
+        <ol class="doc-nav__lista">
+          {entregables.map((e) => (
+            <li>
+              <a class="doc-nav__enlace" href={e.ruta} aria-current={e.clave === actual ? 'page' : undefined}>
+                <span class="doc-nav__n" aria-hidden="true">{e.n}</span>
+                <span><span class="solo-lectores">Entregable {e.n}: </span>{e.nombre}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    </header>
+
+    <main id="contenido" class:list={['doc-main', `doc-main--${ancho}`]} tabindex="-1">
+      <slot />
+    </main>
+
+    {(anterior || siguiente) && (
+      <nav class="doc-secuencia" aria-label={esEntregable ? `Entregable ${indice + 1} de 5` : 'Siguiente'}>
+        {esEntregable && <p class="doc-secuencia__pos">Entregable {indice + 1} de 5</p>}
+        <div class="doc-secuencia__fila">
+          {anterior ? (
+            <a class="doc-secuencia__enlace" href={anterior.ruta} rel="prev">
+              <Icono nombre="anterior" tamano={20} />
+              <span><span class="doc-secuencia__rotulo">Anterior</span>{anterior.texto}</span>
+            </a>
+          ) : <span />}
+          {siguiente && (
+            <a class="doc-secuencia__enlace doc-secuencia__enlace--siguiente" href={siguiente.ruta} rel="next">
+              <span><span class="doc-secuencia__rotulo">Siguiente</span>{siguiente.texto}</span>
+              <Icono nombre="siguiente" tamano={20} />
+            </a>
+          )}
+        </div>
+      </nav>
+    )}
+
+    <footer class="doc-pie">
+      <div class="doc-pie__fila">
+        <EntrarDemo class="doc-pie__demo">
+          <span>Probar la demo</span>
+          <Icono nombre="siguiente" tamano={16} />
+        </EntrarDemo>
+        <ul class="doc-pie__enlaces">
+          <li><a href={rutas.sistema()}>Sistema de diseño</a></li>
+          <li><a href={rutas.fichaTecnica()}>Ficha técnica</a></li>
+          <li><a href={rutas.evaluar()}>Cómo evaluar</a></li>
+        </ul>
+      </div>
+      <p class="doc-pie__nota">
+        Propuesta para el concurso «Juegos Imperiales: rediseña el OS Agéntico», diciembre de 2026. Todos los nombres,
+        cifras y contenidos de la demo son ficticios.
+      </p>
+    </footer>
+
+    <script>
+      // Mejora: el índice del celular se cierra con Esc (devuelve el foco al botón) y al tocar fuera.
+      const indice = document.querySelector<HTMLDetailsElement>('[data-indice]');
+      if (indice) {
+        const boton = indice.querySelector('summary');
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && indice.open) {
+            indice.open = false;
+            boton?.focus();
+          }
+        });
+        document.addEventListener('click', (e) => {
+          if (indice.open && !indice.contains(e.target as Node)) indice.open = false;
+        });
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,99 @@
+---
+/**
+ * Hoy, bloque 3: lo que BenjaBot encontró ayer, con el título real de la fuente, el motivo y «Abrir fuente».
+ * Opus · pantallas A. Es una región con sus cuatro estados (Region de ui). Con el escenario error-region sólo esta
+ * región muestra el error con «Reintentar»; las otras siguen bien (P24). El script en línea pinta el error antes
+ * del primer cuadro (sin parpadeo) y `hoy.ts` maneja «Reintentar».
+ */
+import Tarjeta from '../ui/Tarjeta.astro';
+import Region from '../ui/Region.astro';
+import Boton from '../ui/Boton.astro';
+import Icono from '../ui/Icono.astro';
+import { fuente, hallazgo, miembro } from '../../data/catalogo';
+import { rutas } from '../../domain/manifiesto';
+import { duracion } from '../../domain/formato';
+import type { TipoFuente } from '../../domain/contratos';
+
+const f = fuente(hallazgo.fuenteId);
+const autor = f ? miembro(f.autorId) : undefined;
+const TIPO: Record<TipoFuente, string> = { video: 'Video', clase: 'Clase', post: 'Post', comentario: 'Comentario' };
+const meta = f
+  ? [TIPO[f.tipo] + (f.duracionMin ? ` de ${duracion(f.duracionMin)}` : ''), autor ? `de ${autor.nombre}` : null]
+      .filter(Boolean)
+      .join(' ')
+  : '';
+---
+{f && (
+  <Tarjeta class="hallazgo" titulo="Lo que BenjaBot encontró ayer">
+    <Region estado="lleno" data-region="hallazgo" data-hoy-hallazgo data-isla="hallazgo">
+      <div class="hallazgo__cuerpo">
+        <div class="hallazgo__fuente">
+          <span class="hallazgo__icono"><Icono nombre={f.tipo} tamano={20} /></span>
+          <div class="hallazgo__textos">
+            <h3 class="hallazgo__titulo">{f.titulo}</h3>
+            <p class="hallazgo__meta">{meta}</p>
+          </div>
+        </div>
+        <p class="hallazgo__motivo">{hallazgo.motivo}</p>
+        <div class="hallazgo__acciones">
+          <Boton variante="secundario" href={rutas.fuente(f.id, { conversacion: hallazgo.conversacionId })}>
+            Abrir fuente
+          </Boton>
+          <Boton variante="fantasma" href={rutas.conversacion(hallazgo.conversacionId)} icono="comentario">
+            Ver la conversación
+          </Boton>
+        </div>
+      </div>
+      <p slot="error" data-region="mensaje-error">
+        No pudimos traer lo que encontró BenjaBot. Tu misión y tus sesiones siguen funcionando.
+      </p>
+    </Region>
+  </Tarjeta>
+)}
+
+<style>
+  .hallazgo__cuerpo {
+    display: grid;
+    gap: var(--e-4);
+  }
+  .hallazgo__fuente {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: var(--e-3);
+    align-items: start;
+  }
+  .hallazgo__icono {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--r-control);
+    background: var(--superficie-2);
+    color: var(--texto-1);
+  }
+  .hallazgo__textos {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+  .hallazgo__titulo {
+    font-family: var(--fuente-ui);
+    font-stretch: 100%;
+    font-size: var(--texto-md);
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: 0;
+  }
+  .hallazgo__meta {
+    color: var(--texto-2);
+    font-size: var(--texto-sm);
+  }
+  .hallazgo__motivo {
+    color: var(--texto-1);
+  }
+  .hallazgo__acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e-2);
+  }
+</style>

@@ -1,0 +1,22 @@
+# OS Agéntico: propuesta de rediseño
+
+> Propuesta para los Juegos Imperiales de Imperio Agéntico (diciembre de 2026). Rediseña el OS Agéntico, la plataforma de miembros, y lo demuestra con una demo que funciona con datos ficticios. Astro 7 y TypeScript estricto, cinco rutas HTTP, conversación con BenjaBot en streaming (SSE), pruebas de contrato (Vitest), recorridos y accesibilidad (Playwright con axe) e integración continua.
+
+## Los cinco entregables
+- [1. Mapa de secciones y cómo se pasa de una a otra](https://os-agentico-propuesta-weld.vercel.app/mapa/)
+- [2. Navegación en compu y celu: menú, sesiones en vivo y perfil](https://os-agentico-propuesta-weld.vercel.app/navegacion/)
+- [3. Pantallas de entrada: primera vez e inicio de sesión](https://os-agentico-propuesta-weld.vercel.app/entrada/)
+- [4. Buscar con BenjaBot, Roadmap y Hoy, en compu y celu](https://os-agentico-propuesta-weld.vercel.app/pantallas/)
+- [5. Qué problemas del informe se resolvieron (P01 a P38)](https://os-agentico-propuesta-weld.vercel.app/que-resolvi/)
+
+## Código y verificación
+- [Repositorio público](https://github.com/AlejandroAP9/os-agentico-propuesta): empieza por prototipo/README.md
+- [Arquitectura y decisiones](https://github.com/AlejandroAP9/os-agentico-propuesta/blob/main/prototipo/docs/arquitectura.md)
+- [Cómo llevarlo al OS real](https://github.com/AlejandroAP9/os-agentico-propuesta/blob/main/prototipo/docs/integracion-os-real.md)
+- [Qué se verifica y cómo](https://github.com/AlejandroAP9/os-agentico-propuesta/blob/main/prototipo/docs/verificacion.md)
+- [Ficha técnica: causas probables, API de destino y plan de migración](https://os-agentico-propuesta-weld.vercel.app/ficha-tecnica/)
+
+## Demo
+- [Hoy](https://os-agentico-propuesta-weld.vercel.app/demo/hoy/): portada del día, con la sesión en vivo, la misión a medias y lo que encontró BenjaBot
+- [Cómo evaluar](https://os-agentico-propuesta-weld.vercel.app/evaluar/): tres recorridos paso a paso y enlaces para forzar cada estado (en vivo, IA lenta, errores, cuenta nueva)
+- [Sistema de diseño](https://os-agentico-propuesta-weld.vercel.app/sistema/)

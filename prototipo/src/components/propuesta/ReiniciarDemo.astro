@@ -1,0 +1,26 @@
+---
+/** «Reiniciar la demo»: borra el progreso guardado en este navegador y el escenario de la pestaña. Isla `reiniciar` de Sol. */
+---
+<div data-isla="reiniciar" class="reiniciar">
+  <button type="button" class="reiniciar__boton" data-action="reiniciar-demo">Reiniciar la demo</button>
+</div>
+<script>
+  import { montarReiniciar } from '../../interactions/reiniciar';
+  document.querySelectorAll<HTMLElement>('[data-isla="reiniciar"]').forEach((el) => montarReiniciar(el));
+</script>
+<style>
+  .reiniciar__boton {
+    min-height: var(--tactil);
+    padding: 0 var(--e-4);
+    border-radius: var(--r-control);
+    border: 1px solid var(--linea-fuerte);
+    background: transparent;
+    color: var(--texto-0);
+    font: 600 var(--texto-sm) var(--fuente-ui);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .reiniciar__boton:hover {
+    background: var(--superficie-2);
+  }
+</style>
