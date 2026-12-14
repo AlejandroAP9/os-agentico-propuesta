@@ -6,6 +6,46 @@ const api = '/api/contenidos/?q=agentes';
 
 test.use({ serviceWorkers: 'allow' });
 
+test('el aviso explica la instalación en iPhone y recuerda el cierre', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'webkit-movil', 'Sólo en WebKit móvil');
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'webdriver', { get: () => false });
+  });
+  await page.goto(hoy);
+
+  const aviso = page.getByRole('dialog', { name: 'Instala el OS en tu celular' });
+  await expect(aviso).toBeVisible({ timeout: 8000 });
+  await expect(aviso.getByText('Toca Compartir y luego Agregar a inicio.', { exact: true })).toBeVisible();
+  await aviso.getByRole('button', { name: 'Cerrar', exact: true }).click();
+  await expect(aviso).toBeHidden();
+
+  await page.clock.install();
+  await page.reload();
+  await page.clock.runFor(4500);
+  await expect(aviso).toBeHidden();
+});
+
+test('el aviso ofrece instalar cuando Chromium móvil recibe beforeinstallprompt', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium-movil', 'Sólo en Chromium móvil');
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'webdriver', { get: () => false });
+  });
+  await page.goto(hoy);
+  await page.evaluate(() => {
+    const evento = new Event('beforeinstallprompt', { cancelable: true });
+    window.dispatchEvent(Object.assign(evento, {
+      prompt: async () => {},
+      userChoice: Promise.resolve({ outcome: 'accepted' }),
+    }));
+  });
+
+  const aviso = page.getByRole('dialog', { name: 'Instala el OS en tu celular' });
+  const instalar = aviso.getByRole('button', { name: 'Instalar', exact: true });
+  await expect(instalar).toBeVisible({ timeout: 8000 });
+  await instalar.click();
+  await expect(aviso).toBeHidden();
+});
+
 test('la PWA conserva Hoy y muestra una salida para rutas sin guardar', async ({ page, context, browserName }) => {
   test.skip(browserName !== 'chromium', 'Sólo en Chromium');
 

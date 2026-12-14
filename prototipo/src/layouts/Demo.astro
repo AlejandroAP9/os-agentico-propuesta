@@ -13,6 +13,7 @@ import type { NombreIcono } from '../components/ui/iconos';
 import { SCRIPT_ESCENARIO } from '../domain/escenario';
 import { AHORA_DEMO, DESTINOS_PRINCIPALES, GRUPOS_MENU, ZONA, rutas } from '../domain/manifiesto';
 import Probar from '../components/demo/Probar.astro';
+import AvisoInstalar from '../components/demo/AvisoInstalar.astro';
 import Marcador from '../components/hoy/Marcador.astro';
 import { marcador, resumenMarcador } from '../interactions/marcador';
 import { otraIdentidad, sesiones, yo } from '../data/catalogo';
@@ -200,6 +201,7 @@ const resumenInicial = resumenMarcador(marcadorInicial);
       </div>
     </div>
 
+    <AvisoInstalar />
     <nav class="barra" aria-label="Destinos principales">
       <ul class="barra__lista">
         {DESTINOS_PRINCIPALES.map((d) => (

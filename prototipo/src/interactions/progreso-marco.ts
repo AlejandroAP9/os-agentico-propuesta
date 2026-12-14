@@ -1,3 +1,4 @@
+import { textoNivel } from '../domain/formato';
 import { otraIdentidad, yo } from '../data/miembros';
 import { plan } from '../data/roadmap';
 import type { EstadoDemo } from '../domain/contratos';
@@ -17,7 +18,7 @@ export function progresoMarco(estado: EstadoDemo) {
     miembro, faltan, siguiente, alcanzado,
     puntosActuales: miembro.puntos + ganados,
     puntosMeta,
-    nivel: alcanzado ? `Nivel ${siguiente}` : `Nivel ${miembro.nivel}, ${miembro.nombreNivel}`,
+    nivel: alcanzado ? `Nivel ${siguiente}` : textoNivel(miembro.nivel, miembro.nombreNivel),
     meta: alcanzado ? `Alcanzaste el nivel ${siguiente}` : `Faltan ${puntos(faltan)} para el nivel ${siguiente}`,
     porcentaje: (puntosMeta - faltan) / puntosMeta * 100,
   };

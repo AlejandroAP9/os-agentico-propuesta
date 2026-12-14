@@ -9,7 +9,7 @@ import Boton from '../../../../components/ui/Boton.astro';
 import Icono from '../../../../components/ui/Icono.astro';
 import { plan, yo } from '../../../../data/catalogo';
 import { rutas } from '../../../../domain/manifiesto';
-import { miles, puesto, puntos } from '../../../../domain/formato';
+import { miles, nivelCorto, puesto, puntos } from '../../../../domain/formato';
 
 const hechas = plan.misiones.filter((m) => m.estado === 'hecha').length;
 const vencidos = plan.jefes.filter((j) => j.estado === 'vencido').length;
@@ -47,7 +47,7 @@ const tarjetas = [
     <h2 id="final-titulo" class="final__titulo">Tu resumen de 2026</h2>
     <dl class="final__datos">
       <div><dt>Puntos acumulados</dt><dd>{puntos(yo.puntos)}</dd></div>
-      <div><dt>Nivel</dt><dd class="oro">{yo.nivel}, {yo.nombreNivel}</dd></div>
+      <div><dt>Nivel</dt><dd class="oro">{nivelCorto(yo.nivel, yo.nombreNivel)}</dd></div>
       <div><dt>Misiones hechas en tu plan actual</dt><dd>{miles(hechas)}</dd></div>
       <div><dt>Jefes vencidos en tu plan actual</dt><dd>{miles(vencidos)}</dd></div>
       <div><dt>Puesto en el Ranking, últimos 30 días</dt><dd>{puesto(yo.puesto30d)}</dd></div>

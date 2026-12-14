@@ -1,6 +1,43 @@
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { expect, test } from 'vitest';
+import { debeMostrarAvisoInstalar, esSafariEnIOS } from '../../src/interactions/instalar';
+
+const ahora = Date.UTC(2026, 11, 13);
+const treintaDias = 30 * 24 * 60 * 60 * 1000;
+const avisoDisponible = { instalada: false, cerradoEn: null, ahora, webdriver: false, plataforma: 'android' } as const;
+
+test.each([
+  ['Android con evento disponible', {}, true],
+  ['Safari en iOS', { plataforma: 'safari' }, true],
+  ['navegador sin opción de instalación', { plataforma: null }, false],
+  ['app instalada', { instalada: true }, false],
+  ['cierre reciente', { cerradoEn: ahora - treintaDias + 1 }, false],
+  ['cierre hace exactamente 30 días', { cerradoEn: ahora - treintaDias }, true],
+  ['cierre hace más de 30 días', { cerradoEn: ahora - treintaDias - 1 }, true],
+  ['automatización', { webdriver: true }, false],
+  ['diálogo o popover abierto', { superpuesto: true }, false],
+  ['pantalla sin conexión', { sinConexion: true }, false],
+  ['escritorio', { escritorio: true }, false],
+] satisfies [string, Partial<Parameters<typeof debeMostrarAvisoInstalar>[0]>, boolean][])(
+  'aviso de instalación: %s',
+  (_caso, estado, esperado) => {
+    expect(debeMostrarAvisoInstalar({ ...avisoDisponible, ...estado })).toBe(esperado);
+  },
+);
+
+const safari = 'Version/18.0 Mobile/15E148 Safari/604.1';
+test.each([
+  ['iPhone', safari, 5, true],
+  ['iPad', safari, 5, true],
+  ['Macintosh', safari, 5, true],
+  ['Macintosh', safari, 0, false],
+  ['iPhone', 'CriOS/130.0 Safari/604.1', 5, false],
+  ['iPhone', `FxiOS/130.0 ${safari}`, 5, false],
+  ['iPhone', `EdgiOS/130.0 ${safari}`, 5, false],
+])('detecta Safari de instalación en %s con %s y %s puntos táctiles', (equipo, navegador, toques, esperado) => {
+  expect(esSafariEnIOS(`Mozilla/5.0 (${equipo}) AppleWebKit/605.1.15 ${navegador}`, toques)).toBe(esperado);
+});
 
 const origen = 'https://os.test';
 type Estrategia = (url: string, metodo: string, modo: string) => 'red' | 'cache-primero' | 'red-primero-html';

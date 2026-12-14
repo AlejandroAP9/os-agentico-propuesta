@@ -1,9 +1,9 @@
 import type { Id, Miembro, Nivel, Periodo, Ranking, Yo } from '../domain/contratos';
 import { IDS } from '../domain/manifiesto';
 
-/** Niveles de Imperio, como los nombra la comunidad en Skool (del 2 al 9). El nivel 1 no figura en el material. */
+/** Niveles de Imperio, como los nombra la comunidad en Skool. El nivel 1 no tiene nombre. */
 export const nombresNivel: Record<Nivel, string> = {
-  1: 'Explorador', 2: 'Aprendiz', 3: 'Recluta', 4: 'Soldado', 5: 'Capitán',
+  1: '', 2: 'Aprendiz', 3: 'Recluta', 4: 'Soldado', 5: 'Capitán',
   6: 'Comandante', 7: 'General', 8: 'Gran Maestro', 9: 'Æternum',
 };
 

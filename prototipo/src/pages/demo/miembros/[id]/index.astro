@@ -10,7 +10,7 @@ import Fila from '../../../../components/ui/Fila.astro';
 import Icono from '../../../../components/ui/Icono.astro';
 import { fuentes, miembros } from '../../../../data/catalogo';
 import { rutas } from '../../../../domain/manifiesto';
-import { fechaCorta, puntos } from '../../../../domain/formato';
+import { fechaCorta, nivelCorto, puntos } from '../../../../domain/formato';
 import type { Miembro } from '../../../../domain/contratos';
 
 export function getStaticPaths() {
@@ -33,7 +33,7 @@ const TIPO = { post: 'Post', comentario: 'Comentario', clase: 'Clase', video: 'V
   </header>
 
   <dl class="datos">
-    <div class="dato"><dt>Nivel</dt><dd class="dato__oro">{m.nivel}, {m.nombreNivel}</dd></div>
+    <div class="dato"><dt>Nivel</dt><dd class="dato__oro">{nivelCorto(m.nivel, m.nombreNivel)}</dd></div>
     <div class="dato"><dt>Puntos</dt><dd class="dato__num">{puntos(m.puntos)}</dd></div>
   </dl>
 

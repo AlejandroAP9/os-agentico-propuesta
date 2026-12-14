@@ -15,6 +15,10 @@ export const miles = (n: number) => numero.format(n);
 export const puntos = (n: number) => `${miles(n)} pts`;
 export const xp = (n: number) => `${n < 0 ? '' : '+'}${miles(n)} XP`;
 export const puesto = (n: number) => `${miles(n)}.º`;
+/** «Nivel 6, Comandante». El nivel 1 de Imperio no tiene nombre: se escribe «Nivel 1», sin coma colgando. */
+export const textoNivel = (nivel: number, nombre: string) => (nombre ? `Nivel ${nivel}, ${nombre}` : `Nivel ${nivel}`);
+/** Igual, sin la palabra «Nivel», para celdas que ya dicen «Nivel» en su rótulo: «6, Comandante» o «1». */
+export const nivelCorto = (nivel: number, nombre: string) => (nombre ? `${nivel}, ${nombre}` : String(nivel));
 
 const comoFecha = (iso: string) => new Date(/^\d{4}-\d{2}-\d{2}$/.test(iso) ? `${iso}T12:00:00Z` : iso);
 

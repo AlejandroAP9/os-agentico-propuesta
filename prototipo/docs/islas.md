@@ -28,8 +28,14 @@ de muestra es fijo y las islas pueden actualizar el progreso de inmediato con el
 ## App instalable (PWA)
 
 - **instalar** (`montarInstalar`). La raíz `data-isla="instalar"` empieza oculta en el Menú del celular.
-  `beforeinstallprompt` habilita el botón `data-action="instalar"`. Safari en iPhone muestra
+  `beforeinstallprompt` habilita el botón `data-action="instalar"`. Safari en iPhone o iPad muestra
   `data-region="instrucciones"` con el paso de instalación manual. En modo autónomo o tras instalar, se oculta la fila.
+- **aviso-instalar** (`montarAvisoInstalar`). Importa `AvisoInstalar.astro` en `Demo.astro` y monta
+  `<AvisoInstalar />` antes de `<nav class="barra">`. Comparte la detección y el evento de instalación con la fila
+  del Menú. A partir de los 4 segundos, el diálogo aparece sobre la barra móvil sin mover el foco. «Cerrar» y Escape
+  guardan en `localStorage` la fecha de cierre durante 30 días. Se oculta en modo autónomo, al instalar, mientras
+  haya otro diálogo o popover abierto y a partir de 900 px. Queda fuera de `/sin-conexion/` y de las pruebas
+  automáticas salvo que se active con `navigator.webdriver = false` mediante `addInitScript`.
 - **reintentar** (`montarReintentar`). El formulario `data-isla="reintentar"` de «Sin conexión» recarga
   la URL solicitada. Si falta el módulo, el envío GET del formulario vuelve a pedir la página.
 

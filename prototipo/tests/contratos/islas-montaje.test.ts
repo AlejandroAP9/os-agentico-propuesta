@@ -8,6 +8,7 @@ const archivos = import.meta.glob<string>(
 const leer = (ruta: string) => archivos[`../../src/${ruta}`];
 
 const modulos: Record<string, string> = {
+  'aviso-instalar': 'interactions/instalar.ts',
   'guardados-origen': 'interactions/fuente.ts',
   regenerar: 'components/roadmap/PieRoadmap.astro',
   'sala-muestra': 'pages/demo/sesiones/[id]/index.astro',

@@ -47,15 +47,17 @@ La integración continua corre lo mismo en cada push: [.github/workflows/ci.yml]
 
 ## App instalable (PWA)
 
-Abre la demo con conexión y entra en **Menú** desde tu celular. En Chrome, toca **Instalar** cuando
-aparezca el botón. En Safari para iPhone, toca **Compartir** y luego **Agregar a inicio**.
+El aviso de instalación (`AvisoInstalar.astro`) aparece sobre la barra móvil a partir de los 4 segundos
+al montarlo en el marco de la demo. En Chrome, toca **Instalar** cuando aparezca el botón. En Safari para
+iPhone o iPad, toca **Compartir** y luego **Agregar a inicio**. Si cierras el aviso, reaparece como mínimo
+30 días después. También puedes instalar la app desde **Menú**.
 
 La app abre en Hoy. Tras la primera visita en línea, Hoy y las páginas abiertas bajo el control del
 service worker quedan disponibles sin conexión. Para las demás rutas aparece **Sin conexión**.
 BenjaBot y la búsqueda requieren internet. El worker se registra en HTTPS o en `localhost`.
 
 Para comprobarlo en el despliegue, ejecuta
-`PW_BASE_URL=https://os-agentico-propuesta-weld.vercel.app npm run test:e2e -- tests/e2e/pwa.spec.ts --project=chromium-movil`.
+`PW_BASE_URL=https://os-agentico-propuesta-weld.vercel.app npm run test:e2e -- tests/e2e/pwa.spec.ts --project=chromium-movil --project=webkit-movil`.
 
 ## Cómo está armado
 

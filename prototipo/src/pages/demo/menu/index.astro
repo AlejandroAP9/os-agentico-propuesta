@@ -12,7 +12,7 @@ import Instalar from '../../../components/demo/Instalar.astro';
 import type { NombreIcono } from '../../../components/ui/iconos';
 import { GRUPOS_MENU, rutas } from '../../../domain/manifiesto';
 import { sesiones, yo } from '../../../data/catalogo';
-import { hora, miles } from '../../../domain/formato';
+import { hora, miles, textoNivel } from '../../../domain/formato';
 import { enVivoCon, horario, proximasCon } from '../../../components/hoy/sesiones';
 
 const soporte = enVivoCon(sesiones, 'normal')[0];
@@ -39,7 +39,7 @@ const detalles: Record<string, string> = {
       <Avatar nombre={yo.nombre} iniciales={yo.iniciales} tamano={56} nivel={yo.nivel} />
       <span class="perfil__textos">
         <span class="perfil__nombre">{yo.nombre}</span>
-        <span class="perfil__nivel">Nivel {yo.nivel}, {yo.nombreNivel}</span>
+        <span class="perfil__nivel">{textoNivel(yo.nivel, yo.nombreNivel)}</span>
         <span class="perfil__puntos"><span class="cifra">{miles(yo.puntos)} pts</span>, faltan <span class="cifra">{miles(yo.puntosParaSiguienteNivel)}</span> para el nivel&nbsp;{yo.nivel + 1}</span>
       </span>
       <Icono nombre="siguiente" tamano={20} class="perfil__chevron" />
