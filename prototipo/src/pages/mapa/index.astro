@@ -15,14 +15,14 @@ const glosario: { concepto: string; nombre: string; antes: string; porque: strin
   { concepto: 'Plan como juego', nombre: 'Roadmap (cada tarea es una misión; cada semana cierra con un jefe)', antes: 'Roadmap 2.0, Mi Roadmap, temporada, Roadmap 3.0', porque: 'Es el nombre que la comunidad ya usa; se quitan las versiones (2.0, 3.0) que confunden.', rutas: [{ texto: '/demo/roadmap/plan/r1/semana/2/', ruta: rutas.roadmap() }] },
   { concepto: 'Lo que pasó en la comunidad', nombre: 'Resumen', antes: 'Qué me perdí', porque: 'Dice qué hay dentro sin culpar a nadie por no haber entrado.', rutas: [{ texto: '/demo/comunidad/resumen/', ruta: rutas.resumen() }] },
   { concepto: 'Clasificación', nombre: 'Ranking', antes: 'Leaderboard, Emperadores', porque: 'En español y como se dice en Chile (P22).', rutas: [{ texto: '/demo/comunidad/ranking/?periodo=30d', ruta: rutas.ranking() }] },
-  { concepto: 'Grupo de comunidad', nombre: 'Comunidad (Resumen, Ranking y Radar)', antes: 'no existía', porque: 'Agrupa tres cosas que antes estaban sueltas en la tira.', rutas: [{ texto: '/demo/comunidad/', ruta: rutas.comunidad() }] },
+  { concepto: 'Grupo de comunidad', nombre: 'Comunidad (Resumen, Ranking, Radar y Sesiones)', antes: 'no existía', porque: 'Reúne estas secciones en Menú en el celular y en el menú lateral en escritorio.', rutas: [{ texto: '/demo/comunidad/', ruta: rutas.comunidad() }] },
   { concepto: 'Directorio de miembros', nombre: 'Radar', antes: 'Radar', porque: 'Se conserva: es como la comunidad ya lo conoce. Debajo del título dice «El directorio de miembros» para quien llega nuevo.', rutas: [{ texto: '/demo/comunidad/radar/', ruta: rutas.radar() }] },
   { concepto: 'Perfil ajeno', nombre: 'Perfil de [nombre]', antes: 'página vieja /members/[id]', porque: 'Con el nombre de la persona, para que se sepa de quién es.', rutas: [{ texto: `/demo/miembros/${IDS.miembroDestacado}/`, ruta: rutas.miembro(IDS.miembroDestacado) }] },
   { concepto: 'Guardados, notas e ideas', nombre: 'Mis cosas (Guardados, Notas, Ideas)', antes: 'Posts guardados, Mis notas, Mis ideas', porque: 'Se conserva como paraguas: son tus cosas, en tres pestañas con su nombre corriente.', rutas: [{ texto: '/demo/mis-cosas/?vista=notas', ruta: rutas.misCosas('notas') }] },
   { concepto: 'Convenios, apps y plantillas', nombre: 'Beneficios', antes: 'Beneficios, Templates', porque: 'Un solo lugar para lo que ganas por ser miembro; «Templates» pasa a Plantillas.', rutas: [{ texto: '/demo/beneficios/?vista=convenios', ruta: rutas.beneficios() }] },
   { concepto: 'Agenda de sesiones en vivo', nombre: 'Sesiones', antes: 'página vieja /events, pastillas sueltas', porque: 'Lo que la gente busca: cuándo es la próxima y cómo entro.', rutas: [{ texto: '/demo/sesiones/', ruta: rutas.sesiones() }] },
   { concepto: 'Perfil propio y cuenta', nombre: 'Mi perfil y Ajustes', antes: 'Mi perfil, Tu perfil, página vieja /account', porque: 'Separa lo que muestras de lo que configuras.', rutas: [{ texto: '/demo/perfil/', ruta: rutas.perfil() }, { texto: '/demo/perfil/ajustes/', ruta: rutas.ajustes() }] },
-  { concepto: 'Recapitulación anual', nombre: 'Wrapped 2026', antes: 'Wrapped Agéntico, Descubrir el mío', porque: 'Se conserva porque es una pieza de temporada que la comunidad ya reconoce; con el año, para que no quede fija en el menú.', rutas: [{ texto: '/demo/wrapped/2026/', ruta: rutas.wrapped() }] },
+  { concepto: 'Recapitulación anual', nombre: 'Wrapped 2026', antes: 'Wrapped Agéntico, Descubrir el mío', porque: 'El año identifica la edición. El acceso dorado está al centro de la barra del celular, donde se lee «Wrapped», y junto a la fecha en la cabecera de escritorio.', rutas: [{ texto: '/demo/wrapped/2026/', ruta: rutas.wrapped() }] },
   { concepto: 'Todo lo demás', nombre: 'Menú', antes: 'tira horizontal de pastillas', porque: 'El nombre que todos esperan encontrar en un celular.', rutas: [{ texto: '/demo/menu/', ruta: rutas.menu() }] },
 ];
 
@@ -38,18 +38,19 @@ const retiro = [
   titulo="1. Mapa de secciones"
   actual="mapa"
   ancho="ancho"
-  descripcion="Entregable 1: el mapa nuevo del OS Agéntico, con los cinco destinos, lo que abre cada uno y las flechas de origen a destino."
+  descripcion="Entregable 1. El mapa del OS Agéntico muestra las secciones, sus accesos y cómo pasar de una a otra."
 >
   <header class="cabeza">
     <h1>Mapa de secciones</h1>
     <p class="doc-bajada">
-      Cinco destinos en la barra inferior, una cabecera que nunca cambia y lo que abre cada uno. Las flechas dicen
-      cómo se pasa de una sección a otra. Toca cualquier recuadro para abrirlo en la demo.
+      En el celular, la barra inferior muestra Hoy, Roadmap, Wrapped, Buscar y Menú. Comunidad se abre desde Menú
+      en el celular y desde el menú lateral en escritorio. En escritorio, Wrapped 2026 está en la cabecera, junto a
+      la fecha. Sigue las flechas para ver cómo se conectan las secciones o toca un recuadro para abrirlo en la demo.
     </p>
   </header>
 
   <ul class="leyenda" aria-label="Cómo leer el mapa">
-    <li><span class="leyenda__muestra leyenda__muestra--destino" aria-hidden="true"></span>Destino de la barra inferior</li>
+    <li><span class="leyenda__muestra leyenda__muestra--destino" aria-hidden="true"></span>Sección o grupo principal</li>
     <li><span class="leyenda__muestra" aria-hidden="true"></span>Sección</li>
     <li><span class="leyenda__muestra leyenda__muestra--disenado" aria-hidden="true"></span>Sólo diseñado: la pantalla existe, sus acciones no</li>
     <li><span class="leyenda__linea" aria-hidden="true"></span>Enlace: tocas y vas</li>
@@ -110,7 +111,7 @@ const retiro = [
   <section class="doc-seccion" id="glosario" aria-labelledby="titulo-glosario">
     <h2 id="titulo-glosario">Glosario: un concepto, un nombre, una ruta</h2>
     <p class="doc-prosa doc-secundario">
-      Resuelve P18 y P22. El menú, los títulos, la barra y los enlaces usan siempre el mismo nombre. Radar, Mis cosas y Wrapped se conservan a propósito, y la tabla dice por qué.
+      Resuelve P18 y P22. La tabla recoge los nombres de cada sección y su ruta. «Wrapped» es la etiqueta corta de «Wrapped 2026» en la barra del celular.
     </p>
     <table class="doc-tabla doc-tabla--apilada">
       <thead>

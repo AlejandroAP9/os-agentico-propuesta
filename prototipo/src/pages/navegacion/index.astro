@@ -19,6 +19,7 @@ const textosCelular: Record<number, string> = {
   5: 'Probar: el panel para quien evalúa la demo (estados, identidad, reiniciar). No es parte del OS real.',
   6: 'La corona vuelve a Hoy desde cualquier pantalla.',
   7: 'Tu racha: la llama y los días seguidos. Al tocarla se abren los últimos siete días y lo que falta para el próximo nivel; el anillo del avatar es ese avance.',
+  8: 'Wrapped 2026 es el botón dorado al centro de la barra. Es el único control dorado del OS porque resume lo ganado en el año.',
 };
 const textosEscritorio: Record<number, string> = {
   1: 'Menú lateral: los destinos y, debajo, Comunidad y lo tuyo, agrupados y siempre visibles.',
@@ -28,6 +29,7 @@ const textosEscritorio: Record<number, string> = {
   5: 'Probar: el panel para quien evalúa la demo. No es parte del OS real.',
   6: 'Tu nivel, siempre a la vista al pie del menú: abre Mi perfil.',
   7: 'Tu racha: la llama y los días seguidos. Al tocarla se abren los últimos siete días y lo que falta para el próximo nivel; el anillo del avatar es ese avance.',
+  8: 'Wrapped 2026 es el acceso dorado de la cabecera, junto a la fecha, en todas las pantallas.',
 };
 const conTexto = (marcas: { n: number; x: number; y: number }[], textos: Record<number, string>) =>
   marcas.map((m) => ({ ...m, texto: textos[m.n] ?? '' }));
@@ -35,8 +37,9 @@ const celular = conTexto(posiciones.celular, textosCelular);
 const escritorio = conTexto(posiciones.escritorio, textosEscritorio);
 
 const dondeEsta = [
-  { que: 'Hoy, Buscar, Roadmap, Comunidad', celular: 'Barra inferior', escritorio: 'Menú lateral, arriba', ruta: rutas.hoy() },
-  { que: 'Resumen, Ranking, Radar', celular: 'Comunidad, y también en Menú', escritorio: 'Menú lateral, grupo Comunidad', ruta: rutas.comunidad() },
+  { que: 'Hoy, Roadmap y Buscar', celular: 'Barra inferior', escritorio: 'Menú lateral, arriba', ruta: rutas.hoy() },
+  { que: 'Wrapped 2026', celular: 'Botón dorado al centro de la barra', escritorio: 'Acceso dorado en la cabecera, junto a la fecha', ruta: rutas.wrapped() },
+  { que: 'Resumen, Ranking, Radar y Sesiones', celular: 'Menú, grupo Comunidad', escritorio: 'Menú lateral, grupo Comunidad', ruta: rutas.comunidad() },
   { que: 'Mis cosas, Beneficios', celular: 'Menú', escritorio: 'Menú lateral, grupo Tuyo', ruta: rutas.menu() },
   { que: 'Sesiones y la sesión en vivo', celular: 'Cabecera y franja', escritorio: 'Cabecera y franja', ruta: enVivo(rutas.sesiones()) },
   { que: 'Mi perfil y Ajustes', celular: 'Avatar en la cabecera', escritorio: 'Avatar en la cabecera', ruta: rutas.perfil() },
@@ -44,10 +47,10 @@ const dondeEsta = [
 ];
 
 const resuelve = [
-  { id: 'P08', texto: 'En el celular el menú era una tira que se deslizaba y escondía secciones. Ahora son cinco destinos fijos y un Menú con todo lo demás.' },
+  { id: 'P08', texto: 'En el celular el menú era una tira que se deslizaba y escondía secciones. Ahora la barra tiene cinco destinos fijos, incluido Menú.' },
   { id: 'P09', texto: 'Las sesiones en vivo no existían en el celular. Ahora están en la cabecera y en la franja, en las dos versiones.' },
   { id: 'P10', texto: 'La cabecera del celular mostraba un código de versión. Ahora tiene la corona, Sesiones y tu perfil.' },
-  { id: 'P04', texto: 'El menú plano y saturado se ordena en grupos: cinco destinos y, aparte, Comunidad y lo tuyo, cada uno con su nombre completo.' },
+  { id: 'P04', texto: 'El menú agrupa Hoy, Buscar y Roadmap, Comunidad y Tuyo. Cada sección tiene su nombre completo.' },
   { id: 'P05', texto: 'Tu perfil ya no se encuentra por accidente: el avatar, con el nombre accesible «Mi perfil», está arriba a la derecha en todas las pantallas.' },
 ];
 ---
@@ -59,21 +62,22 @@ const resuelve = [
   <header>
     <h1>Navegación</h1>
     <p class="doc-bajada">
-      La misma estructura en los dos tamaños. En el celular, una barra inferior con cinco destinos; en escritorio, un
-      menú lateral con los mismos destinos. Sesiones y tu perfil quedan arriba, en todas las pantallas, y una sesión en
-      vivo se avisa en una franja que te sigue por todo el OS.
+      En el celular, la barra inferior muestra Hoy, Roadmap, Wrapped, Buscar y Menú. El botón dorado del centro se
+      llama «Wrapped 2026». En escritorio, el acceso dorado está junto a la fecha y las secciones se agrupan en el
+      menú lateral. En ambos tamaños, Sesiones y tu perfil quedan arriba. Cuando hay una sesión en vivo, una franja
+      te permite entrar desde cualquier sección.
     </p>
   </header>
 
   <section class="doc-seccion" aria-labelledby="t-marcos">
     <h2 id="t-marcos">Los dos marcos, con una sesión en vivo</h2>
-    <p class="doc-secundario">Buscar, con el escenario de sesión en vivo. Los números señalan el menú, las sesiones y el perfil.</p>
+    <p class="doc-secundario">Buscar, con el escenario de sesión en vivo. Los números señalan, entre otros accesos, el menú, las sesiones, el perfil y Wrapped 2026.</p>
     <div class="marcos">
       <Captura
         src="navegacion-390"
         ancho={390}
         titulo="Celular, 390 px"
-        alt="Buscar en el celular con una sesión en vivo: cabecera con la corona, Sesiones y el avatar; la franja En vivo debajo; barra inferior con Hoy, Buscar, Roadmap, Comunidad y Menú."
+        alt="Buscar en el celular con una sesión en vivo. La cabecera tiene la corona, Sesiones y el avatar, con la franja En vivo debajo. La barra inferior muestra Hoy, Roadmap, Wrapped en dorado, Buscar y Menú."
         anotaciones={celular}
         demo={{ ruta: enVivo(rutas.buscar()), texto: 'Abrirlo en la demo' }}
       />
@@ -81,7 +85,7 @@ const resuelve = [
         src="navegacion-1440"
         ancho={1440}
         titulo="Escritorio, 1440 px"
-        alt="Buscar en escritorio con una sesión en vivo: menú lateral con los destinos y sus grupos, cabecera con Sesiones y el avatar, y la franja En vivo sobre el contenido."
+        alt="Buscar en escritorio con una sesión en vivo. El menú lateral agrupa las secciones. La cabecera tiene el acceso dorado a Wrapped 2026 junto a la fecha, Sesiones y el avatar. La franja En vivo va sobre el contenido."
         anotaciones={escritorio}
         demo={{ ruta: enVivo(rutas.buscar()), texto: 'Abrirlo en la demo' }}
       />
@@ -100,11 +104,11 @@ const resuelve = [
       />
       <div class="doc-prosa">
         <p>
-          El Menú es una pantalla, no un panel que tapa la anterior: tiene su dirección y Atrás lo cierra. Agrupa lo que
-          no cabe en la barra con el nombre completo de cada sección, así nada queda escondido tras un ícono.
+          Menú tiene su propia pantalla y puedes salir con Atrás. Dentro están Comunidad (Resumen, Ranking, Radar y
+          Sesiones), Tuyo (Mis cosas y Beneficios) y los accesos a Mi perfil y Ajustes.
         </p>
         <p class="doc-secundario">
-          En escritorio no hace falta: el menú lateral muestra los mismos grupos todo el tiempo.
+          En escritorio, Comunidad y Tuyo están siempre a la vista en el menú lateral.
         </p>
       </div>
     </div>

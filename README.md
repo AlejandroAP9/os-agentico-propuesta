@@ -10,6 +10,8 @@ Propuesta para los Juegos Imperiales (Imperio Agéntico, diciembre de 2026): red
 
 Hoy te saluda por tu nombre, con «Hola, Camila» en la cuenta de muestra. En la cabecera de todas las pantallas de la demo, el botón con la llama y los días de racha abre el detalle de los últimos siete días y lo que falta para el próximo nivel. El anillo del avatar muestra tu avance de nivel.
 
+La barra del celular muestra Hoy, Roadmap, Wrapped, Buscar y Menú. Wrapped 2026 tiene un botón dorado al centro en el celular y un acceso dorado junto a la fecha en escritorio. Comunidad (Resumen, Ranking, Radar y Sesiones) está en Menú en el celular y en el menú lateral en escritorio.
+
 | Entregable | Dónde |
 |---|---|
 | 1. Mapa de secciones y cómo se pasa de una a otra | [/mapa/](https://os-agentico-propuesta-weld.vercel.app/mapa/) |

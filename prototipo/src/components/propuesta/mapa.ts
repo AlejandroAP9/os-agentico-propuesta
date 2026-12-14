@@ -105,7 +105,7 @@ export const ANCHO: Distribucion = {
   rotulos: [
     { x: 36, y: 24, texto: 'Entrada, sin sesión' },
     { x: 996, y: 24, texto: 'Siempre visible arriba' },
-    { x: 1196, y: 133, texto: 'Destinos de la barra inferior', ancla: 'end' },
+    { x: 1196, y: 133, texto: 'Secciones y grupos principales', ancla: 'end' },
   ],
   nodos: {
     ingresar: r(0, FILA_E), primeraVez: r(1, FILA_E), vincular: r(2, FILA_E), cabecera: r(4, FILA_E),
@@ -225,7 +225,7 @@ export const CONEXIONES: Conexion[] = [
   { de: 'radar', a: 'miembro', tipo: 'enlace', accion: 'cada ficha abre el',
     ancho: [[856, 492], [856, 520]], movil: abajo('radar', 'miembro') },
 
-  // Menú (sin Wrapped: Wrapped se alcanza desde Hoy)
+  // Menú
   menuA('misCosas', 1),
   menuA('beneficios', 2),
   menuA('sesiones', 0),
@@ -244,12 +244,12 @@ export const salidasDe = (id: NodoId) => CONEXIONES.filter((c) => c.de === id);
 /** Grupos de la versión en lista, en el orden del dibujo del celular. */
 export const GRUPOS_LISTA: { titulo: string; nota?: string; nodos: NodoId[] }[] = [
   { titulo: 'Entrada, sin sesión', nodos: ['primeraVez', 'vincular', 'ingresar'] },
-  { titulo: 'Hoy', nota: 'Destino de la barra inferior. La portada para volver: tres bloques como máximo.', nodos: ['hoy', 'sesion', 'wrapped'] },
+  { titulo: 'Hoy', nota: 'Destino de la barra inferior. El aviso cerrable de Hoy también lleva a Wrapped 2026, que tiene acceso directo desde la barra del celular y la cabecera de escritorio.', nodos: ['hoy', 'sesion', 'wrapped'] },
   { titulo: 'Buscar', nota: 'Destino de la barra inferior.', nodos: ['buscar', 'conversacion', 'fuente'] },
   { titulo: 'Roadmap', nota: 'Destino de la barra inferior. Plan de 4 semanas: cada tarea es una misión y cada semana cierra con un jefe.', nodos: ['roadmap', 'mision', 'jefe'] },
-  { titulo: 'Comunidad', nota: 'Destino de la barra inferior. Una página con tres salidas.', nodos: ['comunidad', 'resumen', 'ranking', 'radar', 'miembro'] },
-  { titulo: 'Menú', nota: 'Destino de la barra inferior en el celular; en escritorio es el menú lateral. Lo demás, con su nombre completo.', nodos: ['menu', 'misCosas', 'beneficios', 'sesiones', 'perfil', 'ajustes'] },
-  { titulo: 'Cabecera, en todas las pantallas', nota: 'La corona, «Sesiones» y tu avatar están arriba en el celular y en escritorio.', nodos: ['cabecera'] },
+  { titulo: 'Comunidad', nota: 'Está en Menú en el celular y en el menú lateral en escritorio. El grupo reúne Resumen, Ranking, Radar y Sesiones.', nodos: ['comunidad', 'resumen', 'ranking', 'radar', 'miembro'] },
+  { titulo: 'Menú', nota: 'Quinto destino de la barra inferior del celular. En escritorio, los grupos están en el menú lateral.', nodos: ['menu', 'misCosas', 'beneficios', 'sesiones', 'perfil', 'ajustes'] },
+  { titulo: 'Cabecera, en todas las pantallas', nota: 'La corona, Sesiones y tu avatar están arriba. En escritorio, Wrapped 2026 está junto a la fecha.', nodos: ['cabecera'] },
 ];
 
 /** Polilínea ortogonal con esquinas redondeadas (radio `rad`). */

@@ -21,7 +21,7 @@ import { ahoraDemo, momentoSesion } from '../domain/reloj';
 import { estadoInicial } from '../interactions/estado-demo';
 import { progresoMarco } from '../interactions/progreso-marco';
 
-type Destino = 'hoy' | 'buscar' | 'roadmap' | 'comunidad' | 'menu';
+type Destino = 'hoy' | 'buscar' | 'roadmap' | 'comunidad' | 'menu' | 'wrapped';
 interface Props {
   titulo: string;
   destino: Destino | null;
@@ -141,6 +141,9 @@ const resumenInicial = resumenMarcador(marcadorInicial);
               </a>
             )}
             {!volver && <p class="cabecera__fecha"><time datetime={AHORA_DEMO.slice(0, 10)}>{fechaHoy}</time></p>}
+            <a class="cabecera__wrapped" href={rutas.wrapped()} aria-current={destino === 'wrapped' ? 'page' : undefined}>
+              <Icono nombre="corona" tamano={16} /> Wrapped 2026
+            </a>
           </div>
           <div class="cabecera__fin">
             <a class="cabecera__sesiones" href={rutas.sesiones()} aria-current={ruta.startsWith(sinConsulta(rutas.sesiones())) ? 'page' : undefined}>
@@ -194,9 +197,9 @@ const resumenInicial = resumenMarcador(marcadorInicial);
       <ul class="barra__lista">
         {DESTINOS_PRINCIPALES.map((d) => (
           <li>
-            <a href={d.ruta} class="barra__item" aria-current={destino === d.id ? 'page' : undefined}>
-              <Icono nombre={d.icono as NombreIcono} tamano={24} />
-              <span>{d.nombre}</span>
+            <a href={d.ruta} class:list={['barra__item', d.especial && 'barra__item--especial']} aria-current={destino === d.id ? 'page' : undefined} aria-label={'corto' in d ? d.nombre : undefined}>
+              {d.especial ? <span class="barra__joya"><Icono nombre={d.icono as NombreIcono} tamano={24} /></span> : <Icono nombre={d.icono as NombreIcono} tamano={24} />}
+              <span>{'corto' in d ? d.corto : d.nombre}</span>
               {enVivo && d.id === 'menu' && <span class="barra__punto punto-en-vivo si-sesion-en-vivo" aria-hidden="true"></span>}
             </a>
           </li>
@@ -361,6 +364,26 @@ const resumenInicial = resumenMarcador(marcadorInicial);
       conic-gradient(var(--verde) calc(var(--avance, 0) * 1%), var(--superficie-3) 0);
   }
   .cabecera__fecha { display: none; }
+  .cabecera__wrapped { display: none; }
+  @media (min-width: 900px) {
+    .cabecera__inicio { gap: var(--e-4); }
+    .cabecera__wrapped {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 0 var(--e-3) 0 var(--e-2);
+      border-radius: var(--r-total);
+      color: var(--fondo);
+      background: var(--oro-texto);
+      box-shadow: var(--halo-oro);
+      font: 600 var(--texto-sm) / 1 var(--fuente-ui);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .cabecera__wrapped:hover { filter: brightness(1.06); }
+    .cabecera__wrapped[aria-current='page'] { box-shadow: 0 0 0 2px var(--fondo), 0 0 0 3.5px var(--oro); }
+  }
   @media (min-width: 900px) {
     .cabecera__fecha { display: block; color: var(--texto-1); font-size: var(--texto-sm); font-weight: 500; white-space: nowrap; }
   }
@@ -504,7 +527,8 @@ const resumenInicial = resumenMarcador(marcadorInicial);
     z-index: var(--z-barra);
     isolation: isolate;
     border-radius: 28px;
-    background: var(--cristal-relleno), var(--cristal-velo);
+    /* Más velado que el resto del cristal: el texto que pasa por debajo no se mezcla con las etiquetas. */
+    background: var(--cristal-relleno), var(--cristal-fondo);
     border: 1px solid transparent;
     box-shadow: var(--cristal-luz), 0 22px 44px -14px rgb(0 0 0 / 0.85), 0 2px 8px rgb(0 0 0 / 0.4);
     -webkit-backdrop-filter: var(--cristal-desenfoque);
@@ -527,8 +551,7 @@ const resumenInicial = resumenMarcador(marcadorInicial);
   }
   .barra__lista {
     display: grid;
-    /* «Comunidad» es la etiqueta más larga: su columna es más ancha para que la lente la contenga entera. */
-    grid-template-columns: 0.9fr 0.95fr 1.05fr 1.3fr 0.8fr;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 2px;
     height: var(--barra-inferior);
     margin: 0;
@@ -559,6 +582,31 @@ const resumenInicial = resumenMarcador(marcadorInicial);
   .barra__item:hover {
     color: var(--texto-1);
   }
+  /* El Wrapped: una joya dorada que asoma sobre la barra, con su nombre en champaña. */
+  .barra__item--especial {
+    justify-content: flex-end;
+    padding-bottom: 6px;
+    color: var(--oro);
+    font-weight: 600;
+    overflow: visible;
+  }
+  .barra__joya {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    margin-top: -26px;
+    border-radius: 50%;
+    color: var(--fondo);
+    background: var(--oro-texto);
+    box-shadow: 0 0 0 4px var(--fondo), var(--halo-oro);
+  }
+  .barra__item--especial:hover { color: var(--oro); }
+  .barra__item.barra__item--especial[aria-current='page'] { background: none; box-shadow: none; color: var(--oro); }
+  .barra__item.barra__item--especial .barra__joya :global(.icono) { color: var(--fondo); filter: none; }
+  .barra__item--especial[aria-current='page'] .barra__joya { box-shadow: 0 0 0 4px var(--fondo), 0 0 0 5.5px var(--oro), var(--halo-oro); }
+  .barra__item--especial:focus-visible { box-shadow: none; }
+  .barra__item--especial:focus-visible .barra__joya { box-shadow: 0 0 0 4px var(--fondo), 0 0 0 6px var(--verde); }
   /* La lente: una gota de cristal esmeralda bajo el destino actual. */
   .barra__item[aria-current='page'] {
     color: var(--texto-0);
@@ -606,6 +654,10 @@ const resumenInicial = resumenMarcador(marcadorInicial);
     }
   }
 
+  /* Celulares: la corona sola. «OS Agéntico» no cabe junto a En vivo, Probar, la racha y el avatar. */
+  @media (max-width: 479px) {
+    .marca--cabecera .marca__nombre { display: none; }
+  }
   @media (max-width: 359px) {
     .marca--cabecera {
       min-width: var(--tactil);

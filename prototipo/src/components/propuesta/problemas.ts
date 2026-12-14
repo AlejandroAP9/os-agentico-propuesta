@@ -352,7 +352,7 @@ export const PROBLEMAS: Problema[] = [
   {
     id: 'P04', nombre: 'Menú plano y saturado', tema: 'A', gravedad: 'Media', clase: 'parte',
     cambio:
-      'El menú tiene tres grupos con separador: Hoy, Buscar y Roadmap; Comunidad (Resumen, Ranking, Radar y Sesiones); Tuyo (Mis cosas y Beneficios). Se van los «Nuevo» que no vencen y Wrapped deja el primer lugar. El grupo del equipo va aparte.',
+      'El menú tiene tres grupos con separador: Hoy, Buscar y Roadmap; Comunidad (Resumen, Ranking, Radar y Sesiones); Tuyo (Mis cosas y Beneficios). Se van los «Nuevo» que no vencen. Wrapped 2026 tiene su propio acceso en la barra del celular y en la cabecera de escritorio. El grupo del equipo va aparte.',
     prueba: 'Abre Menú en el celular o mira el menú lateral en una pantalla ancha.',
     pruebas: [evidencia.buscarYVolver],
     enlace: { ruta: rutas.menu(), texto: 'Menú' },
@@ -388,7 +388,7 @@ export const PROBLEMAS: Problema[] = [
   {
     id: 'P08', nombre: 'Menú en tira horizontal', tema: 'B', gravedad: 'Alta', clase: 'demostrado',
     cambio:
-      'Barra inferior con cinco destinos fijos (Hoy, Buscar, Roadmap, Comunidad y Menú) y zonas de 44 px. Todo lo demás está en Menú con su nombre completo. «Cerrar sesión» va al final del Menú y pide confirmación.',
+      'La barra inferior tiene cinco destinos fijos con zonas táctiles de 44 px: Hoy, Roadmap, Wrapped, Buscar y Menú. El botón central dorado se llama «Wrapped 2026» y muestra «Wrapped». Comunidad (Resumen, Ranking, Radar y Sesiones) está en Menú. «Cerrar sesión» va al final del Menú y pide confirmación.',
     prueba: 'Abre la demo en tu teléfono, toca Menú y luego «Cerrar sesión»: te pregunta antes de salir.',
     pruebas: [evidencia.cerrarConEsc, evidencia.barraCelular],
     enlace: { ruta: rutas.menu(), texto: 'Menú' },
@@ -475,7 +475,7 @@ export const PROBLEMAS: Problema[] = [
   {
     id: 'P18', nombre: 'Lo mismo con varios nombres', tema: 'D', gravedad: 'Alta', clase: 'demostrado',
     cambio:
-      'El glosario fija un nombre por sección, como Roadmap, Buscar, Resumen, Ranking, Mis cosas y Wrapped 2026. Los destinos del menú y de la barra conservan su nombre en el título de sección o de pestaña.',
+      'El glosario fija un nombre por sección, como Roadmap, Buscar, Resumen, Ranking, Mis cosas y Wrapped 2026. Los títulos conservan esos nombres. En la barra del celular se lee «Wrapped» y el nombre accesible sigue siendo «Wrapped 2026».',
     prueba: 'Compara el glosario con el Menú y con los títulos de cada pantalla.',
     pruebas: [evidencia.buscarYVolver, evidencia.glosarioYTitulos],
     enlace: { ruta: `${rutas.mapa()}#glosario`, texto: 'Glosario' },
@@ -629,8 +629,8 @@ export const PROBLEMAS: Problema[] = [
   {
     id: 'P35', nombre: 'Wrapped', tema: 'F', gravedad: 'Media', clase: 'parte',
     cambio:
-      'El aviso de Wrapped es una fila cerrable dentro de Hoy, con los colores del sistema. Ya no tapa la parte de arriba de cada sección.',
-    prueba: 'Cierra el aviso en Hoy y recorre las secciones: no vuelve a aparecer.',
+      'El aviso de Wrapped es una fila cerrable dentro de Hoy, con los colores del sistema. Wrapped 2026 dejó de tapar la parte de arriba de cada sección y pasó a tener un acceso fijo y visible, con un botón dorado al centro de la barra del celular y junto a la fecha en la cabecera de escritorio.',
+    prueba: 'Cierra el aviso en Hoy y recorre las secciones. El aviso sigue cerrado y el botón dorado sigue a la vista.',
     pruebas: [evidencia.progresoYWrapped, evidencia.avisoWrapped],
     enlace: { ruta: rutas.hoy(), texto: 'Hoy' },
     queda: 'El reproductor animado y el enlace a una tarjeta concreta.',
@@ -694,7 +694,7 @@ export const LOS_CINCO = [
     prueba: 'En el teléfono, abre Hoy con la sesión en vivo: está en la primera fila y en la franja de cada sección.',
     ids: ['P08', 'P09', 'P10'],
     antes: 'Menú en tira, sin sesiones en vivo y una cabecera con un código de versión.',
-    ahora: 'Barra inferior de cinco destinos, Sesiones en la cabecera y la corona arriba.',
+    ahora: 'Hoy, Roadmap, Wrapped, Buscar y Menú en la barra inferior, con Wrapped en dorado al centro. Sesiones y la corona quedan en la cabecera.',
     enlace: { ruta: conEscenario(rutas.hoy(), 'en-vivo'), texto: 'Hoy con sesión en vivo' },
   },
   {
@@ -741,7 +741,7 @@ export const NUEVOS: Hallazgo[] = [
     id: 'N02',
     titulo: 'Dos colores de acción compitiendo',
     visto: 'Verde y dorado se turnan como color de acción. Beneficios llega a cuatro botones rellenos y el control para quitar un guardado también es dorado (Escritorio/50-beneficios-catalogo.png y Celular/30-mis-cosas-guardados.png).',
-    resuelto: 'El sistema asigna verde al botón principal y usa dorado para logros, nivel y XP. Beneficios presenta su catálogo con pestañas y enlaces.',
+    resuelto: 'El sistema asigna verde al botón principal y usa dorado para logros, nivel y XP. El único control dorado es el acceso a Wrapped 2026, porque resume lo ganado en el año. Beneficios presenta su catálogo con pestañas y enlaces.',
     clase: 'parte',
     queda: 'El contrato comprueba el verde del botón principal y vigila el dorado en los fondos de controles. Queda retirar el halo dorado del enlace Tuyo y comprobar cuántas acciones principales muestra cada vista.',
     enlace: { ruta: rutas.sistema(), texto: 'Sistema de diseño' },

@@ -237,3 +237,33 @@ test('El aviso del Wrapped se cierra y no vuelve al navegar', async ({ page }) =
   await expect(page.getByRole('heading', { level: 1, name: /^Hola, / })).toBeVisible();
   await expect(aviso).toBeHidden();
 });
+
+test('En la cabecera del celular nada se pisa, de 360 a 430 px', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Cabecera del celular');
+  for (const ancho of [360, 390, 430]) {
+    await page.setViewportSize({ width: ancho, height: 844 });
+    await page.goto(rutas.hoy());
+    await page.evaluate(() => document.fonts.ready);
+    const cajas = await page.locator('.cabecera').evaluate((cabecera) => {
+      const piezas = [
+        cabecera.querySelector('.marca--cabecera'),
+        cabecera.querySelector('.cabecera__sesiones'),
+        cabecera.querySelector('.probar:not([hidden])'),
+        cabecera.querySelector('.cabecera__racha'),
+        cabecera.querySelector('.cabecera__perfil'),
+      ].filter((el): el is Element => Boolean(el));
+      // Se mide lo que se ve: el texto y los íconos de cada pieza, no su zona táctil.
+      return piezas.map((pieza) => {
+        const r = document.createRange();
+        r.selectNodeContents(pieza);
+        const { left, right } = r.getBoundingClientRect();
+        return { nombre: pieza.className, left, right };
+      });
+    });
+    // Entre la marca y lo demás se exigen 16 px: en un iPhone real el texto sale más ancho que en el navegador de prueba.
+    for (let i = 1; i < cajas.length; i++) {
+      const aire = i === 1 ? 16 : 0;
+      expect(cajas[i]!.left, `${ancho} px: ${cajas[i - 1]!.nombre} y ${cajas[i]!.nombre}`).toBeGreaterThanOrEqual(cajas[i - 1]!.right + aire);
+    }
+  }
+});

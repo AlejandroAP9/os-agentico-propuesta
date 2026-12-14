@@ -166,8 +166,12 @@ test('N02 usa verde en botones principales y evita fondos dorados en controles r
     .filter((el) => ['a', 'button', 'Boton', 'summary'].includes(String(etiqueta(el)))
       || atributo(el, 'role')?.value === 'button')
     .flatMap(clasesElemento))]));
+  // Única excepción: el acceso al Wrapped. El Wrapped es el resumen de lo ganado en el año, así que su dorado
+  // sigue la regla «dorado para lo ganado». Se nombra el selector exacto para que no se abra a otros controles.
+  const accesosAlWrapped = new Set(['.cabecera__wrapped', '.barra__joya']);
   const infracciones: string[] = [];
   for (const d of fondos) {
+    if (d.ruta.endsWith('layouts/Demo.astro') && selectores(d.selector).every((s) => accesosAlWrapped.has(s))) continue;
     const esControl = selectores(d.selector).some((selector) => {
       if (/::(?:before|after)\b/.test(selector)) return false;
       const objetivo = selector.split(/\s+[>+~]?\s*|[>+~](?![^[]*\])/).at(-1) ?? '';

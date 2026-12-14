@@ -20,7 +20,7 @@ redonda con un acento dorado champaña. Manrope Variable se usa en la interfaz y
 | Prop | Tipo | Qué hace |
 |---|---|---|
 | `titulo` | `string` | `<title>`: «<titulo> · OS Agéntico» |
-| `destino` | `'hoy' \| 'buscar' \| 'roadmap' \| 'comunidad' \| 'menu' \| null` | Marca el destino activo (`aria-current="page"`) en la barra inferior y el menú lateral |
+| `destino` | `'hoy' \| 'buscar' \| 'roadmap' \| 'comunidad' \| 'menu' \| 'wrapped' \| null` | Identifica la sección para marcar el acceso activo (`aria-current="page"`), incluido Wrapped 2026 en la barra del celular y la cabecera de escritorio |
 | `volver?` | `{ ruta: string; texto: string }` | En celular, la cabecera muestra «‹ texto» en vez de la corona (subpáginas: fuente, conversación, sesión, perfil ajeno) |
 | `sinFranjaEnVivo?` | `boolean` | Oculta la franja «En vivo» (Hoy la usa, porque ahí la sesión ya está en la primera fila) |
 | `descripcion?` | `string` | Descripción de la página en los metadatos |
@@ -28,8 +28,14 @@ redonda con un acento dorado champaña. Manrope Variable se usa en la interfaz y
 
 El script del `<head>` aplica el escenario antes de pintar. El marco contiene la cabecera con la corona, «Sesiones»
 y «Mi perfil», la franja «En vivo» durante la sesión y el enlace «Saltar al contenido» que apunta a
-`<main id="contenido">`. Desde 900 px, el menú lateral usa `GRUPOS_MENU`. Por debajo de ese ancho, la barra
-inferior usa `DESTINOS_PRINCIPALES` y respeta el área segura del dispositivo.
+`<main id="contenido">`. Desde 900 px, el menú lateral usa `GRUPOS_MENU` y la cabecera muestra el acceso
+dorado a Wrapped 2026 junto a la fecha. Por debajo de ese ancho, la barra inferior usa `DESTINOS_PRINCIPALES`
+y respeta el área segura del dispositivo. Su orden es Hoy, Roadmap, Wrapped, Buscar y Menú. El botón
+dorado del centro muestra «Wrapped» y su nombre accesible es «Wrapped 2026». Comunidad (Resumen,
+Ranking, Radar y Sesiones) está en Menú en el celular y en el menú lateral en escritorio.
+
+Wrapped 2026 resume lo ganado en el año. Su acceso es la única excepción para controles con fondo dorado,
+acotada en el contrato N02 de `tests/contratos/reglas-de-la-casa.test.ts`.
 
 Hoy usa el nombre de la cuenta activa en su título, «Hola, Camila» en la cuenta de muestra. La cabecera de
 todas las pantallas de la demo incluye un botón con la llama y los días de racha. El botón abre el detalle

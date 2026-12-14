@@ -77,12 +77,14 @@ export const rutas = {
 } as const;
 
 /** Destinos de la barra inferior (celular) y del menú lateral (escritorio). */
+/** Barra inferior del celular. El Wrapped va al centro y en dorado: es lo que el equipo quiere que todos vean.
+ *  Comunidad (Resumen, Ranking, Radar) sigue a un toque desde Menú y en el menú lateral de escritorio. */
 export const DESTINOS_PRINCIPALES = [
-  { id: 'hoy', nombre: 'Hoy', ruta: rutas.hoy(), icono: 'hoy' },
-  { id: 'buscar', nombre: 'Buscar', ruta: rutas.buscar(), icono: 'buscar' },
-  { id: 'roadmap', nombre: 'Roadmap', ruta: rutas.roadmap(), icono: 'roadmap' },
-  { id: 'comunidad', nombre: 'Comunidad', ruta: rutas.comunidad(), icono: 'comunidad' },
-  { id: 'menu', nombre: 'Menú', ruta: rutas.menu(), icono: 'menu' },
+  { id: 'hoy', nombre: 'Hoy', ruta: rutas.hoy(), icono: 'hoy', especial: false },
+  { id: 'roadmap', nombre: 'Roadmap', ruta: rutas.roadmap(), icono: 'roadmap', especial: false },
+  { id: 'wrapped', nombre: 'Wrapped 2026', corto: 'Wrapped', ruta: rutas.wrapped(), icono: 'corona', especial: true },
+  { id: 'buscar', nombre: 'Buscar', ruta: rutas.buscar(), icono: 'buscar', especial: false },
+  { id: 'menu', nombre: 'Menú', ruta: rutas.menu(), icono: 'menu', especial: false },
 ] as const;
 
 /** Grupos del menú lateral de escritorio y de la página Menú del celular. */
