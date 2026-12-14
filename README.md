@@ -64,7 +64,7 @@ Para leer con calma: [antes y después](https://os-agentico-propuesta-weld.verce
 <br>
 
 <p align="center">
-  <img src=".github/assets/cifras.webp" width="100%" alt="57 casos de usabilidad, 220 recorridos en navegador, Lighthouse 100 en celular y 207 KB la ruta más pesada, bajo un tope de 300 KB.">
+  <img src=".github/assets/cifras.webp" width="100%" alt="57 casos de usabilidad, 232 recorridos en navegador, Lighthouse 100 en celular y 207 KB la ruta más pesada, bajo un tope de 300 KB.">
 </p>
 
 <br>
