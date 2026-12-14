@@ -177,6 +177,23 @@ const entregables = [
       </p>
     </section>
 
+    <section class="portada__app" aria-labelledby="titulo-app">
+      <img class="app__icono" src="/pwa/icono-192.png" alt="" width="72" height="72" loading="lazy" decoding="async" />
+      <div class="app__textos">
+        <h2 id="titulo-app">Se instala como app en tu celular</h2>
+        <p>
+          El OS es una app instalable (PWA): queda en la pantalla de inicio con la corona, abre en Hoy a pantalla
+          completa y sigue abriendo lo que ya viste aunque te quedes sin señal.
+        </p>
+      </div>
+      <ul class="app__puntos">
+        <li><Icono nombre="check" tamano={16} /><span><strong>Instalar en un toque</strong> en Android; en iPhone, el aviso te indica Compartir y luego Agregar a inicio.</span></li>
+        <li><Icono nombre="check" tamano={16} /><span><strong>Sin conexión</strong>, abre lo que ya visitaste y lo demás muestra «Reintentar». Las respuestas del servidor nunca se guardan en caché.</span></li>
+        <li><Icono nombre="check" tamano={16} /><span><strong>Atajos</strong> a Buscar, Roadmap y Wrapped al mantener apretado el ícono.</span></li>
+      </ul>
+      <a class="doc-ir app__ir" href={`${rutas.fichaTecnica()}#t-pwa`}><span>Cómo funciona y qué lo prueba</span><Icono nombre="siguiente" tamano={16} /></a>
+    </section>
+
     <section class="portada__mas" aria-labelledby="titulo-mas">
       <h2 id="titulo-mas" class="solo-lectores">Además</h2>
       <ul class="mas">
@@ -388,6 +405,38 @@ const entregables = [
     font-weight: 600;
   }
 
+  /* App instalable: una pieza de cristal con el ícono real de la app. */
+  .portada__app {
+    display: grid;
+    gap: var(--e-4);
+    padding: var(--e-5);
+    border: 1px solid transparent;
+    border-radius: var(--r-tarjeta);
+    background: var(--cristal-tarjeta);
+    box-shadow: var(--cristal-luz), var(--cristal-sombra);
+  }
+  .app__icono {
+    width: 72px;
+    height: 72px;
+    border-radius: 18px;
+    box-shadow: var(--cristal-sombra);
+  }
+  .portada__app h2 { font-size: var(--texto-2xl); margin: 0 0 var(--e-2); }
+  .app__textos p { margin: 0; color: var(--texto-1); max-width: 46ch; }
+  .app__puntos {
+    display: grid;
+    gap: var(--e-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--texto-sm);
+    color: var(--texto-1);
+  }
+  .app__puntos li { display: flex; gap: var(--e-2); align-items: flex-start; }
+  .app__puntos :global(.icono) { flex: none; margin-top: 2px; color: var(--verde-texto); }
+  .app__puntos strong { color: var(--texto-0); font-weight: 600; }
+  .app__ir { justify-self: start; }
+
   /* En números: cuatro piezas de cristal; la cifra en champaña y su enlace a la prueba. */
   .portada__numeros h2 {
     font-size: var(--texto-2xl);
@@ -507,9 +556,18 @@ const entregables = [
     .numeros {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
-    .portada__mas {
+    .portada__app {
       grid-column: 1 / -1;
       grid-row: 4;
+      grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.2fr);
+      align-items: center;
+      column-gap: var(--e-6);
+    }
+    .app__ir { grid-column: 2; }
+    .app__puntos { grid-column: 3; grid-row: 1 / span 2; }
+    .portada__mas {
+      grid-column: 1 / -1;
+      grid-row: 5;
     }
     .mas {
       grid-template-columns: repeat(3, minmax(0, 1fr));

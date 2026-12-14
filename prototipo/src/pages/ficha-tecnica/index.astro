@@ -88,6 +88,7 @@ const preguntas = [
     <nav class="indice-ficha" aria-label="En esta página">
       <ul>
         <li><a href="#codigo">Código y verificación</a></li>
+        <li><a href="#t-pwa">App instalable (PWA)</a></li>
         <li><a href="#causas">Causas y solución</a></li>
         <li><a href="#modelo">Modelo de datos</a></li>
         <li><a href="#api">API de destino</a></li>
@@ -119,6 +120,61 @@ const preguntas = [
       Documentos: <a href={`${REPOSITORIO}/blob/main/prototipo/docs/arquitectura.md`}>arquitectura y decisiones</a>,
       <a href={`${REPOSITORIO}/blob/main/prototipo/docs/integracion-os-real.md`}>cómo llevarlo al OS real</a> y
       <a href={`${REPOSITORIO}/blob/main/prototipo/docs/verificacion.md`}>qué se verifica</a>.
+    </p>
+  </section>
+
+  <section class="doc-seccion" aria-labelledby="t-pwa">
+    <h2 id="t-pwa">App instalable (PWA)</h2>
+    <p class="doc-prosa">
+      Puedes abrir el prototipo desde un ícono en la pantalla de inicio. <code>manifest.webmanifest</code> define los
+      íconos de 192 y 512 px, incluida una variante adaptable a la forma que usa el sistema. La app abre en Hoy
+      (<code>/demo/hoy/</code>) a pantalla completa, sin la barra del navegador (modo <code>standalone</code>).
+      El manifiesto incluye atajos a Buscar con BenjaBot, Roadmap y Wrapped 2026 en los sistemas que los muestran.
+    </p>
+    <p class="doc-prosa">
+      El aviso flotante puede aparecer a partir de los 4 segundos en el celular. Si lo cierras, el navegador recuerda
+      el cierre durante 30 días. Las instrucciones de instalación también están en la fila «Instala el OS en tu celular»
+      del Menú cuando el navegador admite ese flujo.
+    </p>
+    <ul class="doc-prosa">
+      <li><strong>Android.</strong> Cuando Chrome ofrece la instalación, toca «Instalar» en el aviso o en la fila del Menú y confirma en el navegador.</li>
+      <li><strong>iPhone.</strong> En Safari, el aviso y la fila del Menú indican los mismos pasos. Toca «Compartir» y luego «Agregar a inicio».</li>
+    </ul>
+    <p class="doc-prosa">
+      El service worker se registra en HTTPS o en <code>localhost</code>. Al activarse por primera vez, ya tiene
+      guardadas las páginas Hoy y «Sin conexión». Aplica estas reglas a las peticiones siguientes.
+    </p>
+    <ul class="doc-prosa">
+      <li><strong>Recursos estáticos.</strong> Para <code>/_astro/</code>, <code>/pwa/</code>, <code>/marca/</code> y fuentes <code>.woff2</code>, consulta primero la caché. Si falta el recurso, lo pide a la red.</li>
+      <li><strong>Navegación.</strong> Primero pide la página a la red. Si falla la conexión, usa la copia guardada de esa ruta o muestra «Sin conexión» con un botón «Reintentar».</li>
+      <li>
+        <strong>Sólo red.</strong> Las peticiones que no sean GET, las de otros orígenes, las de <code>/api</code>,
+        las que incluyan <code>?escenario=</code> y los demás recursos pasan directo a la red. Así, la API entrega
+        datos frescos y sus respuestas, que en el OS real pueden contener datos privados, quedan fuera de la caché.
+        La API de la demo también envía <code>Cache-Control: no-store</code>. Buscar y conversar con BenjaBot requieren conexión.
+      </li>
+    </ul>
+    <p class="doc-prosa">
+      En Vercel, <code>scripts/cabeceras-vercel.mjs</code> configura la política de seguridad (CSP). Las directivas{" "}
+      <code>manifest-src 'self'</code> y <code>worker-src 'self'</code> restringen el manifiesto y el worker al origen del sitio.
+    </p>
+    <div class="doc-prosa">
+      <p><a href={`${REPOSITORIO}/blob/main/prototipo/tests/contratos/pwa.test.ts`}>Contratos en <code>tests/contratos/pwa.test.ts</code></a></p>
+      <ul>
+        <li>«el manifiesto define la app independiente, su entrada y sus íconos».</li>
+        <li>«aviso de instalación: cierre reciente» y «aviso de instalación: cierre hace exactamente 30 días».</li>
+        <li>«detecta Safari de instalación en iPhone con Version/18.0 Mobile/15E148 Safari/604.1 y 5 puntos táctiles».</li>
+        <li>«GET /api/contenidos/ (cors) usa red», uno de los casos que comprueban qué estrategia corresponde a cada petición.</li>
+      </ul>
+      <p><a href={`${REPOSITORIO}/blob/main/prototipo/tests/e2e/pwa.spec.ts`}>Recorridos en <code>tests/e2e/pwa.spec.ts</code></a></p>
+      <ul>
+        <li>«el aviso explica la instalación en iPhone y recuerda el cierre».</li>
+        <li>«el aviso ofrece instalar cuando Chromium móvil recibe beforeinstallprompt».</li>
+        <li>«la PWA conserva Hoy y muestra una salida para rutas sin guardar». También comprueba que la API ignora una copia en caché y que «Reintentar» abre la ruta original al volver la red.</li>
+      </ul>
+    </div>
+    <p class="doc-prosa doc-secundario">
+      Para el OS real queda pendiente habilitar notificaciones push que avisen cuando comience una sesión en vivo.
     </p>
   </section>
 
@@ -232,6 +288,9 @@ const preguntas = [
 </Propuesta>
 
 <style>
+  #t-pwa {
+    scroll-margin-top: inherit;
+  }
   .aviso-deduccion {
     display: flex;
     gap: var(--e-3);

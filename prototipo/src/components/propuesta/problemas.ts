@@ -213,6 +213,10 @@ export const evidencia = {
     archivo: 'tests/e2e/teclado.spec.ts',
     titulo: 'si la API está bloqueada, Buscar y Hoy ofrecen reintentar sin errores no capturados',
   },
+  reintentarSinConexion: {
+    archivo: 'tests/e2e/pwa.spec.ts',
+    titulo: 'la PWA conserva Hoy y muestra una salida para rutas sin guardar',
+  },
   falloGuardado: {
     archivo: 'tests/e2e/fallos.spec.ts',
     titulo: 'Guardar conserva el estado ante un fallo y confirma el segundo intento',
@@ -555,9 +559,9 @@ export const PROBLEMAS: Problema[] = [
   {
     id: 'P27', nombre: 'Salidas de error pobres e inconsistentes', tema: 'E', gravedad: 'Media', clase: 'parte',
     cambio:
-      'Todo error dice qué pasó y ofrece «Reintentar». Lo que se borra ofrece «Deshacer» y los diálogos son del OS, no del navegador.',
+      'Todo error dice qué pasó y ofrece «Reintentar». Lo que se borra ofrece «Deshacer» y los diálogos son del OS, no del navegador. Si pierdes conexión al abrir una ruta que la PWA aún no ha guardado, ves «Sin conexión» y puedes reintentar esa misma ruta cuando vuelva la red.',
     prueba: 'En Hoy, con la región fallando, toca «Reintentar» en la tarjeta que falló.',
-    pruebas: [evidencia.reintentarApi],
+    pruebas: [evidencia.reintentarApi, evidencia.reintentarSinConexion],
     enlace: { ruta: conEscenario(rutas.hoy(), 'error-region'), texto: 'Hoy con una región fallando' },
     queda: 'La prueba cubre reintentos en Buscar y Hoy. Falta comprobar «Deshacer», el borrado de conversaciones y la salida del Radar.',
   },

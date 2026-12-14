@@ -47,6 +47,8 @@ La integración continua corre lo mismo en cada push: [.github/workflows/ci.yml]
 
 ## App instalable (PWA)
 
+La [ficha técnica de la PWA](https://os-agentico-propuesta-weld.vercel.app/ficha-tecnica/#t-pwa) documenta la instalación, la caché, la seguridad y las pruebas.
+
 El aviso de instalación (`AvisoInstalar.astro`) aparece sobre la barra móvil a partir de los 4 segundos
 al montarlo en el marco de la demo. En Chrome, toca **Instalar** cuando aparezca el botón. En Safari para
 iPhone o iPad, toca **Compartir** y luego **Agregar a inicio**. Si cierras el aviso, reaparece como mínimo

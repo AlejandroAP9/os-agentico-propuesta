@@ -21,6 +21,7 @@
 - [Cómo llevarlo al OS real](https://github.com/AlejandroAP9/os-agentico-propuesta/blob/main/prototipo/docs/integracion-os-real.md)
 - [Qué se verifica y cómo](https://github.com/AlejandroAP9/os-agentico-propuesta/blob/main/prototipo/docs/verificacion.md)
 - [Ficha técnica: causas probables, API de destino y plan de migración](https://os-agentico-propuesta-weld.vercel.app/ficha-tecnica/)
+- [App instalable (PWA) en la ficha técnica](https://os-agentico-propuesta-weld.vercel.app/ficha-tecnica/#t-pwa)
 
 ## Demo
 - La demo se puede instalar desde Menú en el celular y abrir sin conexión en Hoy o en las pantallas que el service worker ya guardó.
