@@ -64,6 +64,12 @@ export interface Yo extends Miembro {
   correo: string;
   plan: 'mensual' | 'anual';
   puntosParaSiguienteNivel: number;
+  racha: {
+    actual: number;
+    mejor: number;
+    /** Los seis días anteriores a hoy, del más antiguo al más reciente. */
+    ultimosDias: boolean[];
+  };
   /** Puesto en el ranking de 30 días aunque no estés en el top (P31). */
   puesto30d: number;
 }

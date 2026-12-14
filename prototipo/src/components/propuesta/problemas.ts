@@ -361,7 +361,7 @@ export const PROBLEMAS: Problema[] = [
   {
     id: 'P05', nombre: 'El perfil propio se encuentra por accidente', tema: 'A', gravedad: 'Media', clase: 'demostrado',
     cambio:
-      'Tu avatar, con el nombre accesible «Mi perfil», está arriba a la derecha en todas las pantallas. La corona del OS ya no se reemplaza por tu foto.',
+      'Tu avatar, con el nombre accesible «Mi perfil», está arriba a la derecha en todas las pantallas y lleva un anillo con tu avance de nivel. La corona del OS conserva su lugar en la cabecera. El botón con la llama y los días de racha abre el detalle de los últimos siete días y lo que falta para el próximo nivel.',
     prueba: 'En cualquier pantalla de la demo, toca el avatar de arriba a la derecha.',
     pruebas: [evidencia.avatarYMarca],
     enlace: { ruta: rutas.hoy(), texto: 'Hoy' },
@@ -952,7 +952,7 @@ export const ADOPTAR_PRIMERO = [
   {
     decision: 'Hoy y la continuidad del Roadmap',
     ids: ['P12', 'P16', 'P32'],
-    beneficio: 'Saber qué hacer al volver: la misión a medias, su paso exacto y un solo botón.',
+    beneficio: 'Hoy te saluda por tu nombre, «Hola, Camila» en la cuenta de muestra, y te muestra el paso exacto para retomar tu misión.',
     enlace: { ruta: rutas.hoy(), texto: 'Hoy' },
   },
 ] as const;

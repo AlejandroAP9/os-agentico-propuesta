@@ -10,23 +10,28 @@ import Chip from '../../../components/ui/Chip.astro';
 import Icono from '../../../components/ui/Icono.astro';
 import ProyeccionJefes from '../../../components/roadmap/ProyeccionJefes.astro';
 import { insigniasDelPlan } from '../../../components/comunidad/insignias';
-import { plan, yo } from '../../../data/catalogo';
+import { otraIdentidad, plan, yo } from '../../../data/catalogo';
 import { rutas } from '../../../domain/manifiesto';
 import { miles, puesto, puntos } from '../../../domain/formato';
+import { estadoInicial } from '../../../data/progreso-demo';
+import { marcador } from '../../../interactions/marcador';
+import { progresoMarco } from '../../../interactions/progreso-marco';
 
-// Nombres de nivel (los mismos de src/data/miembros.ts, que no los exporta).
-const NIVELES = ['Explorador', 'Iniciado', 'Aprendiz', 'Practicante', 'Especialista', 'Estratega', 'Mentor', 'Gran Maestro', 'Leyenda'];
-const siguiente = Math.min(yo.nivel + 1, 9);
-const meta = yo.puntos + yo.puntosParaSiguienteNivel;
-const avance = Math.round((yo.puntos / meta) * 100);
+const inicial = estadoInicial(yo.id);
+const progreso = progresoMarco(inicial);
+const { racha } = marcador(inicial);
 const insignias = insigniasDelPlan(plan);
 ---
 <Demo titulo="Mi perfil" destino={null}>
-  <div class="pf">
+  <div class="pf" id="perfil-demo">
   <header class="cab">
-    <Avatar nombre={yo.nombre} iniciales={yo.iniciales} tamano={80} nivel={yo.nivel} class="cab__avatar" />
+    {[yo, otraIdentidad].map((cuenta) => (
+      <span data-perfil-cuenta={cuenta.id} hidden={cuenta.id !== yo.id}>
+        <Avatar nombre={cuenta.nombre} iniciales={cuenta.iniciales} tamano={80} nivel={cuenta.nivel} class="cab__avatar" />
+      </span>
+    ))}
     <div class="cab__textos">
-      <h1 class="cab__nombre">{yo.nombre}</h1>
+      <h1 class="cab__nombre" data-progreso-nombre>{yo.nombre}</h1>
       <p class="cab__usuario">{yo.usuario}, {yo.ciudad}</p>
       <p class="cab__rol">{yo.rol}</p>
     </div>
@@ -36,18 +41,20 @@ const insignias = insigniasDelPlan(plan);
   </header>
 
   <section class="nivel" aria-labelledby="nivel-titulo">
-    <h2 id="nivel-titulo" class="nivel__titulo"><span class="nivel__juego">Nivel {yo.nivel}</span> {yo.nombreNivel}</h2>
-    <p class="nivel__puntos">{puntos(yo.puntos)}</p>
-    <div class="nivel__barra" role="progressbar" aria-label={`Avance hacia el nivel ${siguiente}`} aria-valuemin="0"
-      aria-valuemax={meta} aria-valuenow={yo.puntos} aria-valuetext={`${miles(yo.puntos)} de ${miles(meta)} pts`}>
-      <span style={`width:${avance}%`}></span>
+    <h2 id="nivel-titulo" class="nivel__titulo"><span class="nivel__juego">Nivel {progreso.miembro.nivel}</span> <span class="nivel__nombre">{progreso.miembro.nombreNivel}</span></h2>
+    <p class="nivel__puntos">{puntos(progreso.puntosActuales)}</p>
+    <div class="nivel__barra" role="progressbar" aria-label={`Avance hacia el nivel ${progreso.siguiente}`} aria-valuemin="0"
+      aria-valuemax={progreso.puntosMeta} aria-valuenow={progreso.puntosActuales} aria-valuetext={`${miles(progreso.puntosActuales)} de ${miles(progreso.puntosMeta)} pts`}>
+      <span style={`width:${progreso.porcentaje}%`}></span>
     </div>
-    <p class="nivel__meta">Faltan {puntos(yo.puntosParaSiguienteNivel)} para el nivel {siguiente}, {NIVELES[siguiente - 1]}.</p>
+    <p class="nivel__meta">{progreso.meta}</p>
   </section>
 
   <dl class="datos">
-    <div class="dato"><dt>Puesto en el Ranking, últimos 30 días</dt><dd><a href={rutas.ranking('30d')}>{puesto(yo.puesto30d)}</a></dd></div>
-    <div class="dato"><dt>Plan</dt><dd>{yo.plan === 'anual' ? 'Anual' : 'Mensual'}</dd></div>
+    <div class="dato"><dt>Ranking, 30 días</dt><dd><a href={rutas.ranking('30d')} data-perfil-puesto>{puesto(yo.puesto30d)}</a></dd></div>
+    <div class="dato"><dt>Plan</dt><dd data-perfil-plan>{yo.plan === 'anual' ? 'Anual' : 'Mensual'}</dd></div>
+    <div class="dato"><dt>Racha actual</dt><dd data-perfil-racha>{racha.dias} días</dd></div>
+    <div class="dato"><dt>Mejor racha</dt><dd data-perfil-mejor>{racha.mejor} días</dd></div>
   </dl>
 
   <section class="bloque" id="insignias" aria-labelledby="insignias-titulo">
@@ -71,10 +78,14 @@ const insignias = insigniasDelPlan(plan);
 
   <section class="bloque" aria-labelledby="ficha-titulo">
     <h2 id="ficha-titulo" class="bloque__titulo">Tu ficha en el Radar</h2>
-    <p class="etq">Ofreces</p>
-    <ul class="chips">{yo.ofrece.map((o) => <li><Chip>{o}</Chip></li>)}</ul>
-    <p class="etq">Buscas</p>
-    <ul class="chips">{yo.busca.map((o) => <li><Chip>{o}</Chip></li>)}</ul>
+    {[yo, otraIdentidad].map((cuenta) => (
+      <div data-perfil-cuenta={cuenta.id} hidden={cuenta.id !== yo.id}>
+        <p class="etq">Ofreces</p>
+        <ul class="chips">{cuenta.ofrece.map((o) => <li><Chip>{o}</Chip></li>)}</ul>
+        <p class="etq">Buscas</p>
+        <ul class="chips">{cuenta.busca.map((o) => <li><Chip>{o}</Chip></li>)}</ul>
+      </div>
+    ))}
   </section>
 
   <nav class="mas" aria-label="Tu cuenta">
@@ -84,6 +95,56 @@ const insignias = insigniasDelPlan(plan);
   </div>
   <ProyeccionJefes />
 </Demo>
+<script>
+  import { suscribirEstado } from '../../../interactions/estado-demo';
+  import { marcador } from '../../../interactions/marcador';
+  import { progresoMarco } from '../../../interactions/progreso-marco';
+  import { miles, puesto, puntos } from '../../../domain/formato';
+
+  const perfil = document.querySelector('#perfil-demo');
+  if (perfil) {
+    const usuario = perfil.querySelector('.cab__usuario');
+    const rol = perfil.querySelector('.cab__rol');
+    const titulo = perfil.querySelector('.nivel__juego');
+    const nombreNivel = perfil.querySelector('.nivel__nombre');
+    const total = perfil.querySelector('.nivel__puntos');
+    const meta = perfil.querySelector('.nivel__meta');
+    const progreso = perfil.querySelector('.nivel__barra');
+    const barra = perfil.querySelector<HTMLElement>('.nivel__barra span');
+    const puestoRanking = perfil.querySelector('[data-perfil-puesto]');
+    const plan = perfil.querySelector('[data-perfil-plan]');
+    const rachaActual = perfil.querySelector('[data-perfil-racha]');
+    const mejorRacha = perfil.querySelector('[data-perfil-mejor]');
+    const cuentas = perfil.querySelectorAll<HTMLElement>('[data-perfil-cuenta]');
+
+    suscribirEstado((estado) => {
+      const { miembro, puntosActuales, puntosMeta } = progresoMarco(estado);
+      const { alcanzado, siguiente, nivel, nombreNivel: nombre, porcentaje, textoMeta, racha } = marcador(estado);
+      const nivelVisible = alcanzado ? siguiente : nivel;
+      const puntosEnBarra = Math.min(puntosActuales, puntosMeta);
+      if (usuario) usuario.textContent = `${miembro.usuario}, ${miembro.ciudad}`;
+      if (rol) rol.textContent = miembro.rol ?? '';
+      if (titulo) titulo.textContent = `Nivel ${nivelVisible}`;
+      if (nombreNivel) nombreNivel.textContent = alcanzado ? '' : nombre;
+      if (total) total.textContent = puntos(puntosActuales);
+      if (meta) meta.textContent = textoMeta;
+      if (barra) barra.style.width = `${porcentaje}%`;
+      progreso?.setAttribute('aria-label', `Avance hacia el nivel ${siguiente}`);
+      progreso?.setAttribute('aria-valuemax', String(puntosMeta));
+      progreso?.setAttribute('aria-valuenow', String(puntosEnBarra));
+      progreso?.setAttribute('aria-valuetext', `${miles(puntosEnBarra)} de ${miles(puntosMeta)} pts`);
+      if (puestoRanking) puestoRanking.textContent = puesto(miembro.puesto30d);
+      if (plan) plan.textContent = miembro.plan === 'anual' ? 'Anual' : 'Mensual';
+      if (rachaActual) rachaActual.textContent = racha.dias === 1 ? '1 día' : `${racha.dias} días`;
+      if (mejorRacha) mejorRacha.textContent = `${racha.mejor} días`;
+      for (const cuenta of cuentas) cuenta.hidden = cuenta.dataset['perfilCuenta'] !== miembro.id;
+      const avatar = perfil.querySelector('.cab__avatar:not([hidden] .cab__avatar)');
+      const insigniaNivel = avatar?.querySelector('.avatar__nivel');
+      if (insigniaNivel) insigniaNivel.textContent = String(nivelVisible);
+      avatar?.setAttribute('aria-label', `${miembro.nombre}, nivel ${nivelVisible}`);
+    });
+  }
+</script>
 <style>
   /* Cabecera de perfil con presencia: tarjeta con luz dorada y el avatar grande con anillo. */
   .cab {
@@ -147,13 +208,15 @@ const insignias = insigniasDelPlan(plan);
   @media (min-width: 1100px) {
     .pf {
       display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-      grid-template-areas: 'cab insignias' 'nivel ficha' 'datos ficha' 'mas ficha';
+      grid-template-areas: 'cab insignias' 'nivel insignias' 'datos ficha' 'mas ficha';
       grid-template-rows: auto auto auto 1fr; gap: var(--e-5) var(--e-8); align-items: start;
     }
     .pf > * { margin: 0 !important; min-width: 0; }
     .cab { grid-area: cab; }
     .nivel { grid-area: nivel; }
-    .datos { grid-area: datos; }
+    .datos { grid-area: datos; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--e-3); }
+    .dato { padding: var(--e-3); }
+    .dato dd { font-size: var(--texto-xl); }
     #insignias { grid-area: insignias; }
     .pf > .bloque:not(#insignias) { grid-area: ficha; }
     .mas { grid-area: mas; }

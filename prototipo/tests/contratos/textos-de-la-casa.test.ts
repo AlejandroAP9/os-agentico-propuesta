@@ -102,8 +102,9 @@ test('P18 concilia los nombres del glosario, menú y títulos de la demo', () =>
 
   for (const [clave, ruta] of Object.entries(estaticas)) {
     const nombre = nombreDe(clave)!;
-    // El h1 del plan y del perfil identifica el registro, la pestaña identifica la sección.
-    if (clave === 'roadmap') comprobar(ruta, '`' + nombre + ', semana ${n}`', 'plan.titulo');
+    // Hoy saluda por el nombre. El plan y el perfil identifican el registro.
+    if (clave === 'hoy') comprobar(ruta, nombre, '`Hola, ${nombre}`');
+    else if (clave === 'roadmap') comprobar(ruta, '`' + nombre + ', semana ${n}`', 'plan.titulo');
     else if (clave === 'perfil') comprobar(ruta, nombre, 'yo.nombre');
     else comprobar(ruta, nombre, nombre);
   }

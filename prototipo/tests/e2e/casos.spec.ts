@@ -159,7 +159,7 @@ test('La entrada nombra el OS, explica para qué sirve y entra con la cuenta de 
   await page.goto(rutas.ingresar());
   await pulsar(page.locator('[data-action="entrar-demo"]').first());
   await expect(page).toHaveURL(new RegExp(`${rutas.hoy()}`));
-  await expect(page.getByRole('heading', { level: 1, name: 'Hoy' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: /^Hola, / })).toBeVisible();
 });
 
 test('Después de cerrar sesión, otra pestaña y Atrás llevan a la entrada', async ({ page, context }) => {
@@ -234,6 +234,6 @@ test('El aviso del Wrapped se cierra y no vuelve al navegar', async ({ page }) =
   await expect(aviso).toBeHidden();
   await page.goto(rutas.buscar());
   await page.goto(`${rutas.hoy()}?escenario=antes-del-vivo`);
-  await expect(page.getByRole('heading', { level: 1, name: 'Hoy' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: /^Hola, / })).toBeVisible();
   await expect(aviso).toBeHidden();
 });

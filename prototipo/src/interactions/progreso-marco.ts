@@ -9,14 +9,17 @@ export function progresoMarco(estado: EstadoDemo) {
   const miembro = estado.miembroId === otraIdentidad.id ? otraIdentidad : yo;
   const inicial = totales(plan, estadoInicial(miembro.id)).xpTotal;
   const ganados = Math.max(0, totales(plan, estado).xpTotal - inicial);
-  const meta = miembro.puntos + miembro.puntosParaSiguienteNivel;
+  const puntosMeta = miembro.puntos + miembro.puntosParaSiguienteNivel;
   const faltan = Math.max(0, miembro.puntosParaSiguienteNivel - ganados);
   const siguiente = miembro.nivel + 1;
+  const alcanzado = faltan === 0;
   return {
-    miembro,
-    nivel: faltan ? `Nivel ${miembro.nivel}, ${miembro.nombreNivel}` : `Nivel ${siguiente}`,
-    meta: faltan ? `Faltan ${puntos(faltan)} para el nivel ${siguiente}` : `Alcanzaste el nivel ${siguiente}`,
-    porcentaje: (meta - faltan) / meta * 100,
+    miembro, faltan, siguiente, alcanzado,
+    puntosActuales: miembro.puntos + ganados,
+    puntosMeta,
+    nivel: alcanzado ? `Nivel ${siguiente}` : `Nivel ${miembro.nivel}, ${miembro.nombreNivel}`,
+    meta: alcanzado ? `Alcanzaste el nivel ${siguiente}` : `Faltan ${puntos(faltan)} para el nivel ${siguiente}`,
+    porcentaje: (puntosMeta - faltan) / puntosMeta * 100,
   };
 }
 

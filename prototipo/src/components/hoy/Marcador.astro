@@ -1,0 +1,134 @@
+---
+/**
+ * El detalle del marcador, dentro del globo que abre la llama de la cabecera: tu racha (días seguidos con actividad) y lo que falta para el próximo nivel.
+ * Lo pinta el servidor con el estado inicial de la identidad principal y lo actualiza montarMarcador:
+ * cambia al cambiar de identidad y al avanzar un paso, sin recargar.
+ * La racha no culpa: si hoy todavía no sumas, dice cuánto la lleva un paso, nunca que la vas a perder.
+ */
+import Icono from '../ui/Icono.astro';
+import { yo } from '../../data/miembros';
+import { estadoInicial } from '../../data/progreso-demo';
+import { marcador } from '../../interactions/marcador';
+import { rutas } from '../../domain/manifiesto';
+
+const m = marcador(estadoInicial(yo.id));
+---
+<section class="marcador" data-marcador-raiz data-hoy-suma={String(m.racha.hoySuma)} aria-label="Tu racha y tu nivel">
+  <div class="marcador__racha">
+    <span class="marcador__llama" aria-hidden="true"><Icono nombre="racha" /></span>
+    <div class="marcador__datos">
+      <p class="marcador__cifra"><span class="cifra" data-marcador="racha-dias">{m.racha.dias}</span> <span class="marcador__unidad" data-marcador="racha-unidad">{m.racha.unidad}</span></p>
+      <p class="marcador__texto" data-marcador="racha-texto">{m.textoRacha}</p>
+    </div>
+    <ol class="marcador__dias" data-marcador-dias aria-label={`Últimos siete días. ${m.racha.dias7.filter((d) => d.activo).length} con actividad.`}>
+      {m.racha.dias7.map((d) => (
+        <li data-marcador-dia data-activo={String(d.activo)} data-hoy={d.hoy ? 'true' : undefined}>
+          <span class="marcador__punto" aria-hidden="true"></span>
+          <span class="marcador__letra" aria-hidden="true">{d.etiqueta}</span>
+        </li>
+      ))}
+    </ol>
+  </div>
+  <div class="marcador__nivel">
+    <p class="marcador__titulo-nivel" data-marcador="nivel">{m.textoNivel}</p>
+    <div class="marcador__barra" data-marcador="progreso" role="progressbar" aria-label="Avance al próximo nivel"
+      aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(m.porcentaje)}>
+      <span data-marcador="barra" style={`width:${m.porcentaje}%`}></span>
+    </div>
+    <p class="marcador__texto" data-marcador="meta">{m.textoMeta}</p>
+  </div>
+  <p class="marcador__pie">
+    <span data-marcador="racha-mejor">Mejor racha: {m.racha.mejor} días</span>
+    <a href={rutas.perfil()}>Ver mi perfil</a>
+  </p>
+</section>
+
+<style>
+  .marcador {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--e-2);
+    gap: var(--e-3);
+    padding: var(--e-4);
+    border: 1px solid transparent;
+    border-radius: var(--r-tarjeta);
+    background: var(--cristal-tarjeta);
+    box-shadow: var(--cristal-luz), var(--cristal-sombra);
+  }
+  .marcador__racha {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: var(--e-3);
+  }
+  .marcador__llama {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    color: var(--oro);
+    background: var(--oro-suave);
+    box-shadow: inset 0 0 0 1px var(--oro-borde);
+  }
+  .marcador__llama :global(svg) { width: 20px; height: 20px; }
+  [data-hoy-suma='false'] .marcador__llama { color: var(--texto-1); box-shadow: inset 0 0 0 1px var(--linea-fuerte); background: none; }
+  .marcador__datos { display: grid; gap: 2px; min-width: 0; }
+  .marcador__cifra { display: flex; align-items: baseline; gap: var(--e-2); line-height: 1; }
+  .marcador__cifra .cifra {
+    font: 300 1.5rem/1 var(--fuente-titulo);
+    letter-spacing: -0.02em;
+    background: var(--oro-texto);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .marcador__unidad { font-size: var(--texto-sm); color: var(--texto-0); font-weight: 500; }
+  .marcador__texto { font-size: var(--texto-xs); color: var(--texto-1); line-height: 1.35; }
+  .marcador__dias {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: var(--e-1);
+    margin-top: var(--e-3);
+  }
+  .marcador__dias li { display: grid; justify-items: center; gap: 4px; }
+  .marcador__punto { width: 12px; height: 12px; border-radius: 50%; background: var(--superficie-3); }
+  [data-activo='true'] .marcador__punto { background: var(--oro); box-shadow: 0 0 8px -1px var(--oro-borde); }
+  [data-hoy='true'][data-activo='false'] .marcador__punto { background: none; box-shadow: inset 0 0 0 1.5px var(--oro-borde); }
+  .marcador__letra { font-size: 0.68rem; color: var(--texto-2); line-height: 1; }
+  [data-hoy='true'] .marcador__letra { color: var(--texto-0); font-weight: 600; }
+  .marcador__nivel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 6px;
+    padding-top: var(--e-2);
+    border-top: 1px solid var(--linea);
+  }
+  .marcador__pie {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--e-3);
+    padding-top: var(--e-3);
+    border-top: 1px solid var(--linea);
+    font-size: var(--texto-xs);
+    color: var(--texto-2);
+  }
+  .marcador__pie a { color: var(--verde-texto); font-weight: 500; }
+  .marcador__titulo-nivel { font-size: var(--texto-sm); font-weight: 600; color: var(--texto-0); }
+  .marcador__barra { height: 5px; border-radius: 3px; background: var(--superficie-3); overflow: hidden; }
+  .marcador__barra span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--verde), var(--verde-texto));
+    transition: width var(--dur-lenta) ease;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .marcador__barra span { transition: none; }
+  }
+</style>

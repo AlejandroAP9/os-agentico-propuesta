@@ -19,7 +19,7 @@ interface Principio {
 export const PRINCIPIOS = [
   {
     titulo: 'La pantalla abre con lo que viniste a hacer',
-    porQue: 'En las capturas auditadas, los avisos y otros bloques aparecían antes de la tarea. Buscar abre con el campo y Hoy pone arriba la sesión cuando está en vivo. Así puedes actuar apenas llegas.',
+    porQue: 'En las capturas auditadas, los avisos y otros bloques aparecían antes de la tarea. Buscar abre con el campo. Hoy te saluda por tu nombre, «Hola, Camila» en la cuenta de muestra, y pone arriba la sesión cuando está en vivo.',
     fuente: { texto: 'Hallmark, hallazgo M16 y regla 10' },
     demo: { texto: 'Abre Hoy con la sesión en vivo', ruta: conEscenario(rutas.hoy(), 'en-vivo') },
     casos: ['P09', 'N16'],

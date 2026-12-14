@@ -58,7 +58,7 @@ test('el menú da acceso al diálogo de sesión y Esc devuelve el foco', async (
   if (isMobile) {
     const barra = page.getByRole('navigation', { name: 'Destinos principales' });
     await activar(page, barra.getByRole('link', { name: 'Hoy', exact: true }));
-    await expect(principal.getByRole('heading', { name: 'Hoy', exact: true })).toBeVisible();
+    await expect(principal.getByRole('heading', { level: 1, name: /^Hola, / })).toBeVisible();
   }
 });
 
@@ -120,7 +120,7 @@ test('si la API está bloqueada, Buscar y Hoy ofrecen reintentar sin errores no 
   for (const vista of [
     { ruta: rutas.buscar({ q: 'primera reunión' }), titulo: 'Buscar', api: '/api/contenidos/', region: 'resultados',
       recuperado: 'Cómo conseguir tu primera reunión sin parecer vendedor' },
-    { ruta: rutas.hoy(), titulo: 'Hoy', api: '/api/yo/hallazgo/', region: 'hallazgo', recuperado: 'Abrir fuente' },
+    { ruta: rutas.hoy(), titulo: 'Hola, Camila', api: '/api/yo/hallazgo/', region: 'hallazgo', recuperado: 'Abrir fuente' },
   ]) {
     bloqueada = true;
     peticiones.length = 0;

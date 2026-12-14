@@ -94,6 +94,10 @@ const vivo = enVivoCon(sesiones, 'normal')[0];
     color: var(--texto-1);
     max-width: var(--medida);
   }
+  /* Celular: el horario y el anfitrión caben en dos líneas; el resto está en la ficha de la sesión. */
+  @media (max-width: 759px) {
+    .vivo__detalle { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+  }
   .vivo :global(.vivo__entrar) {
     min-width: 10rem;
   }

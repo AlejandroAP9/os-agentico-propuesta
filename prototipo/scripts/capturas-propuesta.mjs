@@ -71,6 +71,7 @@ const posiciones = {
     { n: 4, selector: 'a.franja', lado: 'izquierda' },
     { n: 5, selector: '.cabecera .probar:not([hidden])' },
     { n: 6, selector: '.marca--cabecera', lado: 'izquierda' },
+    { n: 7, selector: '.cabecera__racha' },
   ]),
   escritorio: await medir(esc1, '/demo/buscar/', [
     { n: 1, selector: 'aside.lateral nav', lado: 'izquierda' },
@@ -79,6 +80,7 @@ const posiciones = {
     { n: 4, selector: 'a.franja', lado: 'izquierda' },
     { n: 5, selector: '.cabecera .probar:not([hidden])' },
     { n: 6, selector: 'aside.lateral .tuyo', lado: 'izquierda' },
+    { n: 7, selector: '.cabecera__racha' },
   ]),
 };
 fs.writeFileSync(`${CAP}anotaciones-navegacion.json`, JSON.stringify(posiciones, null, 2) + '\n');

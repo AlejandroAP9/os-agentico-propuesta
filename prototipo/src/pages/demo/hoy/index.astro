@@ -14,15 +14,20 @@ import BloqueMision from '../../../components/hoy/BloqueMision.astro';
 import PrimerosPasos from '../../../components/hoy/PrimerosPasos.astro';
 import BloqueAgenda from '../../../components/hoy/BloqueAgenda.astro';
 import BloqueHallazgo from '../../../components/hoy/BloqueHallazgo.astro';
+import { yo } from '../../../data/miembros';
 import { AHORA_DEMO, ZONA } from '../../../domain/manifiesto';
 
 const dia = new Intl.DateTimeFormat('es-CL', { timeZone: ZONA, weekday: 'long', day: 'numeric', month: 'long' })
   .format(new Date(AHORA_DEMO))
   .replace(',', '');
 const fecha = dia.charAt(0).toUpperCase() + dia.slice(1);
+const nombre = yo.nombre.split(' ')[0];
 ---
 <Demo titulo="Hoy" destino="hoy" sinFranjaEnVivo descripcion="Tu actividad, tus sesiones y lo que encontró BenjaBot.">
-  <Encabezado titulo="Hoy" descripcion={fecha} />
+  <Encabezado titulo={`Hola, ${nombre}`}>
+    <Fragment slot="titulo">Hola, <span class="hoy__nombre" data-marcador="nombre">{nombre}</span></Fragment>
+    <Fragment slot="descripcion"><span class="hoy__fecha">{fecha}</span></Fragment>
+  </Encabezado>
 
   <div class="hoy">
     <div class="hoy__ancho si-sesion-en-vivo"><BloqueEnVivo /></div>
@@ -52,7 +57,7 @@ const fecha = dia.charAt(0).toUpperCase() + dia.slice(1);
     .hoy {
       grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
       grid-auto-flow: row dense;
-      gap: var(--e-5);
+      gap: var(--e-4);
     }
     .hoy__ancho {
       grid-column: 1 / -1;
@@ -65,8 +70,15 @@ const fecha = dia.charAt(0).toUpperCase() + dia.slice(1);
       grid-column: 2;
     }
   }
-  /* Compu: la fecha va junto al título para que el día entero quepa en una pantalla. */
-  @media (min-width: 1100px) {
-    :global(main:has(.hoy) .encabezado__textos) { display: flex; align-items: baseline; gap: var(--e-4); }
+  /* El nombre en el dorado champaña de la marca, como el acento del título de la portada. */
+  :global(.hoy__nombre) {
+    background: var(--oro-texto);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  /* En compu la fecha vive en la cabecera, a la izquierda; aquí sólo se ve en el celular. */
+  @media (min-width: 900px) {
+    :global(main:has(.hoy) .encabezado__descripcion) { display: none; }
   }
 </style>

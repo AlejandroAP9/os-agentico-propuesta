@@ -31,6 +31,10 @@ y «Mi perfil», la franja «En vivo» durante la sesión y el enlace «Saltar a
 `<main id="contenido">`. Desde 900 px, el menú lateral usa `GRUPOS_MENU`. Por debajo de ese ancho, la barra
 inferior usa `DESTINOS_PRINCIPALES` y respeta el área segura del dispositivo.
 
+Hoy usa el nombre de la cuenta activa en su título, «Hola, Camila» en la cuenta de muestra. La cabecera de
+todas las pantallas de la demo incluye un botón con la llama y los días de racha. El botón abre el detalle
+de los últimos siete días y lo que falta para el próximo nivel. El anillo del avatar muestra el avance de nivel.
+
 En compu, cada pantalla de la demo cabe entera en una sola vista sin desplazar la página. Lo verifica `tests/e2e/una-pantalla.spec.ts`.
 
 ## Componentes de interfaz

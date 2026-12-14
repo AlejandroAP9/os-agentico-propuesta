@@ -5,8 +5,10 @@ const { titulo, descripcion } = Astro.props;
 ---
 <header class="encabezado">
   <div class="encabezado__textos">
-    <h1 class="encabezado__titulo">{titulo}</h1>
-    {descripcion && <p class="encabezado__descripcion">{descripcion}</p>}
+    <h1 class="encabezado__titulo">{Astro.slots.has('titulo') ? <slot name="titulo" /> : titulo}</h1>
+    {Astro.slots.has('descripcion')
+      ? <p class="encabezado__descripcion"><slot name="descripcion" /></p>
+      : descripcion && <p class="encabezado__descripcion">{descripcion}</p>}
   </div>
   {Astro.slots.has('acciones') && <div class="encabezado__acciones"><slot name="acciones" /></div>}
 </header>

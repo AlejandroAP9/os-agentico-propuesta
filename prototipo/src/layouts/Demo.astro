@@ -11,8 +11,10 @@ import Icono from '../components/ui/Icono.astro';
 import Avatar from '../components/ui/Avatar.astro';
 import type { NombreIcono } from '../components/ui/iconos';
 import { SCRIPT_ESCENARIO } from '../domain/escenario';
-import { DESTINOS_PRINCIPALES, GRUPOS_MENU, rutas } from '../domain/manifiesto';
+import { AHORA_DEMO, DESTINOS_PRINCIPALES, GRUPOS_MENU, ZONA, rutas } from '../domain/manifiesto';
 import Probar from '../components/demo/Probar.astro';
+import Marcador from '../components/hoy/Marcador.astro';
+import { marcador, resumenMarcador } from '../interactions/marcador';
 import { otraIdentidad, sesiones, yo } from '../data/catalogo';
 import { hora } from '../domain/formato';
 import { ahoraDemo, momentoSesion } from '../domain/reloj';
@@ -51,6 +53,11 @@ const comunidadActiva = !coincidencia && destino === 'comunidad';
 const actual = (r: string) => (sinConsulta(r) === activoLateral ? 'page' : undefined);
 
 const progreso = progresoMarco(estadoInicial(yo.id));
+const marcadorInicial = marcador(estadoInicial(yo.id));
+const diaHoy = new Intl.DateTimeFormat('es-CL', { timeZone: ZONA, weekday: 'long', day: 'numeric', month: 'long' })
+  .format(new Date(AHORA_DEMO)).replace(',', '');
+const fechaHoy = diaHoy.charAt(0).toUpperCase() + diaHoy.slice(1);
+const resumenInicial = resumenMarcador(marcadorInicial);
 ---
 <!doctype html>
 <html lang="es-CL">
@@ -133,6 +140,7 @@ const progreso = progresoMarco(estadoInicial(yo.id));
                 <span class="marca__nombre">OS Agéntico</span>
               </a>
             )}
+            {!volver && <p class="cabecera__fecha"><time datetime={AHORA_DEMO.slice(0, 10)}>{fechaHoy}</time></p>}
           </div>
           <div class="cabecera__fin">
             <a class="cabecera__sesiones" href={rutas.sesiones()} aria-current={ruta.startsWith(sinConsulta(rutas.sesiones())) ? 'page' : undefined}>
@@ -146,7 +154,13 @@ const progreso = progresoMarco(estadoInicial(yo.id));
               )}
             </a>
             <Probar />
-            <a class="cabecera__perfil" href={rutas.perfil()} aria-current={ruta.startsWith(sinConsulta(rutas.perfil())) ? 'page' : undefined}>
+            <button type="button" class="cabecera__racha" popovertarget="marcador-detalle" data-marcador-raiz
+              data-hoy-suma={String(marcadorInicial.racha.hoySuma)} data-marcador="resumen"
+              aria-label={resumenInicial} title={resumenInicial}>
+              <Icono nombre="racha" tamano={20} />
+              <span class="cifra" data-marcador="racha-dias">{marcadorInicial.racha.dias}</span>
+            </button>
+            <a class="cabecera__perfil" data-marcador="anillo" style={`--avance:${Math.round(marcadorInicial.porcentaje)}`} href={rutas.perfil()} aria-current={ruta.startsWith(sinConsulta(rutas.perfil())) ? 'page' : undefined}>
               <span class="solo-lectores">Mi perfil: </span>
               {identidades.map((miembro) => (
                 <span data-avatar-demo={miembro.id} hidden={miembro.id !== yo.id} aria-hidden="true">
@@ -156,6 +170,9 @@ const progreso = progresoMarco(estadoInicial(yo.id));
             </a>
           </div>
         </header>
+        <div id="marcador-detalle" class="marcador-globo" popover>
+          <Marcador />
+        </div>
 
         {!sinFranjaEnVivo && enVivo && (
           <a class="franja si-sesion-en-vivo" href={rutas.sesion(enVivo.id)}>
@@ -200,6 +217,8 @@ const progreso = progresoMarco(estadoInicial(yo.id));
       if (propias.length) marco?.remove();
       for (const el of propias.length ? propias : islas) montarSesion(el, adaptador);
       montarProgresoMarco(document);
+      import { montarMarcador } from '../interactions/marcador';
+      montarMarcador(document);
     </script>
   </body>
 </html>
@@ -335,6 +354,58 @@ const progreso = progresoMarco(estadoInicial(yo.id));
   .cabecera__perfil :global(.avatar) {
     --tam: 34px !important;
   }
+  /* El anillo del avatar es el avance al próximo nivel: verde lo ganado, gris lo que falta. */
+  .cabecera__perfil {
+    background:
+      radial-gradient(closest-side, var(--fondo) calc(100% - 3px), transparent calc(100% - 2.5px)),
+      conic-gradient(var(--verde) calc(var(--avance, 0) * 1%), var(--superficie-3) 0);
+  }
+  .cabecera__fecha { display: none; }
+  @media (min-width: 900px) {
+    .cabecera__fecha { display: block; color: var(--texto-1); font-size: var(--texto-sm); font-weight: 500; white-space: nowrap; }
+  }
+  .cabecera__racha {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: var(--tactil);
+    min-width: var(--tactil);
+    padding: 0 var(--e-2);
+    border: 0;
+    border-radius: var(--r-total);
+    background: transparent;
+    color: var(--texto-1);
+    font: 600 var(--texto-sm) / 1 var(--fuente-ui);
+    cursor: pointer;
+  }
+  .cabecera__racha .cifra { font-variant-numeric: tabular-nums; color: var(--texto-0); }
+  .cabecera__racha :global(svg) { color: var(--oro); }
+  .cabecera__racha[data-hoy-suma='true'] :global(svg) { filter: drop-shadow(0 0 6px var(--oro-borde)); }
+  .cabecera__racha[data-hoy-suma='true'] .cifra {
+    background: var(--oro-texto);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .cabecera__racha:hover { background: var(--superficie-2); color: var(--texto-0); }
+  .marcador-globo {
+    position: fixed;
+    inset: auto;
+    top: calc(var(--cabecera) + env(safe-area-inset-top) + var(--e-2));
+    right: var(--e-3);
+    width: min(21rem, calc(100vw - 2 * var(--e-3)));
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    overflow: visible;
+  }
+  .marcador-globo :global(.marcador) {
+    background: var(--superficie-1);
+    box-shadow: var(--cristal-luz), var(--cristal-sombra), var(--cristal-sombra);
+  }
+  .marcador-globo::backdrop { background: transparent; }
   .cabecera__perfil[aria-current='page'] :global(.avatar) {
     box-shadow: 0 0 0 2px var(--fondo), 0 0 0 3.5px var(--verde);
   }

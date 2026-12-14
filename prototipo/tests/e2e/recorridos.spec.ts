@@ -179,7 +179,7 @@ test('Hoy retoma el paso, permite vencer al jefe y muestra en Hoy la misión des
     await expect(enlace).toHaveAttribute('href', recompensa.ruta);
   }
   await pulsar(page.getByRole('navigation').getByRole('link', { name: 'Hoy', exact: true }));
-  await expect(principal.getByRole('heading', { level: 1, name: 'Hoy' })).toBeVisible();
+  await expect(principal.getByRole('heading', { level: 1, name: /^Hola, / })).toBeVisible();
   const nueva = jefe.recompensas.find((r) => r.tipo === 'mision')!;
   await expect(principal.getByRole('heading', { name: nueva.titulo, exact: true })).toBeVisible();
 });

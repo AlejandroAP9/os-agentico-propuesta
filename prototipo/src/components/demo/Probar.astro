@@ -11,10 +11,10 @@ const identidades = [
 ---
 <div data-isla="probar">
   <a class="probar" href="/evaluar/" data-action="evaluar">
-    <Icono nombre="ajustes" tamano={16} /> Probar
+    <Icono nombre="ajustes" tamano={16} /> <span class="probar__texto">Probar</span>
   </a>
   <button type="button" class="probar" data-action="abrir-probar" aria-haspopup="dialog" aria-controls="probar-estados" hidden>
-    <Icono nombre="ajustes" tamano={16} /> Probar
+    <Icono nombre="ajustes" tamano={16} /> <span class="probar__texto">Probar</span>
   </button>
 
   <Dialogo id="probar-estados" titulo="Probar estados" role="dialog" aria-modal="true">
@@ -48,6 +48,12 @@ const identidades = [
 </script>
 
 <style>
+  /* Celular angosto: sólo el ícono, para que quepan la llama y el anillo de nivel. El nombre sigue para lectores. */
+  @media (max-width: 599px) {
+    .probar__texto {
+      position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+    }
+  }
   .probar,
   .probar__cerrar,
   .probar__opcion,

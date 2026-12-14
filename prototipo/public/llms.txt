@@ -24,6 +24,7 @@
 
 ## Demo
 - En compu, cada pantalla de la demo cabe entera en una sola vista sin desplazar la página. Lo verifica `una-pantalla.spec.ts`.
-- [Hoy](https://os-agentico-propuesta-weld.vercel.app/demo/hoy/): portada del día, con la sesión en vivo, la misión a medias y lo que encontró BenjaBot
+- [Hoy](https://os-agentico-propuesta-weld.vercel.app/demo/hoy/) saluda por tu nombre con «Hola, Camila» en la cuenta de muestra y reúne la sesión en vivo, la misión a medias y lo que encontró BenjaBot.
+- En la cabecera de todas las pantallas de la demo, el botón con la llama y los días de racha abre el detalle de los últimos siete días y lo que falta para el próximo nivel. El anillo del avatar muestra el avance de nivel.
 - [Cómo evaluar](https://os-agentico-propuesta-weld.vercel.app/evaluar/): tres recorridos paso a paso y enlaces para forzar cada estado (en vivo, IA lenta, errores, cuenta nueva)
 - [Sistema de diseño](https://os-agentico-propuesta-weld.vercel.app/sistema/): Outfit Variable en pesos 250 y 300 para títulos, acentos dorados en redonda y Manrope Variable para la interfaz

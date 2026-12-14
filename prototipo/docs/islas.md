@@ -64,6 +64,20 @@ En Hoy, los enlaces de la sesión y la misión se identifican con `data-action="
 `data-action="continuar-mision"`. El enlace de la misión incluye el ancla del paso. La ficha de sesión
 identifica el horario con `data-region="horario"` y el acceso con `data-action="acceso-demo"`.
 
+### Saludo, racha y nivel
+
+El título de Hoy usa `data-marcador="nombre"` para saludar a la cuenta activa, con «Hola, Camila» en
+la cuenta de muestra. La cabecera de todas las pantallas de la demo ofrece un botón con la llama y los
+días de racha que abre el detalle de los últimos siete días y lo que falta para el próximo nivel.
+El avatar muestra el avance de nivel con un anillo.
+
+`marcador(estado)` proyecta los datos iniciales y `resumenMarcador(m)` compone el texto de racha, nivel
+y meta para el renderizado del servidor. `montarMarcador(raiz)` se suscribe al estado y actualiza todas
+las copias de cada `data-marcador`. Cada `data-marcador="anillo"` recibe `--avance` como entero de 0 a
+100 sin `%`, y cada `data-marcador="resumen"` recibe el mismo texto en `aria-label` y `title`.
+Cada `data-marcador-raiz` recibe `data-hoy-suma`. Los elementos `data-marcador-dia` se actualizan por
+índice dentro de su contenedor `data-marcador-dias` más cercano.
+
 ### Progreso y XP
 
 ```ts

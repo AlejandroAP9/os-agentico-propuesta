@@ -11,6 +11,7 @@ export const yo: Yo = {
   nivel: 6, nombreNivel: nombresNivel[6], puntos: 4870, ciudad: 'Valparaíso', rol: 'Consultora de automatización',
   ofrece: ['n8n', 'Automatización de ventas'], busca: ['Primeros clientes', 'Copy para LinkedIn'], insignias: [],
   correo: 'camila@ejemplo.cl', plan: 'mensual', puntosParaSiguienteNivel: 630, puesto30d: 214,
+  racha: { actual: 6, mejor: 14, ultimosDias: [true, true, true, true, true, true] },
 };
 
 export const otraIdentidad: Yo = {
@@ -18,6 +19,7 @@ export const otraIdentidad: Yo = {
   nombreNivel: nombresNivel[3], puntos: 860, ciudad: 'Talca', rol: 'Analista de operaciones',
   ofrece: ['Planillas', 'Documentación'], busca: ['Agentes de voz', 'n8n'], insignias: [],
   correo: 'tomas@ejemplo.cl', plan: 'mensual', puntosParaSiguienteNivel: 140, puesto30d: 434,
+  racha: { actual: 0, mejor: 3, ultimosDias: [false, true, true, true, false, false] },
 };
 
 const destacado: Miembro = {

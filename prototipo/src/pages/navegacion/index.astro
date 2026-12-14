@@ -18,6 +18,7 @@ const textosCelular: Record<number, string> = {
   4: 'Sesión en vivo: una franja bajo la cabecera, en cualquier sección, con «Entrar».',
   5: 'Probar: el panel para quien evalúa la demo (estados, identidad, reiniciar). No es parte del OS real.',
   6: 'La corona vuelve a Hoy desde cualquier pantalla.',
+  7: 'Tu racha: la llama y los días seguidos. Al tocarla se abren los últimos siete días y lo que falta para el próximo nivel; el anillo del avatar es ese avance.',
 };
 const textosEscritorio: Record<number, string> = {
   1: 'Menú lateral: los destinos y, debajo, Comunidad y lo tuyo, agrupados y siempre visibles.',
@@ -26,6 +27,7 @@ const textosEscritorio: Record<number, string> = {
   4: 'Sesión en vivo: la misma franja, sobre el contenido.',
   5: 'Probar: el panel para quien evalúa la demo. No es parte del OS real.',
   6: 'Tu nivel, siempre a la vista al pie del menú: abre Mi perfil.',
+  7: 'Tu racha: la llama y los días seguidos. Al tocarla se abren los últimos siete días y lo que falta para el próximo nivel; el anillo del avatar es ese avance.',
 };
 const conTexto = (marcas: { n: number; x: number; y: number }[], textos: Record<number, string>) =>
   marcas.map((m) => ({ ...m, texto: textos[m.n] ?? '' }));

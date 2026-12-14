@@ -8,6 +8,8 @@ Propuesta para los Juegos Imperiales (Imperio Agéntico, diciembre de 2026): red
 - **Demo:** https://os-agentico-propuesta-weld.vercel.app/demo/hoy/
 - **Código:** [`prototipo/`](prototipo/). Empieza por [prototipo/README.md](prototipo/README.md).
 
+Hoy te saluda por tu nombre, con «Hola, Camila» en la cuenta de muestra. En la cabecera de todas las pantallas de la demo, el botón con la llama y los días de racha abre el detalle de los últimos siete días y lo que falta para el próximo nivel. El anillo del avatar muestra tu avance de nivel.
+
 | Entregable | Dónde |
 |---|---|
 | 1. Mapa de secciones y cómo se pasa de una a otra | [/mapa/](https://os-agentico-propuesta-weld.vercel.app/mapa/) |
