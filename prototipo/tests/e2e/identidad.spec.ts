@@ -48,9 +48,10 @@ test('Tomás conserva su identidad y sus cifras al recorrer la demo', async ({ p
   await principal.getByRole('link', { name: 'Saltar al final' }).click();
   const resumen = principal.getByRole('region', { name: 'Tu resumen de 2026' });
   await expect(resumen.getByText(nombre, { exact: true })).toBeVisible();
-  await expect(resumen.locator('[data-marcador="nivel"]')).toHaveText(nivel);
+  await expect(resumen.locator('[data-cifra="nivel"]')).toHaveText(nivel);
   await expect(resumen.locator('[data-wrapped-puntos]')).toHaveText('860 pts');
-  await expect(resumen.locator('[data-wrapped-puesto]')).toHaveText('434.º');
+  await expect(resumen.locator('[data-cifra="top"]')).toHaveText('Top 87 %');
+  await expect(resumen.locator('[data-cifra="personalidad"]')).toHaveText('El Explorador');
   await expect(resumen.locator('[data-wrapped-misiones]')).toHaveText('0');
   await expect(resumen.locator('[data-wrapped-jefes]')).toHaveText('0');
 });
@@ -104,7 +105,7 @@ test('La cabecera, Menú, Perfil, Comunidad y Ranking reflejan el progreso tras 
   await expect(ranking.locator('[data-region="puntos"]')).toHaveText(puntosFinales);
 });
 
-test('Cuenta nueva empieza sin historial en Hoy, Perfil, Buscar, Menú, Comunidad y Ranking', async ({ page, isMobile }) => {
+test('Cuenta nueva empieza sin historial en Hoy, Perfil, Buscar, Menú, Comunidad, Ranking y Wrapped', async ({ page, isMobile }) => {
   await page.goto(`${rutas.hoy()}?muestra=1`);
   const cabecera = page.getByRole('banner');
   const principal = page.getByRole('main');
@@ -149,4 +150,11 @@ test('Cuenta nueva empieza sin historial en Hoy, Perfil, Buscar, Menú, Comunida
   const fila = principal.locator('[data-region="tu-fila"]');
   await expect(fila.locator('[data-region="puesto"]')).toHaveText('Aún sin puesto');
   await expect(fila.locator('[data-region="puntos"]')).toHaveText('0 pts');
+
+  await page.goto(rutas.wrapped());
+  await principal.getByRole('link', { name: 'Saltar al final' }).click();
+  const resumen = principal.getByRole('region', { name: 'Tu resumen de 2026' });
+  await expect(resumen.locator('[data-cifra="nombre"]')).toHaveText('Cuenta nueva');
+  await expect(resumen.locator('[data-cifra="personalidad"]')).toHaveText('El Recién Llegado');
+  await expect(resumen.locator('[data-cifra="top"]')).toHaveText('Aún sin puesto');
 });

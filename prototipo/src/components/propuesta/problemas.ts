@@ -633,11 +633,16 @@ export const PROBLEMAS: Problema[] = [
   {
     id: 'P35', nombre: 'Wrapped', tema: 'F', gravedad: 'Media', clase: 'parte',
     cambio:
-      'El aviso de Wrapped es una fila cerrable dentro de Hoy, con los colores del sistema. Wrapped 2026 dejó de tapar la parte de arriba de cada sección y pasó a tener un acceso fijo y visible, con un botón dorado al centro de la barra del celular y junto a la fecha en la cabecera de escritorio. Adentro es un recorrido de cinco tarjetas, sin sonido, con las cifras de la cuenta activa: avanzas con los botones, con un toque o con las flechas, y pausas con la barra espaciadora.',
-    prueba: 'Cierra el aviso en Hoy y recorre las secciones. El aviso sigue cerrado y el botón dorado sigue a la vista. Abre Wrapped, avanza las tarjetas, vence al jefe y vuelve: los puntos y los jefes vencidos cambian.',
-    pruebas: [evidencia.progresoYWrapped, evidencia.avisoWrapped],
+      'El aviso de Wrapped es una fila cerrable dentro de Hoy, con los colores del sistema. Wrapped 2026 dejó de tapar la parte de arriba de cada sección y pasó a tener un acceso fijo y visible, con un botón dorado al centro de la barra del celular y junto a la fecha en la cabecera de escritorio. Adentro recorres cinco tarjetas con las cifras de la muestra, tu personaje del Roadmap, tu personalidad imperial, tu progreso y el resumen. Avanzas con los botones, un toque o las flechas, y pausas con la barra espaciadora. Desde el resumen puedes compartir el enlace al Wrapped.',
+    prueba: 'Cierra el aviso en Hoy y recorre las secciones. El aviso sigue cerrado y el botón dorado sigue a la vista. Abre Wrapped y comparte desde el resumen. Vence al jefe y vuelve a mirar tus cifras para ver cómo cambian los puntos y los jefes vencidos.',
+    pruebas: [
+      evidencia.progresoYWrapped,
+      evidencia.avisoWrapped,
+      { archivo: 'tests/e2e/wrapped.spec.ts', titulo: 'Wrapped comparte la personalidad activa y el enlace limpio con el sistema' },
+      { archivo: 'tests/e2e/wrapped.spec.ts', titulo: 'Wrapped copia el enlace y anuncia Enlace copiado como respaldo' },
+    ],
     enlace: { ruta: rutas.hoy(), texto: 'Hoy' },
-    queda: 'Compartir una tarjeta concreta y las cifras de todo el año, que la demo no tiene: muestra las del plan actual y los últimos 30 días.',
+    queda: 'Exportar una tarjeta individual y reunir el historial anual. La demo muestra puntos acumulados, progreso del plan actual y posición de los últimos 30 días.',
   },
   {
     id: 'P36', nombre: 'Upsell permanente en el menú', tema: 'F', gravedad: 'Baja', clase: 'disenado',

@@ -8,26 +8,29 @@ test('Wrapped avanza con botones, flechas y toques, y vuelve al inicio desde el 
   await page.goto(rutas.wrapped());
   const carrusel = page.getByRole('region', { name: 'Wrapped 2026', exact: true });
   const tarjeta = carrusel.locator('[data-region="tarjeta"]:visible');
-  const anuncio = carrusel.locator('[aria-live="polite"]');
+  const anuncio = carrusel.locator('[data-region="anuncio"]');
   const siguiente = carrusel.getByRole('button', { name: 'Siguiente', exact: true });
   const anterior = carrusel.getByRole('button', { name: 'Anterior', exact: true });
   await expect(carrusel).toHaveAttribute('aria-roledescription', 'carrusel');
   await expect(carrusel.locator('[data-region="tramo"]')).toHaveCount(5);
   await expect(tarjeta).toHaveCount(1);
-  await expect(tarjeta.getByRole('heading')).toHaveText('Tu progreso');
+  await expect(tarjeta.getByRole('heading')).toHaveText('El Imperio en 2026');
   await expect(anterior).toBeDisabled();
 
   await siguiente.click();
-  await expect(tarjeta.getByRole('heading')).toHaveText('Tu plan actual');
+  await expect(tarjeta.getByRole('heading')).toHaveText('Tu personaje del Roadmap');
   await expect(anuncio).toHaveText('Tarjeta 2 de 5');
+  await expect(tarjeta).toHaveAttribute('data-clase', 'mercenario');
+  await expect(tarjeta.getByText('Agencia. Abres conversaciones para conseguir tus primeros clientes.')).toBeVisible();
   await siguiente.focus();
   await page.keyboard.press('ArrowRight');
-  await expect(tarjeta.getByRole('heading')).toHaveText('Tu constancia');
+  await expect(tarjeta.getByRole('heading')).toHaveText('Tu personalidad imperial');
+  await expect(tarjeta.getByText('La Prospectora')).toBeVisible();
   await expect(siguiente).toBeFocused();
   await page.keyboard.press('ArrowLeft');
-  await expect(tarjeta.getByRole('heading')).toHaveText('Tu plan actual');
+  await expect(tarjeta.getByRole('heading')).toHaveText('Tu personaje del Roadmap');
   await anterior.click();
-  await expect(tarjeta.getByRole('heading')).toHaveText('Tu progreso');
+  await expect(tarjeta.getByRole('heading')).toHaveText('El Imperio en 2026');
 
   const caja = await tarjeta.boundingBox();
   if (!caja) throw new Error('La tarjeta activa debe tener un área visible');
@@ -35,12 +38,15 @@ test('Wrapped avanza con botones, flechas y toques, y vuelve al inicio desde el 
   const izquierda = { x: 8, y: 8 };
   if (hasTouch) await tarjeta.tap({ position: derecha });
   else await tarjeta.click({ position: derecha });
-  await expect(tarjeta.getByRole('heading')).toHaveText('Tu plan actual');
+  await expect(tarjeta.getByRole('heading')).toHaveText('Tu personaje del Roadmap');
   if (hasTouch) await tarjeta.tap({ position: izquierda });
   else await tarjeta.click({ position: izquierda });
-  await expect(tarjeta.getByRole('heading')).toHaveText('Tu progreso');
+  await expect(tarjeta.getByRole('heading')).toHaveText('El Imperio en 2026');
 
-  for (let i = 0; i < 4; i++) await siguiente.click();
+  for (let i = 0; i < 3; i++) await siguiente.click();
+  await expect(tarjeta.getByRole('heading')).toHaveText('Tu año en cifras');
+  await expect(tarjeta.getByText('Top 43 %')).toBeVisible();
+  await siguiente.click();
   const resumen = carrusel.getByRole('region', { name: 'Tu resumen de 2026' });
   await expect(resumen).toBeVisible();
   await expect(anuncio).toHaveText('Tarjeta 5 de 5');
@@ -49,7 +55,7 @@ test('Wrapped avanza con botones, flechas y toques, y vuelve al inicio desde el 
   await expect(carrusel.getByRole('link', { name: 'Cerrar Wrapped y volver a Hoy' })).toBeVisible();
   const repetir = resumen.getByRole('button', { name: 'Ver de nuevo' });
   await repetir.press('Enter');
-  await expect(tarjeta.getByRole('heading')).toHaveText('Tu progreso');
+  await expect(tarjeta.getByRole('heading')).toHaveText('El Imperio en 2026');
   await expect(siguiente).toBeFocused();
   await expect(anuncio).toHaveText('Tarjeta 1 de 5');
 });
@@ -71,8 +77,8 @@ test('Wrapped pausa con espacio y al perder el foco, y respeta el movimiento red
   });
   await page.goto(rutas.wrapped());
   const carrusel = page.getByRole('region', { name: 'Wrapped 2026', exact: true });
-  const primera = carrusel.getByRole('heading', { name: 'Tu progreso' });
-  const segunda = carrusel.getByRole('heading', { name: 'Tu plan actual' });
+  const primera = carrusel.getByRole('heading', { name: 'El Imperio en 2026' });
+  const segunda = carrusel.getByRole('heading', { name: 'Tu personaje del Roadmap' });
   const pausar = carrusel.getByRole('button', { name: 'Pausar', exact: true });
   const reanudar = carrusel.getByRole('button', { name: 'Reanudar', exact: true });
   await pausar.press('Space');
@@ -89,7 +95,7 @@ test('Wrapped pausa con espacio y al perder el foco, y respeta el movimiento red
   await page.evaluate(() => window.dispatchEvent(new Event('prueba:volver')));
   await page.clock.runFor(5000);
   await expect(segunda).toBeVisible();
-  await expect(carrusel.locator('[aria-live="polite"]')).toBeEmpty();
+  await expect(carrusel.locator('[data-region="anuncio"]')).toBeEmpty();
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(reanudar).toBeDisabled();
@@ -134,7 +140,75 @@ test('Wrapped actualiza puntos y jefes en abierto cuando vences al jefe en otra 
   await expect(puntos).toHaveText('5.040 pts');
   await expect(jefes).toHaveText('2');
   await carrusel.getByRole('button', { name: 'Ver de nuevo' }).click();
-  await expect(carrusel.locator('[data-region="tarjeta"]:visible [data-cifra="puntos"]')).toHaveText('5.040 pts');
+  for (let i = 0; i < 3; i++) await carrusel.getByRole('button', { name: 'Siguiente', exact: true }).click();
+  await expect(carrusel.locator('[data-tarjeta="ano"] [data-cifra="puntos"]')).toHaveText('5.040 pts');
+  await expect(carrusel.locator('[data-tarjeta="ano"] [data-cifra="racha"]')).toHaveText('7');
+});
+
+test('Wrapped comparte la personalidad activa y el enlace limpio con el sistema', async ({ page }) => {
+  await page.addInitScript((id) => {
+    localStorage.setItem('osa:identidad', id);
+    Object.defineProperty(navigator, 'share', {
+      value: async (datos: ShareData) => { sessionStorage.setItem('prueba:compartido', JSON.stringify(datos)); },
+    });
+  }, IDS.otraIdentidad);
+  await page.goto(`${rutas.wrapped()}?muestra=1`);
+  await page.getByRole('link', { name: 'Saltar al final' }).click();
+  await page.getByRole('button', { name: 'Compartir', exact: true }).press('Space');
+  expect(await page.evaluate(() => JSON.parse(sessionStorage.getItem('prueba:compartido') ?? 'null'))).toEqual({
+    title: 'Mi Wrapped Agéntico 2026',
+    text: 'Soy El Explorador en el Imperio. ¿Y tú? Descubre el tuyo.',
+    url: new URL(rutas.wrapped(), page.url()).href,
+  });
+});
+
+test('Wrapped copia el enlace y anuncia Enlace copiado como respaldo', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'share', {
+      value: async () => { throw new DOMException('Prueba sin panel de compartir', 'NotAllowedError'); },
+    });
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: async (url: string) => { sessionStorage.setItem('prueba:copiado', url); } },
+    });
+  });
+  await page.goto(rutas.wrapped());
+  await page.getByRole('link', { name: 'Saltar al final' }).click();
+  await page.getByRole('button', { name: 'Compartir', exact: true }).click();
+  await expect(page.locator('[data-region="estado-compartir"]')).toHaveText('Enlace copiado');
+  expect(await page.evaluate(() => sessionStorage.getItem('prueba:copiado'))).toBe(new URL(rutas.wrapped(), page.url()).href);
+});
+
+test('Wrapped respeta la cancelación de Compartir', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'share', {
+      value: async () => { throw new DOMException('Compartir cancelado', 'AbortError'); },
+    });
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: async () => { sessionStorage.setItem('prueba:copiado', 'sí'); } },
+    });
+  });
+  await page.goto(rutas.wrapped());
+  await page.getByRole('link', { name: 'Saltar al final' }).click();
+  await page.getByRole('button', { name: 'Compartir', exact: true }).click();
+  await expect(page.locator('[data-region="estado-compartir"]')).toBeEmpty();
+  await expect(page.getByRole('textbox', { name: 'Enlace para compartir' })).toBeHidden();
+  expect(await page.evaluate(() => sessionStorage.getItem('prueba:copiado'))).toBeNull();
+});
+
+test('Wrapped ofrece un enlace seleccionable si no hay panel de compartir ni portapapeles', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'share', { value: undefined });
+    Object.defineProperty(navigator, 'clipboard', { value: undefined });
+  });
+  await page.goto(rutas.wrapped());
+  await page.getByRole('link', { name: 'Saltar al final' }).click();
+  const compartir = page.getByRole('button', { name: 'Compartir', exact: true });
+  await compartir.press('Enter');
+  const campo = page.getByRole('textbox', { name: 'Enlace para compartir' });
+  await expect(campo).toHaveValue(new URL(rutas.wrapped(), page.url()).href);
+  await expect(campo).toHaveAttribute('readonly', '');
+  await campo.press('ArrowLeft');
+  await expect(campo).toBeVisible();
 });
 
 test.describe('Wrapped sin JavaScript', () => {
@@ -151,13 +225,13 @@ test.describe('Wrapped sin JavaScript', () => {
   });
 });
 
-test('Wrapped cabe en pantalla y pasa axe en la primera tarjeta y en el resumen', async ({ page, isMobile }) => {
+test('Wrapped cabe en pantalla y pasa axe en las cinco tarjetas', async ({ page, isMobile }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(rutas.wrapped());
   const carrusel = page.getByRole('region', { name: 'Wrapped 2026', exact: true });
   await expect(carrusel).toHaveAttribute('aria-roledescription', 'carrusel');
-  for (const final of [false, true]) {
-    if (final) await carrusel.getByRole('link', { name: 'Saltar al final' }).click();
+  for (let paso = 0; paso < 5; paso++) {
+    if (paso > 0) await carrusel.getByRole('button', { name: 'Siguiente', exact: true }).click();
     await expect(carrusel.getByRole('heading', { name: 'Wrapped 2026', level: 1 })).toBeVisible();
     const tamanos = isMobile ? [{ width: 320, height: 640 }, { width: 390, height: 844 }]
       : [{ width: 1280, height: 650 }, { width: 1920, height: 1080 }];

@@ -1,43 +1,40 @@
 ---
 import { Image } from 'astro:assets';
 import Demo from '../../../../layouts/Demo.astro';
-import arteProgreso from '../../../../assets/arte/ninja.png';
-import artePlan from '../../../../assets/arte/dragon.png';
-import arteConstancia from '../../../../assets/arte/warrior.png';
-import artePuesto from '../../../../assets/arte/wizard.png';
 import Boton from '../../../../components/ui/Boton.astro';
+import Corona from '../../../../components/ui/Corona.astro';
+import { ALT_CLASE, ARTE_CLASE } from '../../../../components/roadmap/plan';
 import { yo } from '../../../../data/miembros';
+import { plan } from '../../../../data/roadmap';
 import { rutas } from '../../../../domain/manifiesto';
+import { INVITACION_WRAPPED } from '../../../../domain/wrapped';
 import { estadoInicial } from '../../../../interactions/estado-demo';
 import { cifrasWrapped } from '../../../../interactions/wrapped';
 
-const cifras = cifrasWrapped(estadoInicial(yo.id));
-const tarjetas = [
-  { titulo: 'Tu progreso', arte: arteProgreso, datos: [
-    { clave: 'puntos', etiqueta: 'Puntos acumulados' },
-    { clave: 'numeroNivel', etiqueta: 'Nivel alcanzado' },
-  ] },
-  { titulo: 'Tu plan actual', arte: artePlan, datos: [
-    { clave: 'misiones', etiqueta: 'Misiones completadas' },
-    { clave: 'jefes', etiqueta: 'Jefes vencidos' },
-  ] },
-  { titulo: 'Tu constancia', arte: arteConstancia, datos: [
-    { clave: 'racha', etiqueta: 'Racha actual en días' },
-    { clave: 'mejorRacha', etiqueta: 'Mejor racha en días' },
-  ] },
-  { titulo: 'Tu puesto en el Ranking', arte: artePuesto, datos: [
-    { clave: 'puesto', etiqueta: 'Últimos 30 días' },
-  ] },
+const inicial = cifrasWrapped(estadoInicial(yo.id));
+const cifras = inicial.textos;
+
+const colectivo = [
+  { clave: 'miembrosMuestra', etiqueta: 'Miembros en la muestra' },
+  { clave: 'puntosMuestra', etiqueta: 'Puntos acumulados en los perfiles' },
+  { clave: 'ciudadesMuestra', etiqueta: 'Ciudades representadas' },
 ] as const;
 
 const resumen = [
   { clave: 'puntos', etiqueta: 'Puntos acumulados', atributos: { 'data-wrapped-puntos': true } },
-  { clave: 'nivel', etiqueta: 'Nivel alcanzado', atributos: { 'data-marcador': 'nivel' } },
-  { clave: 'misiones', etiqueta: 'Misiones en el plan actual', atributos: { 'data-wrapped-misiones': true } },
-  { clave: 'jefes', etiqueta: 'Jefes vencidos en el plan actual', atributos: { 'data-wrapped-jefes': true } },
+  { clave: 'misiones', etiqueta: 'Misiones completadas', atributos: { 'data-wrapped-misiones': true } },
+  { clave: 'jefes', etiqueta: 'Jefes vencidos', atributos: { 'data-wrapped-jefes': true } },
+  { clave: 'top', etiqueta: 'Ranking de 30 días', atributos: {} },
+] as const;
+
+const cifrasDelAno = [
+  { clave: 'puntos', etiqueta: 'Puntos acumulados' },
+  { clave: 'numeroNivel', etiqueta: 'Nivel alcanzado' },
   { clave: 'racha', etiqueta: 'Racha actual en días' },
   { clave: 'mejorRacha', etiqueta: 'Mejor racha en días' },
-  { clave: 'puesto', etiqueta: 'Puesto en los últimos 30 días', atributos: { 'data-wrapped-puesto': true } },
+  { clave: 'misiones', etiqueta: 'Misiones completadas' },
+  { clave: 'jefes', etiqueta: 'Jefes vencidos' },
+  { clave: 'top', etiqueta: 'Ranking de 30 días' },
 ] as const;
 ---
 <Demo titulo="Wrapped 2026" destino="wrapped" ancho="lectura">
@@ -51,44 +48,107 @@ const resumen = [
     </header>
 
     <div class="avance" data-region="avance" aria-hidden="true" hidden>
-      {Array.from({ length: tarjetas.length + 1 }, () => <span data-region="tramo"><i></i></span>)}
+      {Array.from({ length: 5 }, () => <span data-region="tramo"><i></i></span>)}
     </div>
 
     <div class="tarjetas">
-      {tarjetas.map(({ titulo, datos, arte }, i) => (
-        <section class="tarjeta historia" data-region="tarjeta">
-          <Image class="historia__arte" src={arte} alt="" width={960} height={540} fit="cover" loading={i === 0 ? 'eager' : 'lazy'} />
-          <p class="historia__paso" aria-hidden="true">{i + 1} de {tarjetas.length + 1}</p>
-          <h2>{titulo}</h2>
-          <dl class="historia__datos">
-            {datos.map(({ clave, etiqueta }) => (
-              <div>
-                <dt>{etiqueta}</dt>
-                <dd data-cifra={clave}>{cifras[clave]}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-      ))}
-
-      <section id="final" class="tarjeta final" data-region="tarjeta" aria-labelledby="final-titulo">
-        <div>
-          <h2 id="final-titulo">Tu resumen de 2026</h2>
-          <p class="nota" data-cifra="nombre" data-wrapped-nombre>{cifras.nombre}</p>
-        </div>
-        <dl class="final__datos">
-          {resumen.map(({ clave, etiqueta, ...dato }) => (
+      <section class="tarjeta tarjeta--imperio" data-region="tarjeta" data-tarjeta="imperio" aria-labelledby="imperio-titulo">
+        <header class="tarjeta__cabecera">
+          <Corona tamano={48} class="tarjeta__corona" />
+          <p class="tarjeta__paso" aria-hidden="true">1 de 5</p>
+          <h2 id="imperio-titulo">El Imperio en 2026</h2>
+        </header>
+        <dl class="tarjeta__cifras">
+          {colectivo.map(({ clave, etiqueta }) => (
             <div>
               <dt>{etiqueta}</dt>
-              <dd data-cifra={clave} {...('atributos' in dato ? dato.atributos : {})}>{cifras[clave]}</dd>
+              <dd data-cifra={clave}>{cifras[clave]}</dd>
             </div>
           ))}
         </dl>
-        <p class="nota">Podrás compartir una tarjeta en la versión real.</p>
-        <div class="final__acciones">
-          <Boton variante="principal" href={rutas.hoy()}>Volver a Hoy</Boton>
-          <Boton data-action="repetir" hidden>Ver de nuevo</Boton>
+        <p class="tarjeta__cierre">Y tú fuiste parte.</p>
+      </section>
+
+      <section class="tarjeta tarjeta--coleccion tarjeta--personaje" data-region="tarjeta" data-tarjeta="personaje"
+        data-clase={inicial.clase ?? 'sin-clase'} aria-labelledby="personaje-titulo">
+        <header class="tarjeta__cabecera">
+          <p class="tarjeta__paso" aria-hidden="true">2 de 5</p>
+          <p class="tarjeta__serie">Carta 1 de 3</p>
+          <h2 id="personaje-titulo">Tu personaje del Roadmap</h2>
+          <p class="nota">La clase que elegiste al forjar tu plan.</p>
+        </header>
+        <div class="carta">
+          <p class="carta__nombre" data-cifra="clase">{cifras.clase}</p>
+          <div class="carta__cuerpo" data-region="detalle-clase" hidden={!inicial.clase}>
+            <div class="carta__ventana">
+              <Image class="carta__arte" src={ARTE_CLASE[plan.clase]} alt={ALT_CLASE[plan.clase]} width={480} />
+            </div>
+            <p class="carta__frase" data-cifra="ruta">{cifras.ruta}</p>
+          </div>
+          <p class="carta__pie"><span>Clase del Roadmap</span><span>Imperio 2026</span></p>
         </div>
+      </section>
+
+      <section class="tarjeta tarjeta--coleccion tarjeta--personalidad" data-region="tarjeta" data-tarjeta="personalidad"
+        data-personalidad={inicial.personalidadId} data-rareza={inicial.rarezaPersonalidadId} aria-labelledby="personalidad-titulo">
+        <header class="tarjeta__cabecera">
+          <p class="tarjeta__paso" aria-hidden="true">3 de 5</p>
+          <p class="tarjeta__serie">Carta 2 de 3</p>
+          <h2 id="personalidad-titulo">Tu personalidad imperial</h2>
+          <p class="nota" data-cifra="frecuenciaPersonalidad">{cifras.frecuenciaPersonalidad}</p>
+        </header>
+        <div class="carta">
+          <p class="carta__nombre" data-cifra="personalidad">{cifras.personalidad}</p>
+          <div class="carta__ventana carta__ventana--sello">
+            <Corona tamano={104} class="carta__sello" />
+          </div>
+          <p class="carta__frase" data-cifra="frasePersonalidad">{cifras.frasePersonalidad}</p>
+          <p class="carta__pie"><span>Personalidad imperial</span><span class="carta__rareza" data-cifra="rarezaPersonalidad">{cifras.rarezaPersonalidad}</span></p>
+        </div>
+      </section>
+
+      <section class="tarjeta tarjeta--ano" data-region="tarjeta" data-tarjeta="ano" aria-labelledby="ano-titulo">
+        <header class="tarjeta__cabecera">
+          <p class="tarjeta__paso" aria-hidden="true">4 de 5</p>
+          <p class="tarjeta__serie">Carta 3 de 3</p>
+          <h2 id="ano-titulo">Tu año en cifras</h2>
+          <p class="nota">Misiones y jefes de tu plan actual.</p>
+        </header>
+        <dl class="tarjeta__cifras">
+          {cifrasDelAno.map(({ clave, etiqueta }) => (
+            <div>
+              <dt>{etiqueta}</dt>
+              <dd data-cifra={clave}>{cifras[clave]}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section id="final" class="tarjeta tarjeta--resumen" data-region="tarjeta" data-tarjeta="resumen"
+        data-personalidad={inicial.personalidadId} aria-labelledby="final-titulo">
+        <header class="tarjeta__cabecera">
+          <p class="tarjeta__paso" aria-hidden="true">5 de 5</p>
+          <h2 id="final-titulo">Tu resumen de 2026</h2>
+          <p class="tarjeta__nombre" data-cifra="nombre" data-wrapped-nombre>{cifras.nombre}</p>
+          <p class="tarjeta__nivel" data-cifra="nivel">{cifras.nivel}</p>
+          <p class="tarjeta__personalidad"><span class="visualmente-oculto">Personalidad imperial: </span><span data-cifra="personalidad">{cifras.personalidad}</span></p>
+        </header>
+        <dl class="tarjeta__cifras">
+          {resumen.map(({ clave, etiqueta, atributos }) => (
+            <div>
+              <dt>{etiqueta}</dt>
+              <dd data-cifra={clave} {...atributos}>{cifras[clave]}</dd>
+            </div>
+          ))}
+        </dl>
+        <div class="tarjeta__acciones">
+          <Boton variante="principal" data-action="compartir" hidden>Compartir</Boton>
+          <Boton data-action="repetir" hidden>Ver de nuevo</Boton>
+          <Boton variante="fantasma" href={rutas.hoy()}>Volver a Hoy</Boton>
+        </div>
+        <p class="tarjeta__cierre">{INVITACION_WRAPPED}</p>
+        <p class="tarjeta__estado" data-region="estado-compartir" aria-live="polite" aria-atomic="true"></p>
+        <input class="tarjeta__enlace" data-region="enlace-compartir" aria-label="Enlace para compartir" type="url" readonly hidden />
       </section>
     </div>
 
@@ -113,67 +173,120 @@ const resumen = [
   .wrapped, .tarjetas { display: grid; gap: var(--e-3); }
   .cab { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--e-2); }
   .cab h1, .tarjeta h2 { font-weight: var(--peso-titulo); }
-  .nota { margin: 0; color: var(--texto-1); font-size: var(--texto-sm); }
-  .cab .nota, .final h2 + .nota { margin-top: var(--e-1); }
+  .nota { color: var(--texto-1); font-size: var(--texto-sm); }
 
   .avance { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--e-2); }
-  .avance > span { height: 4px; overflow: hidden; border-radius: var(--r-total); background: var(--linea-fuerte); }
-  .avance > .tramo-actual { box-shadow: inset 0 0 0 1px var(--verde); }
-  .avance i { display: block; height: 100%; background: var(--verde); transform: scaleX(var(--avance-tarjeta, 0)); transform-origin: left; }
+  .avance > span { height: 3px; overflow: hidden; border-radius: var(--r-total); background: var(--linea-fuerte); }
+  .avance i { display: block; height: 100%; background: var(--oro-champana); transform: scaleX(var(--avance-tarjeta, 0)); transform-origin: left; }
 
+  /* Cada tarjeta es una historia: cristal oscuro con filo champaña y luz propia. */
   .tarjeta {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
+    align-content: start;
+    gap: var(--e-3);
     min-width: 0;
     padding: var(--e-5);
-    border: 1px solid transparent;
+    border: 1px solid rgb(from var(--oro-champana) r g b / 0.24);
     border-radius: var(--r-tarjeta);
     background: var(--cristal-tarjeta);
-    box-shadow: var(--cristal-luz), var(--cristal-sombra);
+    box-shadow: var(--cristal-luz), var(--cristal-sombra), 0 30px 70px -40px rgb(from var(--oro) r g b / 0.45);
   }
-  /* Cada tarjeta es una escena: el arte de un personaje al fondo, velado hacia el texto, y un filo champaña. */
-  .historia {
-    position: relative; isolation: isolate; overflow: hidden;
-    display: grid; align-content: center; gap: var(--e-3);
-    border-color: rgb(from var(--oro-champana) r g b / 0.26);
-    box-shadow: var(--cristal-luz), 0 26px 60px -30px rgb(from var(--oro) r g b / 0.5);
-  }
-  .historia__arte {
-    position: absolute; inset: 0; z-index: -2;
-    width: 100%; height: 100%; object-fit: cover; object-position: center 28%;
-    opacity: 0.82;
-  }
-  .historia::after {
-    content: ''; position: absolute; inset: 0; z-index: -1;
+  .tarjeta::before {
+    content: '';
+    position: absolute;
+    inset: -30%;
+    z-index: -1;
     background:
-      linear-gradient(95deg, rgb(from var(--fondo) r g b / 0.94) 8%, rgb(from var(--fondo) r g b / 0.72) 46%, rgb(from var(--fondo) r g b / 0.18)),
-      linear-gradient(0deg, rgb(from var(--fondo) r g b / 0.55), rgb(from var(--fondo) r g b / 0) 55%);
+      radial-gradient(40% 45% at 15% 10%, rgb(from var(--verde) r g b / 0.16), transparent 70%),
+      radial-gradient(45% 50% at 90% 95%, rgb(from var(--oro-champana) r g b / 0.16), transparent 70%);
+    pointer-events: none;
   }
-  .historia__paso { margin: 0; color: var(--oro-champana); font-size: var(--texto-sm); letter-spacing: 0.02em; }
-  .historia h2 { font-size: var(--texto-2xl); }
-  [data-montado] .historia { min-height: clamp(14rem, 42dvh, 27rem); }
-  @media (max-width: 899px) {
-    [data-montado] .historia { min-height: clamp(18rem, 50dvh, 32rem); align-content: end; padding-bottom: var(--e-6); }
-    .historia::after {
-      background: linear-gradient(0deg, rgb(from var(--fondo) r g b / 0.96) 22%, rgb(from var(--fondo) r g b / 0.7) 55%, rgb(from var(--fondo) r g b / 0.12));
-    }
-  }
-  .historia__datos { display: flex; flex-wrap: wrap; gap: var(--e-4) clamp(var(--e-8), 6vw, 5rem); margin: 0; }
-  .historia__datos div { display: flex; flex-direction: column-reverse; }
-  .tarjeta dt { color: var(--texto-1); font-size: var(--texto-sm); }
-  .tarjeta dd {
-    margin: 0;
-    color: var(--oro);
-    font-family: var(--fuente-titulo);
-    font-weight: var(--peso-titulo);
-    font-variant-numeric: tabular-nums;
-    line-height: var(--interlineado-titulo);
-  }
-  .historia__datos dd { font-size: clamp(2.5rem, 1.5rem + 5vw, 5rem); }
+  .tarjeta p, .tarjeta__cifras { margin: 0; }
+  .tarjeta__cabecera { display: grid; gap: var(--e-1); align-content: start; }
+  .tarjeta__paso, .tarjeta__serie { color: var(--oro-champana); font-size: var(--texto-sm); }
+  .tarjeta h2 { font-size: var(--texto-3xl); line-height: 1.05; letter-spacing: -0.01em; }
+  :global(.tarjeta__corona) { margin-bottom: var(--e-2); }
 
-  .final { display: grid; gap: var(--e-3); scroll-margin-top: var(--e-4); border-color: rgb(from var(--oro-champana) r g b / 0.26); }
-  .final__datos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-2) var(--e-3); margin: 0; }
-  .final__datos div { display: grid; align-content: start; gap: var(--e-1); padding-top: var(--e-2); border-top: 1px solid var(--linea); }
-  .final__datos dd { font-size: var(--texto-xl); }
-  .final__acciones { display: flex; flex-wrap: wrap; gap: var(--e-2); }
+  .tarjeta__cifras { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-3) var(--e-4); }
+  .tarjeta__cifras > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: var(--e-1); }
+  .tarjeta dt { color: var(--texto-1); font-size: var(--texto-sm); }
+  .tarjeta dd { margin: 0; color: var(--oro-champana); font-family: var(--fuente-titulo); font-weight: 250; font-size: var(--texto-2xl); line-height: 1; letter-spacing: -0.02em; }
+  .tarjeta--imperio dd { font-size: var(--texto-3xl); }
+  .tarjeta__cierre { font-family: var(--fuente-titulo); font-weight: 300; font-size: var(--texto-xl); color: var(--texto-0); }
+
+  /* La carta coleccionable: marco en degradado champaña, ventana de arte y pie con su rareza. */
+  .carta {
+    justify-self: center;
+    display: grid;
+    gap: var(--e-2);
+    width: min(100%, 17.5rem);
+    padding: var(--e-3);
+    border: 1px solid transparent;
+    border-radius: calc(var(--r-tarjeta) - 2px);
+    background:
+      linear-gradient(180deg, var(--superficie-1), var(--fondo)) padding-box,
+      linear-gradient(150deg, var(--oro-champana), rgb(from var(--oro-champana) r g b / 0.2) 45%, var(--oro)) border-box;
+    box-shadow: 0 28px 60px -30px rgb(from var(--fondo) r g b / 0.95), 0 20px 60px -34px rgb(from var(--oro) r g b / 0.6);
+  }
+  .carta__nombre { font-family: var(--fuente-titulo); font-weight: 300; font-size: var(--texto-2xl); line-height: 1.1; color: var(--texto-0); }
+  .carta__cuerpo { display: grid; gap: var(--e-2); }
+  .carta__ventana {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    aspect-ratio: 4 / 3.2;
+    border-radius: var(--r-control);
+    box-shadow: inset 0 0 0 1px rgb(from var(--oro-champana) r g b / 0.28);
+  }
+  .carta__ventana::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, transparent 32%, rgb(from var(--texto-0) r g b / 0.14) 46%, transparent 60%);
+    pointer-events: none;
+  }
+  .carta__arte { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 25%; }
+  .carta__ventana--sello {
+    display: grid;
+    place-items: center;
+    background:
+      radial-gradient(55% 55% at 50% 45%, rgb(from var(--oro-champana) r g b / 0.3), transparent 70%),
+      linear-gradient(160deg, var(--superficie-2), var(--fondo));
+  }
+  :global(.carta__sello) { filter: drop-shadow(0 8px 18px rgb(from var(--oro) r g b / 0.45)); }
+  .carta__frase { font-family: var(--fuente-titulo); font-weight: 300; font-size: var(--texto-md); line-height: 1.35; color: var(--texto-0); }
+  .carta__pie {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--e-2);
+    padding-top: var(--e-2);
+    border-top: 1px solid rgb(from var(--oro-champana) r g b / 0.2);
+    color: var(--texto-1);
+    font-size: var(--texto-xs);
+  }
+  .carta__rareza { color: var(--oro-champana); font-weight: 600; }
+
+  .tarjeta--resumen { scroll-margin-top: var(--e-4); }
+  .tarjeta.tarjeta--resumen h2 { font-size: var(--texto-lg); color: var(--texto-1); font-family: var(--fuente-ui); font-weight: 500; }
+  .tarjeta--resumen .tarjeta__nombre { font-family: var(--fuente-titulo); font-weight: 250; font-size: var(--texto-3xl); line-height: 1.05; }
+  .tarjeta__nivel { color: var(--oro-champana); }
+  .tarjeta__personalidad {
+    justify-self: start;
+    margin-top: var(--e-1);
+    padding: var(--e-1) var(--e-3);
+    border: 1px solid rgb(from var(--oro-champana) r g b / 0.45);
+    border-radius: var(--r-total);
+    color: var(--oro-champana);
+    background: rgb(from var(--oro-champana) r g b / 0.08);
+  }
+  .tarjeta__acciones { display: flex; flex-wrap: wrap; gap: var(--e-2); }
+  .tarjeta--resumen .tarjeta__cierre { font-size: var(--texto-md); color: var(--texto-1); }
+  .tarjeta__estado:empty { display: none; }
+  .tarjeta__estado { color: var(--verde); font-size: var(--texto-sm); }
+  .tarjeta__enlace { min-width: 0; width: 100%; padding: var(--e-2); color: var(--texto-0); background: var(--superficie-2); border: 1px solid var(--linea-fuerte); border-radius: var(--r-control); }
 
   .controles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e-2); }
   .controles :global(.boton) { min-width: 0; padding-inline: var(--e-1); }
@@ -181,17 +294,39 @@ const resumen = [
   .saltar[aria-disabled='true'] { color: var(--texto-2); cursor: default; }
 
   @media (min-width: 900px) {
-    :global(main#contenido):has(> .wrapped) { max-width: calc(52rem + 2 * var(--margen-pantalla)); padding-block: var(--e-5); }
-    .final__datos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .wrapped:not([data-montado]) .tarjetas { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .wrapped:not([data-montado]) .historia h2 { font-size: var(--texto-xl); }
-    .wrapped:not([data-montado]) .historia__datos { gap: var(--e-2); }
-    .wrapped:not([data-montado]) .historia__datos dd { font-size: var(--texto-2xl); }
-    .wrapped:not([data-montado]) .final { grid-column: 1 / -1; }
+    :global(main#contenido):has(> .wrapped) { max-width: calc(54rem + 2 * var(--margen-pantalla)); padding-block: var(--e-4); }
+    .tarjeta { padding: var(--e-5) var(--e-6); }
+    .tarjeta__cifras { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .tarjeta--imperio .tarjeta__cifras { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .tarjeta--coleccion { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--e-6); }
+    .tarjeta--coleccion .carta { width: 15.5rem; }
+    .tarjeta--resumen { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: var(--e-6); align-items: center; }
+    .tarjeta--resumen > :not(.tarjeta__cabecera) { grid-column: 2; }
+    .tarjeta--resumen .tarjeta__cabecera { grid-row: span 5; }
+    .tarjeta--resumen .tarjeta__cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (min-width: 900px) and (max-height: 760px) {
+    .tarjeta { padding: var(--e-4) var(--e-5); gap: var(--e-2); }
+    .tarjeta--coleccion .carta { width: 13.5rem; padding: var(--e-2); gap: var(--e-1); }
+    .tarjeta--coleccion .carta__ventana { aspect-ratio: 4 / 2.6; }
+    .tarjeta--coleccion .carta__nombre { font-size: var(--texto-xl); }
+    .tarjeta--coleccion .carta__frase { font-size: var(--texto-sm); }
+    .tarjeta h2 { font-size: var(--texto-2xl); }
+  }
+  @media (max-width: 599px) {
+    .tarjeta { padding: var(--e-4); }
+    .carta { width: min(100%, 15.5rem); }
+    .carta__ventana { aspect-ratio: 4 / 2.9; }
+    .tarjeta h2 { font-size: var(--texto-2xl); }
+    .tarjeta--imperio dd { font-size: var(--texto-2xl); }
+    .tarjeta--coleccion .tarjeta__cabecera .nota { display: none; }
+    .tarjeta--resumen .tarjeta__nombre { font-size: var(--texto-2xl); }
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    [data-montado] .tarjeta:not([hidden]) { animation: mostrar var(--dur-rapida) var(--curva) both; }
-    @keyframes mostrar { from { opacity: 0.85; } to { opacity: 1; } }
+    [data-montado] .tarjeta:not([hidden]) { animation: mostrar var(--dur-media, 320ms) var(--curva) both; }
+    [data-montado] .carta { animation: alzar 520ms var(--curva) both; }
+    @keyframes mostrar { from { opacity: 0.6; } to { opacity: 1; } }
+    @keyframes alzar { from { opacity: 0; transform: translateY(14px) rotate(-1.5deg); } to { opacity: 1; transform: none; } }
   }
 </style>

@@ -55,7 +55,7 @@ Para leer con calma: [antes y después](https://os-agentico-propuesta-weld.verce
 
 **El jefe se vence en el mundo real.** «El Muro del Silencio» es tu primera reunión con un cliente. Cuatro golpes, el último bloqueado hasta dar los otros tres, y al vencerlo tus dos respuestas pasan a ser el punto de partida de la misión siguiente, «Redacta tu propuesta».
 
-**Wrapped 2026, a la vista.** Una joya dorada al centro de la barra del celular y un acceso dorado en la cabecera de la compu. Adentro, tu año en cinco tarjetas que avanzan solas, con el arte de tu personaje.
+**Wrapped 2026, a la vista.** Una joya dorada al centro de la barra del celular y un acceso dorado en la cabecera de la compu. Adentro, tu año como cartas coleccionables: tu personaje del Roadmap, tu personalidad imperial con su rareza («La Prospectora», la tiene el 11,4 % del Imperio de muestra) y tus cifras, con un botón para compartirlo.
 
 **Se instala como app.** En el celular aparece el aviso para instalarla; abre en Hoy a pantalla completa, con atajos a Buscar, Roadmap y Wrapped, y sigue funcionando sin conexión con lo que ya viste.
 
@@ -70,7 +70,7 @@ Para leer con calma: [antes y después](https://os-agentico-propuesta-weld.verce
 <br>
 
 <p align="center">
-  <img src=".github/assets/escritorio.webp" width="100%" alt="Wrapped 2026 en la compu, con el menú lateral, la cabecera dorada y la primera tarjeta: 4.870 puntos y nivel 6.">
+  <img src=".github/assets/escritorio.webp" width="100%" alt="Wrapped 2026 en la compu, con el menú lateral, la cabecera dorada y la carta de personalidad imperial: La Prospectora, rareza Rara.">
 </p>
 
 <br>
