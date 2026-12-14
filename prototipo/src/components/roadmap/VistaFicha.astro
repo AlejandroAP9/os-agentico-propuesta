@@ -5,7 +5,7 @@ import type { Plan } from '../../domain/contratos';
 import { rutas } from '../../domain/manifiesto';
 import { duracion } from '../../domain/formato';
 import Boton from '../ui/Boton.astro';
-import { ALT_CLASE, ARTE_CLASE, NOMBRE_CLASE } from './plan';
+import { ALT_CLASE, ARTE_CLASE, NOMBRE_CLASE, RUTA_CLASE } from './plan';
 
 interface Props { plan: Plan; semana: number }
 const { plan, semana } = Astro.props;
@@ -14,7 +14,7 @@ const horas = [300, 600, 900];
 ---
 <section class="ficha" aria-labelledby="ficha-titulo">
   <h2 id="ficha-titulo" class="ficha__titulo">Ficha del plan</h2>
-  <p class="ficha__desc">Sólo tu meta es obligatoria. La clase y el tiempo vienen sugeridos según tu actividad; cámbialos si no te sirven. Si los cambias, el plan se ajusta desde la semana siguiente y lo que ya hiciste se queda.</p>
+  <p class="ficha__desc">Sólo tu meta es obligatoria. El personaje y el tiempo vienen sugeridos según tu actividad en Skool; cámbialos si no te sirven. El plan se ajusta desde la semana siguiente y lo que ya hiciste se queda.</p>
   <form class="ficha__form" data-form-demo>
     <div class="campo">
       <label for="ficha-meta">¿Qué quieres lograr en 4 semanas? <span class="campo__req">Obligatoria</span></label>
@@ -22,13 +22,14 @@ const horas = [300, 600, 900];
       <p id="ficha-meta-ayuda" class="campo__ayuda">Una meta que se pueda comprobar, por ejemplo «Conseguir mis tres primeros clientes».</p>
     </div>
     <fieldset class="campo clases">
-      <legend>Clase <span class="campo__sug">Sugerida</span></legend>
+      <legend>Tu personaje <span class="campo__sug">Sugerido</span></legend>
       <div class="clases__lista">
         {clases.map((c) => (
           <label class="clase">
             <input type="radio" name="clase" value={c} checked={c === plan.clase} />
             <Image src={ARTE_CLASE[c]} alt="" widths={[160, 320]} sizes="160px" class="clase__arte" />
             <span class="clase__nombre">{NOMBRE_CLASE[c]}</span>
+            <span class="clase__ruta">{RUTA_CLASE[c]}</span>
             <span class="solo-lectores">{ALT_CLASE[c]}</span>
           </label>
         ))}
@@ -72,14 +73,15 @@ const horas = [300, 600, 900];
   .campo__ayuda { font-size: var(--texto-xs); color: var(--texto-2); }
   .clases__lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-3); }
   .clase {
-    position: relative; display: grid; gap: var(--e-2); padding: var(--e-2); border-radius: var(--r-control);
+    position: relative; display: grid; gap: var(--e-1); padding: var(--e-2); border-radius: var(--r-control);
     border: 1px solid var(--linea-fuerte); cursor: pointer; background: var(--superficie-1);
   }
   .clase:has(input:checked) { border-color: var(--verde); box-shadow: inset 0 0 0 1px var(--verde); }
   .clase:has(input:focus-visible) { box-shadow: var(--foco); }
   .clase input { position: absolute; opacity: 0; pointer-events: none; }
-  .clase :global(.clase__arte) { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 6px; }
-  .clase__nombre { font-weight: 600; font-size: var(--texto-sm); padding: 0 var(--e-1) var(--e-1); }
+  .clase :global(.clase__arte) { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; }
+  .clase__nombre { font-weight: 600; font-size: var(--texto-sm); padding: 0 var(--e-1); }
+  .clase__ruta { color: var(--texto-2); font-size: var(--texto-xs); padding: 0 var(--e-1) var(--e-1); }
   .clase:has(input:checked) .clase__nombre::after { content: ', elegida'; color: var(--verde-texto); font-weight: 500; }
   .ficha__acciones { display: flex; flex-wrap: wrap; gap: var(--e-2); }
   .ficha__aviso { color: var(--texto-1); font-size: var(--texto-sm); }

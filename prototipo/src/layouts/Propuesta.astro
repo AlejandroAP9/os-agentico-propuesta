@@ -54,8 +54,13 @@ const tituloCompleto = actual === 'portada' ? 'OS Agéntico, propuesta de redise
     <title>{tituloCompleto}</title>
     <meta name="description" content={descripcion} />
     <meta name="theme-color" content="#0a0d0c" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/marca/favicon-32.png" />
-    <link rel="apple-touch-icon" href="/marca/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="OS Agéntico" />
+    <link rel="icon" href="/pwa/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/pwa/apple-touch-icon.png" />
     <meta property="og:title" content={tituloCompleto} />
     <meta property="og:description" content={descripcion} />
   </head>
@@ -173,6 +178,8 @@ const tituloCompleto = actual === 'portada' ? 'OS Agéntico, propuesta de redise
     </footer>
 
     <script>
+      import { registrarServiceWorker } from '../interactions/pwa';
+      void registrarServiceWorker();
       // Mejora: el índice del celular se cierra con Esc (devuelve el foco al botón) y al tocar fuera.
       const indice = document.querySelector<HTMLDetailsElement>('[data-indice]');
       if (indice) {

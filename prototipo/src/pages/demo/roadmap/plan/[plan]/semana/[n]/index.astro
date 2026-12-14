@@ -19,7 +19,7 @@ import ProyeccionJefes from '../../../../../../../components/roadmap/ProyeccionJ
 import { plan } from '../../../../../../../data/catalogo';
 import { rutas } from '../../../../../../../domain/manifiesto';
 import {
-  NOMBRE_CLASE, SEMANAS, estadoPlan, jefeDeSemana, limitesSemana, misionActual, misionesDeSemana, rangoTexto,
+  NOMBRE_CLASE, RUTA_CLASE, SEMANAS, estadoPlan, jefeDeSemana, limitesSemana, misionActual, misionesDeSemana, rangoTexto,
   textoEstadoPlan,
 } from '../../../../../../../components/roadmap/plan';
 
@@ -46,7 +46,7 @@ const VISTA_SCRIPT = `(()=>{var v=new URLSearchParams(location.search).get('vist
       <div class="rm-cab__textos">
         <h1 class="rm-cab__titulo">{plan.titulo}</h1>
         <p class="rm-cab__desc">
-          <span class="rm-cab__clase">Clase {NOMBRE_CLASE[plan.clase]}</span>
+          <span class="rm-cab__clase">{NOMBRE_CLASE[plan.clase]}, {RUTA_CLASE[plan.clase]}</span>
           <span class="rm-cab__rango">Plan de 4 semanas, {rangoTexto(plan.inicio, plan.fin)}.</span>
           <span class:list={['rm-cab__estado', `rm-cab__estado--${estado}`]}>{textoEstadoPlan(estado, hechas, plan.misiones.length, plan.semanaActual)}.</span>
         </p>
@@ -96,7 +96,7 @@ const VISTA_SCRIPT = `(()=>{var v=new URLSearchParams(location.search).get('vist
 
   <section class="rm-primera" aria-labelledby="rm-primera-titulo">
     <h1 id="rm-primera-titulo" class="rm-cab__titulo">Todavía no tienes un plan</h1>
-    <p class="rm-cab__desc">Tu plan de 4 semanas se arma con tu meta, tu clase y el tiempo que tienes. Esta demo trae uno de ejemplo para que veas cómo se juega.</p>
+    <p class="rm-cab__desc">Tu plan de 4 semanas se arma con tu meta, tu personaje y el tiempo que tienes. Esta demo trae uno de ejemplo para que veas cómo se juega.</p>
     <div><Boton variante="principal" href={`${rutas.roadmap()}?ejemplo=1`}>Ver el plan de ejemplo</Boton></div>
   </section>
 

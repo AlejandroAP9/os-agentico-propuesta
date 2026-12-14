@@ -46,7 +46,7 @@ it('pasa del último paso a la propuesta después de vencer y cuenta los 120 XP 
   expect(siguienteAccion(plan, estadoDemo())).toMatchObject({ tipo: 'paso', mision: propuesta, indice: 2 });
   entrarDemo(IDS.otraIdentidad);
   expect(estadoDemo().notasReunion).toBeUndefined();
-  expect(progresoMarco(estadoDemo())).toMatchObject({ nivel: 'Nivel 3, Aprendiz', meta: 'Faltan 140 pts para el nivel 4' });
+  expect(progresoMarco(estadoDemo())).toMatchObject({ nivel: 'Nivel 3, Recluta', meta: 'Faltan 140 pts para el nivel 4' });
   expect(totales(plan, estadoDemo())).toEqual({ misionesHechas: 0, xpMisiones: 0, xpJefe: 0, xpTotal: 0 });
 });
 

@@ -25,6 +25,14 @@ Importaciones directas de `src/data` en los módulos TypeScript de las islas y c
 En el OS real, la identidad autenticada y el plan de cada cuenta se cargarían desde el servidor. Aquí el plan
 de muestra es fijo y las islas pueden actualizar el progreso de inmediato con el estado local compartido.
 
+## App instalable (PWA)
+
+- **instalar** (`montarInstalar`). La raíz `data-isla="instalar"` empieza oculta en el Menú del celular.
+  `beforeinstallprompt` habilita el botón `data-action="instalar"`. Safari en iPhone muestra
+  `data-region="instrucciones"` con el paso de instalación manual. En modo autónomo o tras instalar, se oculta la fila.
+- **reintentar** (`montarReintentar`). El formulario `data-isla="reintentar"` de «Sin conexión» recarga
+  la URL solicitada. Si falta el módulo, el envío GET del formulario vuelve a pedir la página.
+
 ## Buscar, Radar y Ranking
 
 Las tres raíces llevan `data-region="resultados" aria-busy="false" data-estado="lleno"` **en un descendiente**. Dentro van `data-region="cargando" hidden` (esqueleto), `data-region="vacio" hidden` (mensaje y acciones), `data-region="error" hidden` (incluye `data-region="mensaje-error"` y botón `data-action="reintentar"`), `data-region="lleno"` y `data-region="aviso" role="status"`. Al cargar, la isla reserva la altura anterior. Las plantillas usan `<template data-region="fila">` con un único elemento raíz.

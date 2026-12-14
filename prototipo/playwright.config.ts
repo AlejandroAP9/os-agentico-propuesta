@@ -15,7 +15,9 @@ export default defineConfig({
   expect: { timeout: 12_000 },
   retries: env['CI'] ? 1 : 0,
   reporter: env['CI'] ? [['list'], ['html', { open: 'never' }]] : 'list',
-  use: { baseURL: base ?? 'http://localhost:4331', trace: 'retain-on-failure' },
+  // Los service workers se bloquean por defecto: Playwright no ve las peticiones que pasan por ellos.
+  // La PWA se prueba aparte, en tests/e2e/pwa.spec.ts, con serviceWorkers: 'allow'.
+  use: { baseURL: base ?? 'http://localhost:4331', trace: 'retain-on-failure', serviceWorkers: 'block' },
   ...(base
     ? {}
     : {

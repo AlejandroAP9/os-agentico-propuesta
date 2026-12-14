@@ -23,6 +23,7 @@
 - [Ficha técnica: causas probables, API de destino y plan de migración](https://os-agentico-propuesta-weld.vercel.app/ficha-tecnica/)
 
 ## Demo
+- La demo se puede instalar desde Menú en el celular y abrir sin conexión en Hoy o en las pantallas que el service worker ya guardó.
 - La barra inferior del celular muestra Hoy, Roadmap, Wrapped, Buscar y Menú. Wrapped 2026 tiene un acceso dorado al centro de la barra en el celular y junto a la fecha en la cabecera de escritorio. Comunidad (Resumen, Ranking, Radar y Sesiones) está en Menú en el celular y en el menú lateral en escritorio.
 - En compu, cada pantalla de la demo cabe entera en una sola vista sin desplazar la página. Lo verifica `una-pantalla.spec.ts`.
 - [Hoy](https://os-agentico-propuesta-weld.vercel.app/demo/hoy/) saluda por tu nombre con «Hola, Camila» en la cuenta de muestra y reúne la sesión en vivo, la misión a medias y lo que encontró BenjaBot.

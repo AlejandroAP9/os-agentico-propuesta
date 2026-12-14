@@ -1,0 +1,56 @@
+---
+import Boton from '../ui/Boton.astro';
+import Tarjeta from '../ui/Tarjeta.astro';
+---
+<Tarjeta como="div" class="instalar" data-isla="instalar" hidden>
+  <div class="instalar__fila">
+    <img class="instalar__icono" src="/pwa/icono-192.png" alt="" width="48" height="48" decoding="async" />
+    <div class="instalar__textos">
+      <p class="instalar__titulo">Instala el OS en tu celular</p>
+      <p class="instalar__paso" data-region="instrucciones" hidden>Toca Compartir y luego «Agregar a inicio». Se abre a pantalla completa, como una app.</p>
+      <p class="instalar__paso instalar__paso--android">Se abre a pantalla completa, como una app.</p>
+    </div>
+    <Boton data-action="instalar" hidden>Instalar</Boton>
+  </div>
+</Tarjeta>
+
+<script>
+  import { montarInstalar } from '../../interactions/instalar';
+
+  document.querySelectorAll<HTMLElement>('[data-isla="instalar"]').forEach(montarInstalar);
+</script>
+
+<style>
+  .instalar__fila {
+    display: flex;
+    align-items: center;
+    gap: var(--e-3);
+  }
+  .instalar__icono {
+    flex: none;
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    box-shadow: 0 0 0 1px var(--linea-fuerte), 0 6px 16px -8px var(--fondo);
+  }
+  .instalar__textos {
+    flex: 1;
+    min-width: 0;
+  }
+  .instalar__titulo {
+    font-weight: 600;
+    color: var(--texto-0);
+  }
+  .instalar__paso {
+    margin-top: 2px;
+    color: var(--texto-1);
+    font-size: var(--texto-sm);
+    line-height: 1.4;
+  }
+  /* En iPhone se ve la instrucción completa; en el resto basta la línea corta. */
+  .instalar__paso:not([hidden]) + .instalar__paso--android { display: none; }
+
+  @media (min-width: 900px) {
+    .instalar { display: none; }
+  }
+</style>

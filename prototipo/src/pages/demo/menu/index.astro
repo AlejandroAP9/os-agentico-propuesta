@@ -8,6 +8,7 @@ import Avatar from '../../../components/ui/Avatar.astro';
 import Boton from '../../../components/ui/Boton.astro';
 import Dialogo from '../../../components/ui/Dialogo.astro';
 import Icono from '../../../components/ui/Icono.astro';
+import Instalar from '../../../components/demo/Instalar.astro';
 import type { NombreIcono } from '../../../components/ui/iconos';
 import { GRUPOS_MENU, rutas } from '../../../domain/manifiesto';
 import { sesiones, yo } from '../../../data/catalogo';
@@ -41,6 +42,8 @@ const detalles: Record<string, string> = {
       </span>
       <Icono nombre="siguiente" tamano={20} class="perfil__chevron" />
     </a>
+
+    <Instalar />
 
     {GRUPOS_MENU.map((grupo) => (
       <Tarjeta titulo={grupo.nombre ?? 'Principal'} nivel={2}>

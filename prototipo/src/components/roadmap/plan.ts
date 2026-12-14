@@ -3,22 +3,27 @@
  */
 import type { Jefe, Mision, PasoMision, Plan } from '../../domain/contratos';
 import { duracion, fechaCorta } from '../../domain/formato';
-import guerrero from '../../assets/arte/warrior.png';
-import ninja from '../../assets/arte/ninja.png';
-import mago from '../../assets/arte/wizard.png';
-import dragon from '../../assets/arte/dragon.png';
+import aprendiz from '../../assets/arte/warrior.png';
+import mercenario from '../../assets/arte/ninja.png';
+import bardo from '../../assets/arte/wizard.png';
+import arquitecto from '../../assets/arte/dragon.png';
 
 export const SEMANAS = [1, 2, 3, 4] as const;
 
-export const ARTE_CLASE = { guerrero, ninja, mago, dragon } as const;
+/** Los cuatro personajes del curso «Empieza en el OS Agéntico», cada uno con el arte del Roadmap. */
+export const ARTE_CLASE = { aprendiz, bardo, mercenario, arquitecto } as const;
 export const NOMBRE_CLASE: Record<Plan['clase'], string> = {
-  guerrero: 'Guerrero', ninja: 'Ninja', mago: 'Mago', dragon: 'Dragón',
+  aprendiz: 'Aprendiz', bardo: 'Bardo', mercenario: 'Mercenario', arquitecto: 'Arquitecto',
+};
+/** La ruta de cada personaje, como la nombra el curso. */
+export const RUTA_CLASE: Record<Plan['clase'], string> = {
+  aprendiz: 'Explorando', bardo: 'Audiencia', mercenario: 'Agencia', arquitecto: 'Negocio propio',
 };
 export const ALT_CLASE: Record<Plan['clase'], string> = {
-  guerrero: 'Ilustración de la clase Guerrero: una figura con armadura frente a una fortaleza.',
-  ninja: 'Ilustración de la clase Ninja: una figura encapuchada sobre los tejados de una ciudad.',
-  mago: 'Ilustración de la clase Mago: una figura con capa y bastón que levanta ondas de luz bajo dos lunas.',
-  dragon: 'Ilustración de la clase Dragón: una figura frente a una ciudad con un dragón enroscado en la torre.',
+  aprendiz: 'Ilustración del Aprendiz: una figura con armadura frente a una fortaleza.',
+  mercenario: 'Ilustración del Mercenario: una figura encapuchada sobre los tejados de una ciudad.',
+  bardo: 'Ilustración del Bardo: una figura con capa y un bastón con micrófono que levanta ondas de luz bajo dos lunas.',
+  arquitecto: 'Ilustración del Arquitecto: una figura frente a una ciudad con un dragón enroscado en la torre.',
 };
 
 const DIA = 24 * 60 * 60 * 1000;

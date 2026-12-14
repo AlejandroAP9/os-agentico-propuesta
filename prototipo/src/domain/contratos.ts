@@ -233,7 +233,8 @@ export interface RecompensaXP extends Recompensa {
 export interface Plan {
   id: Id;
   titulo: string; // la meta del plan
-  clase: 'guerrero' | 'ninja' | 'mago' | 'dragon';
+  /** Personaje del Roadmap, con los nombres del curso de Imperio: Aprendiz, Bardo, Mercenario y Arquitecto. */
+  clase: 'aprendiz' | 'bardo' | 'mercenario' | 'arquitecto';
   semanaActual: 1 | 2 | 3 | 4;
   inicio: string;
   fin: string;

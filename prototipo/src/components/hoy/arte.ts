@@ -1,15 +1,15 @@
-/** Arte de la clase del Roadmap para Hoy. Mismo arte que el Roadmap, en miniatura. */
+/** Arte del personaje del Roadmap para Hoy. Mismo arte que el Roadmap, en miniatura. */
 import type { Plan } from '../../domain/contratos';
-import mago from '../../assets/arte/wizard.png';
-import guerrero from '../../assets/arte/warrior.png';
-import ninja from '../../assets/arte/ninja.png';
-import dragon from '../../assets/arte/dragon.png';
+import bardo from '../../assets/arte/wizard.png';
+import aprendiz from '../../assets/arte/warrior.png';
+import mercenario from '../../assets/arte/ninja.png';
+import arquitecto from '../../assets/arte/dragon.png';
 
 const ARTE = {
-  mago: { src: mago, alt: 'Tu clase en el Roadmap: el mago' },
-  guerrero: { src: guerrero, alt: 'Tu clase en el Roadmap: el guerrero' },
-  ninja: { src: ninja, alt: 'Tu clase en el Roadmap: el ninja' },
-  dragon: { src: dragon, alt: 'Tu clase en el Roadmap: el dragón' },
+  aprendiz: { src: aprendiz, alt: 'Tu personaje en el Roadmap: el Aprendiz' },
+  bardo: { src: bardo, alt: 'Tu personaje en el Roadmap: el Bardo' },
+  mercenario: { src: mercenario, alt: 'Tu personaje en el Roadmap: el Mercenario' },
+  arquitecto: { src: arquitecto, alt: 'Tu personaje en el Roadmap: el Arquitecto' },
 } as const;
 
 export const arteDeClase = (clase: Plan['clase']) => ARTE[clase];

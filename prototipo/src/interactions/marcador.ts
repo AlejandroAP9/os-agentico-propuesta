@@ -2,6 +2,7 @@ import type { EstadoDemo } from '../domain/contratos';
 import { AHORA_DEMO, ZONA } from '../domain/manifiesto';
 import { estadoInicial, suscribirEstado } from './estado-demo';
 import { progresoMarco } from './progreso-marco';
+import { DESBLOQUEO_NIVEL, nombresNivel } from '../data/miembros';
 
 export interface DiaRacha { etiqueta: string; activo: boolean; hoy: boolean }
 
@@ -16,6 +17,8 @@ export interface Marcador {
   alcanzado: boolean;
   textoNivel: string;
   textoMeta: string;
+  /** Lo que se desbloquea en el próximo nivel, o '' si no hay siguiente. */
+  textoDesbloqueo: string;
   racha: { dias: number; mejor: number; hoySuma: boolean; dias7: DiaRacha[]; unidad: string };
   textoRacha: string;
 }
@@ -52,6 +55,8 @@ export function marcador(estado: EstadoDemo): Marcador {
     siguiente, faltan, porcentaje, alcanzado,
     textoNivel: progreso.nivel,
     textoMeta: progreso.meta,
+    textoDesbloqueo: !alcanzado && DESBLOQUEO_NIVEL[siguiente as keyof typeof DESBLOQUEO_NIVEL]
+      ? `Al subir a ${nombresNivel[siguiente as keyof typeof nombresNivel]}: ${DESBLOQUEO_NIVEL[siguiente as keyof typeof DESBLOQUEO_NIVEL]}` : '',
     racha: { dias, mejor: Math.max(mejor, dias), hoySuma, dias7, unidad: dias === 1 ? 'día seguido' : 'días seguidos' },
     textoRacha,
   };
@@ -66,6 +71,7 @@ export function montarMarcador(raiz: ParentNode): void {
   const nombre = seleccionar('nombre');
   const nivel = seleccionar('nivel');
   const meta = seleccionar('meta');
+  const desbloqueo = seleccionar('desbloqueo');
   const barra = seleccionar('barra');
   const progreso = seleccionar('progreso');
   const rachaDias = seleccionar('racha-dias');
@@ -91,6 +97,7 @@ export function montarMarcador(raiz: ParentNode): void {
     nombre.forEach((elemento) => { elemento.textContent = datos.nombreCorto; });
     nivel.forEach((elemento) => { elemento.textContent = datos.textoNivel; });
     meta.forEach((elemento) => { elemento.textContent = datos.textoMeta; });
+    desbloqueo.forEach((elemento) => { elemento.textContent = datos.textoDesbloqueo; elemento.hidden = !datos.textoDesbloqueo; });
     barra.forEach((elemento) => { elemento.style.width = `${datos.porcentaje}%`; });
     progreso.forEach((elemento) => elemento.setAttribute('aria-valuenow', avance));
     rachaDias.forEach((elemento) => { elemento.textContent = String(datos.racha.dias); });

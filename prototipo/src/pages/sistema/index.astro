@@ -61,7 +61,13 @@ const contrasteBoton = contraste('#0a0d0c', '#0fa84a'); // Parada más oscura de
     <meta name="theme-color" content={FONDO} />
     <meta name="description" content="Colores con su contraste medido, cristal líquido, tipografía y componentes del OS Agéntico rediseñado." />
     <title>Sistema de diseño | OS Agéntico</title>
-    <link rel="icon" href="/marca/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="OS Agéntico" />
+    <link rel="icon" href="/pwa/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/pwa/apple-touch-icon.png" />
     <script is:inline set:html={SCRIPT_ESCENARIO}></script>
   </head>
   <body>

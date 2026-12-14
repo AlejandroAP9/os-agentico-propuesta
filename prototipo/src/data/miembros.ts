@@ -1,9 +1,22 @@
 import type { Id, Miembro, Nivel, Periodo, Ranking, Yo } from '../domain/contratos';
 import { IDS } from '../domain/manifiesto';
 
-const nombresNivel: Record<Nivel, string> = {
-  1: 'Explorador', 2: 'Iniciado', 3: 'Aprendiz', 4: 'Practicante', 5: 'Especialista',
-  6: 'Estratega', 7: 'Mentor', 8: 'Gran Maestro', 9: 'Leyenda',
+/** Niveles de Imperio, como los nombra la comunidad en Skool (del 2 al 9). El nivel 1 no figura en el material. */
+export const nombresNivel: Record<Nivel, string> = {
+  1: 'Explorador', 2: 'Aprendiz', 3: 'Recluta', 4: 'Soldado', 5: 'Capitán',
+  6: 'Comandante', 7: 'General', 8: 'Gran Maestro', 9: 'Æternum',
+};
+
+/** Lo que se desbloquea al llegar a cada nivel, con las palabras de Imperio. */
+export const DESBLOQUEO_NIVEL: Partial<Record<Nivel, string>> = {
+  2: 'el OS Agéntico y el Glosario Imperial.',
+  3: 'el curso Cómo Vender, con Franco Ricci.',
+  4: 'cuenta gratis de GoHighLevel y mención en YouTube.',
+  5: 'afila el criterio, el único activo escaso de esta era.',
+  6: 'la Sesión de Comandantes mensual, donde se decide hacia dónde va Imperio.',
+  7: 'la Sesión de Generales semestral, donde nacen alianzas y negocios reales.',
+  8: 'la polera «Ya se encargó mi agente», prioridad para tus propuestas y opción a una beca Legacy.',
+  9: 'conversación directa y la revelación de la Octava Verdad.',
 };
 
 export const yo: Yo = {

@@ -1,0 +1,20 @@
+---
+import Demo from '../../layouts/Demo.astro';
+import Encabezado from '../../components/ui/Encabezado.astro';
+import Boton from '../../components/ui/Boton.astro';
+---
+<Demo titulo="Sin conexión" destino={null} ancho="lectura" sinFranjaEnVivo>
+  <Encabezado
+    titulo="Sin conexión"
+    descripcion="No hay internet en este momento. Lo que ya abriste sigue disponible; BenjaBot y la búsqueda vuelven cuando vuelva la conexión."
+  />
+  <form data-isla="reintentar" method="get">
+    <Boton tipo="submit" variante="principal">Reintentar</Boton>
+  </form>
+</Demo>
+
+<script>
+  import { montarReintentar } from '../../interactions/reintentar';
+
+  document.querySelectorAll<HTMLFormElement>('[data-isla="reintentar"]').forEach(montarReintentar);
+</script>

@@ -45,6 +45,18 @@ PW_BASE_URL=https://os-agentico-propuesta-weld.vercel.app npm run test:e2e   # c
 
 La integración continua corre lo mismo en cada push: [.github/workflows/ci.yml](../.github/workflows/ci.yml). El detalle de qué cubre cada prueba está en [docs/verificacion.md](docs/verificacion.md).
 
+## App instalable (PWA)
+
+Abre la demo con conexión y entra en **Menú** desde tu celular. En Chrome, toca **Instalar** cuando
+aparezca el botón. En Safari para iPhone, toca **Compartir** y luego **Agregar a inicio**.
+
+La app abre en Hoy. Tras la primera visita en línea, Hoy y las páginas abiertas bajo el control del
+service worker quedan disponibles sin conexión. Para las demás rutas aparece **Sin conexión**.
+BenjaBot y la búsqueda requieren internet. El worker se registra en HTTPS o en `localhost`.
+
+Para comprobarlo en el despliegue, ejecuta
+`PW_BASE_URL=https://os-agentico-propuesta-weld.vercel.app npm run test:e2e -- tests/e2e/pwa.spec.ts --project=chromium-movil`.
+
 ## Cómo está armado
 
 ```

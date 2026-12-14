@@ -9,16 +9,16 @@ import '../../styles/base.css';
 import EsperaIslas from '../ui/EsperaIslas.astro';
 import Corona from '../ui/Corona.astro';
 import { Image } from 'astro:assets';
-import mago from '../../assets/arte/wizard.png';
-import guerrero from '../../assets/arte/warrior.png';
-import ninja from '../../assets/arte/ninja.png';
-import dragon from '../../assets/arte/dragon.png';
-// Las cuatro clases del Roadmap: el juego se ve desde la puerta.
+import bardo from '../../assets/arte/wizard.png';
+import aprendiz from '../../assets/arte/warrior.png';
+import mercenario from '../../assets/arte/ninja.png';
+import arquitecto from '../../assets/arte/dragon.png';
+// Los cuatro personajes del Roadmap: el juego se ve desde la puerta.
 const clases = [
-  { src: mago, nombre: 'Mago' },
-  { src: guerrero, nombre: 'Guerrero' },
-  { src: ninja, nombre: 'Ninja' },
-  { src: dragon, nombre: 'Dragón' },
+  { src: aprendiz, nombre: 'Aprendiz' },
+  { src: bardo, nombre: 'Bardo' },
+  { src: mercenario, nombre: 'Mercenario' },
+  { src: arquitecto, nombre: 'Arquitecto' },
 ];
 import { SCRIPT_ESCENARIO } from '../../domain/escenario';
 
@@ -36,8 +36,13 @@ const { titulo, descripcion = 'Retoma tu misión, encuentra una clase y revisa l
     <meta name="description" content={descripcion} />
     <meta name="theme-color" content="#0a0d0c" />
     <script is:inline set:html={SCRIPT_ESCENARIO}></script>
-    <link rel="icon" href="/marca/favicon-32.png" sizes="32x32" />
-    <link rel="apple-touch-icon" href="/marca/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="OS Agéntico" />
+    <link rel="icon" href="/pwa/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/pwa/apple-touch-icon.png" />
     <title>{`${titulo} | OS Agéntico`}</title>
   </head>
   <body>
@@ -64,6 +69,10 @@ const { titulo, descripcion = 'Retoma tu misión, encuentra una clase y revisa l
         <slot />
       </main>
     </div>
+    <script>
+      import { registrarServiceWorker } from '../../interactions/pwa';
+      void registrarServiceWorker();
+    </script>
   </body>
 </html>
 

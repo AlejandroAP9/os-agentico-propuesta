@@ -1,4 +1,5 @@
 ---
+import { NOMBRE_CLASE } from '../../../../components/roadmap/plan';
 /**
  * Wrapped 2026: una página simple que explica cómo quedaría (no reconstruye el reproductor). Cerrable, sin sonido
  * automático y con «Saltar al final». Colores del sistema, sin degradados.
@@ -14,7 +15,7 @@ const hechas = plan.misiones.filter((m) => m.estado === 'hecha').length;
 const vencidos = plan.jefes.filter((j) => j.estado === 'vencido').length;
 const tarjetas = [
   { titulo: 'Tu año en una frase', texto: 'Una línea escrita con lo que más hiciste: tus búsquedas, tus misiones y las sesiones a las que fuiste.' },
-  { titulo: 'Tu clase', texto: `El arte de tu clase del Roadmap (este año, ${plan.clase === 'mago' ? 'Mago' : plan.clase}) con las misiones que la definieron.` },
+  { titulo: 'Tu personaje', texto: `El arte de tu personaje del Roadmap (este año, ${NOMBRE_CLASE[plan.clase]}) con las misiones que la definieron.` },
   { titulo: 'Tus números', texto: 'Cifras con su periodo pegado: puntos del año, misiones hechas, jefes vencidos y sesiones en vivo.' },
   { titulo: 'Tu gente', texto: 'Los miembros con quienes más conversaste y los que encontraste en el Radar.' },
 ];

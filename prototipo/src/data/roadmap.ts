@@ -107,7 +107,7 @@ function jefeDeSemana(semana: 1 | 3 | 4, nombre: string, descripcion: string, fi
 }
 
 export const plan: Plan = {
-  id: IDS.plan, titulo: 'Conseguir mis tres primeros clientes de automatización', clase: 'mago', semanaActual: 2,
+  id: IDS.plan, titulo: 'Conseguir mis tres primeros clientes de automatización', clase: 'mercenario', semanaActual: 2,
   inicio: '2026-12-01T00:00:00-03:00', fin: '2026-12-28T23:59:00-03:00', plazoTerminado: false,
   minutosSemana: 600, misiones,
   jefes: [
