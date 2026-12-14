@@ -86,6 +86,7 @@ test('P18 concilia los nombres del glosario, menú y títulos de la demo', () =>
     wrapped: rutas.wrapped(), menu: rutas.menu(),
   };
   for (const item of [...GRUPOS_MENU.flatMap(({ items }) => [...items]), ...DESTINOS_PRINCIPALES]) {
+    if ('externo' in item) continue; // El Glosario Imperial vive fuera de la demo, en el sitio de Imperio.
     const clave = Object.entries(estaticas).find(([, ruta]) => ruta === item.ruta)?.[0];
     expect(clave, item.ruta).toBeDefined();
     expect(item.nombre, item.ruta).toBe(nombreDe(clave!));

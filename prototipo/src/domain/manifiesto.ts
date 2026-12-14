@@ -87,6 +87,9 @@ export const DESTINOS_PRINCIPALES = [
   { id: 'menu', nombre: 'Menú', ruta: rutas.menu(), icono: 'menu', especial: false },
 ] as const;
 
+/** El Glosario Imperial publicado por Imperio. Se abre en otra pestaña: no es parte de la demo. */
+export const GLOSARIO_IMPERIAL = 'https://imperio-onboarding.vercel.app/glosario';
+
 /** Grupos del menú lateral de escritorio y de la página Menú del celular. */
 export const GRUPOS_MENU = [
   {
@@ -104,6 +107,7 @@ export const GRUPOS_MENU = [
       { nombre: 'Ranking', ruta: rutas.ranking(), icono: 'ranking' },
       { nombre: 'Radar', ruta: rutas.radar(), icono: 'radar' },
       { nombre: 'Sesiones', ruta: rutas.sesiones(), icono: 'sesiones' },
+      { nombre: 'Glosario', ruta: GLOSARIO_IMPERIAL, icono: 'clase', externo: true },
     ],
   },
   {
@@ -111,6 +115,7 @@ export const GRUPOS_MENU = [
     items: [
       { nombre: 'Mis cosas', ruta: rutas.misCosas(), icono: 'mis-cosas' },
       { nombre: 'Beneficios', ruta: rutas.beneficios(), icono: 'beneficios' },
+      { nombre: 'Wrapped 2026', ruta: rutas.wrapped(), icono: 'corona' },
     ],
   },
 ] as const;

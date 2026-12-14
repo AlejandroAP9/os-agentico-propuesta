@@ -27,6 +27,8 @@ const detalles: Record<string, string> = {
   Sesiones: 'Agenda de sesiones en vivo con día y hora',
   'Mis cosas': 'Guardados, notas e ideas',
   Beneficios: 'Convenios, apps y plantillas',
+  'Wrapped 2026': 'Tu año en el OS: lo que ganaste en 2026',
+  Glosario: 'Los términos de Imperio. Se abre en otra pestaña',
 };
 ---
 <Demo titulo="Menú" destino="menu">
@@ -57,7 +59,8 @@ const detalles: Record<string, string> = {
             <Fila class="no-sesion-en-vivo" href={item.ruta} icono="sesiones" titulo={item.nombre} detalle={proxima ? `Próxima: ${proxima.titulo}, ${horario(proxima)}.` : detalles[item.nombre]} />
           </>
         ) : (
-          <Fila href={item.ruta} icono={item.icono as NombreIcono} titulo={item.nombre} detalle={detalles[item.nombre]} />
+          <Fila href={item.ruta} icono={item.icono as NombreIcono} titulo={item.nombre} detalle={detalles[item.nombre]}
+            {...('externo' in item ? { target: '_blank', rel: 'noopener' } : {})} />
         ))}
       </Tarjeta>
     ))}
@@ -168,7 +171,8 @@ const detalles: Record<string, string> = {
     .menu :global(.fila) { padding-block: var(--e-1); }
     .salida { grid-column: 4; margin: 0; padding: 0; border: 0; justify-self: start; }
   }
-  @media (min-width: 1100px) and (max-height: 720px) {
+  /* Portátiles bajos: el menú lateral ya muestra todo; aquí basta el nombre de cada sección. */
+  @media (min-width: 1100px) and (max-height: 800px) {
     .menu :global(.fila__detalle) { display: none; }
   }
 </style>

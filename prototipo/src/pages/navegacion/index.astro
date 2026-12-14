@@ -39,8 +39,8 @@ const escritorio = conTexto(posiciones.escritorio, textosEscritorio);
 const dondeEsta = [
   { que: 'Hoy, Roadmap y Buscar', celular: 'Barra inferior', escritorio: 'Menú lateral, arriba', ruta: rutas.hoy() },
   { que: 'Wrapped 2026', celular: 'Botón dorado al centro de la barra', escritorio: 'Acceso dorado en la cabecera, junto a la fecha', ruta: rutas.wrapped() },
-  { que: 'Resumen, Ranking, Radar y Sesiones', celular: 'Menú, grupo Comunidad', escritorio: 'Menú lateral, grupo Comunidad', ruta: rutas.comunidad() },
-  { que: 'Mis cosas, Beneficios', celular: 'Menú', escritorio: 'Menú lateral, grupo Tuyo', ruta: rutas.menu() },
+  { que: 'Resumen, Ranking, Radar, Sesiones y Glosario', celular: 'Menú, grupo Comunidad', escritorio: 'Menú lateral, grupo Comunidad', ruta: rutas.comunidad() },
+  { que: 'Mis cosas, Beneficios y Wrapped 2026', celular: 'Menú', escritorio: 'Menú lateral, grupo Tuyo', ruta: rutas.menu() },
   { que: 'Sesiones y la sesión en vivo', celular: 'Cabecera y franja', escritorio: 'Cabecera y franja', ruta: enVivo(rutas.sesiones()) },
   { que: 'Mi perfil y Ajustes', celular: 'Avatar en la cabecera', escritorio: 'Avatar en la cabecera', ruta: rutas.perfil() },
   { que: 'Volver a Hoy', celular: 'La corona, arriba a la izquierda', escritorio: 'La corona, arriba a la izquierda', ruta: rutas.hoy() },
@@ -99,13 +99,13 @@ const resuelve = [
         src="navegacion-menu-390"
         ancho={390}
         titulo="Menú, 390 px"
-        alt="El Menú abierto en el celular: Comunidad con Resumen, Ranking, Radar y Sesiones; Tuyo con Mis cosas y Beneficios; al final Mi perfil y Ajustes."
+        alt="El Menú abierto en el celular: Comunidad con Resumen, Ranking, Radar, Sesiones y Glosario; Tuyo con Mis cosas, Beneficios y Wrapped 2026; al final Mi perfil y Ajustes."
         demo={{ ruta: rutas.menu(), texto: 'Abrir el Menú' }}
       />
       <div class="doc-prosa">
         <p>
-          Menú tiene su propia pantalla y puedes salir con Atrás. Dentro están Comunidad (Resumen, Ranking, Radar y
-          Sesiones), Tuyo (Mis cosas y Beneficios) y los accesos a Mi perfil y Ajustes.
+          Menú tiene su propia pantalla y puedes salir con Atrás. Dentro están Comunidad (Resumen, Ranking, Radar,
+          Sesiones y Glosario), Tuyo (Mis cosas, Beneficios y Wrapped 2026) y los accesos a Mi perfil y Ajustes.
         </p>
         <p class="doc-secundario">
           En escritorio, Comunidad y Tuyo están siempre a la vista en el menú lateral.

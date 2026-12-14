@@ -352,7 +352,7 @@ export const PROBLEMAS: Problema[] = [
   {
     id: 'P04', nombre: 'Menú plano y saturado', tema: 'A', gravedad: 'Media', clase: 'parte',
     cambio:
-      'El menú tiene tres grupos con separador: Hoy, Buscar y Roadmap; Comunidad (Resumen, Ranking, Radar y Sesiones); Tuyo (Mis cosas y Beneficios). Se van los «Nuevo» que no vencen. Wrapped 2026 tiene su propio acceso en la barra del celular y en la cabecera de escritorio. El grupo del equipo va aparte.',
+      'El menú tiene tres grupos con separador: Hoy, Buscar y Roadmap; Comunidad (Resumen, Ranking, Radar, Sesiones y el Glosario Imperial, que se abre en otra pestaña); Tuyo (Mis cosas, Beneficios y Wrapped 2026). Se van los «Nuevo» que no vencen. Wrapped 2026 tiene su propio acceso en la barra del celular y en la cabecera de escritorio. El grupo del equipo va aparte.',
     prueba: 'Abre Menú en el celular o mira el menú lateral en una pantalla ancha.',
     pruebas: [evidencia.buscarYVolver],
     enlace: { ruta: rutas.menu(), texto: 'Menú' },
