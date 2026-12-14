@@ -46,6 +46,29 @@ test('el aviso ofrece instalar cuando Chromium móvil recibe beforeinstallprompt
   await expect(aviso).toBeHidden();
 });
 
+test('el aviso se oculta durante la edición sin recordar un cierre', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'webkit-movil', 'Sólo en WebKit móvil');
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'webdriver', { get: () => false });
+  });
+  await page.clock.install();
+  await page.goto('/demo/buscar/');
+  await expect(page.locator('[data-isla="aviso-instalar"]')).toHaveAttribute('data-montado', 'true');
+
+  const campo = page.getByRole('searchbox', { name: 'Buscar' });
+  const aviso = page.getByRole('dialog', { name: 'Instala el OS en tu celular' });
+  await campo.focus();
+  await page.clock.runFor(4500);
+  await expect(aviso).toBeHidden();
+
+  await campo.blur();
+  await expect(aviso).toBeVisible();
+  await campo.focus();
+  await expect(aviso).toBeHidden();
+  await campo.blur();
+  await expect(aviso).toBeVisible();
+});
+
 test('la PWA conserva Hoy y muestra una salida para rutas sin guardar', async ({ page, context, browserName }) => {
   test.skip(browserName !== 'chromium', 'Sólo en Chromium');
 

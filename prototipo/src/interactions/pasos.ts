@@ -3,6 +3,7 @@ import type { DatosOS } from '../domain/datos';
 import { identidadActual, marcarPaso, suscribirEstado } from './estado-demo';
 import { texto } from './regiones';
 
+// La isla usa el estado local compartido. ListaMisiones pasa el adaptador en el montaje.
 export function montarPasos(raiz: HTMLElement, _datos: DatosOS) {
   const misionId = raiz.dataset['mision'];
   const xp = Number(raiz.dataset['xp'] ?? 0);

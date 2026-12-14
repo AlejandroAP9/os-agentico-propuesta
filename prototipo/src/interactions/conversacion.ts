@@ -170,6 +170,7 @@ export function montarConversacion(raiz: HTMLElement, datos: Pick<DatosOS, 'resp
       const url = new URL(location.href);
       url.searchParams.set('hilo', hilo);
       history.replaceState(history.state, '', url);
+      raiz.dispatchEvent(new Event('osa:hilo-creado'));
     }
     const seguirAlEnviar = !repetir || (sigue && alFinal());
     const control = new AbortController();

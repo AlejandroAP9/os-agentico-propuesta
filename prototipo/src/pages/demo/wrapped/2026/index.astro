@@ -1,136 +1,197 @@
 ---
-import { NOMBRE_CLASE } from '../../../../components/roadmap/plan';
-/**
- * Wrapped 2026: una página simple que explica cómo quedaría (no reconstruye el reproductor). Cerrable, sin sonido
- * automático y con «Saltar al final». Colores del sistema, sin degradados.
- */
+import { Image } from 'astro:assets';
 import Demo from '../../../../layouts/Demo.astro';
+import arteProgreso from '../../../../assets/arte/ninja.png';
+import artePlan from '../../../../assets/arte/dragon.png';
+import arteConstancia from '../../../../assets/arte/warrior.png';
+import artePuesto from '../../../../assets/arte/wizard.png';
 import Boton from '../../../../components/ui/Boton.astro';
-import Icono from '../../../../components/ui/Icono.astro';
-import { plan, yo } from '../../../../data/catalogo';
+import { yo } from '../../../../data/miembros';
 import { rutas } from '../../../../domain/manifiesto';
-import { miles, nivelCorto, puesto, puntos } from '../../../../domain/formato';
+import { estadoInicial } from '../../../../interactions/estado-demo';
+import { cifrasWrapped } from '../../../../interactions/wrapped';
 
-const hechas = plan.misiones.filter((m) => m.estado === 'hecha').length;
-const vencidos = plan.jefes.filter((j) => j.estado === 'vencido').length;
+const cifras = cifrasWrapped(estadoInicial(yo.id));
 const tarjetas = [
-  { titulo: 'Tu año en una frase', texto: 'Una línea escrita con lo que más hiciste: tus búsquedas, tus misiones y las sesiones a las que fuiste.' },
-  { titulo: 'Tu personaje', texto: `El arte de tu personaje del Roadmap (este año, ${NOMBRE_CLASE[plan.clase]}) con las misiones que la definieron.` },
-  { titulo: 'Tus números', texto: 'Cifras con su periodo pegado: puntos del año, misiones hechas, jefes vencidos y sesiones en vivo.' },
-  { titulo: 'Tu gente', texto: 'Los miembros con quienes más conversaste y los que encontraste en el Radar.' },
-];
+  { titulo: 'Tu progreso', arte: arteProgreso, datos: [
+    { clave: 'puntos', etiqueta: 'Puntos acumulados' },
+    { clave: 'numeroNivel', etiqueta: 'Nivel alcanzado' },
+  ] },
+  { titulo: 'Tu plan actual', arte: artePlan, datos: [
+    { clave: 'misiones', etiqueta: 'Misiones completadas' },
+    { clave: 'jefes', etiqueta: 'Jefes vencidos' },
+  ] },
+  { titulo: 'Tu constancia', arte: arteConstancia, datos: [
+    { clave: 'racha', etiqueta: 'Racha actual en días' },
+    { clave: 'mejorRacha', etiqueta: 'Mejor racha en días' },
+  ] },
+  { titulo: 'Tu puesto en el Ranking', arte: artePuesto, datos: [
+    { clave: 'puesto', etiqueta: 'Últimos 30 días' },
+  ] },
+] as const;
+
+const resumen = [
+  { clave: 'puntos', etiqueta: 'Puntos acumulados', atributos: { 'data-wrapped-puntos': true } },
+  { clave: 'nivel', etiqueta: 'Nivel alcanzado', atributos: { 'data-marcador': 'nivel' } },
+  { clave: 'misiones', etiqueta: 'Misiones en el plan actual', atributos: { 'data-wrapped-misiones': true } },
+  { clave: 'jefes', etiqueta: 'Jefes vencidos en el plan actual', atributos: { 'data-wrapped-jefes': true } },
+  { clave: 'racha', etiqueta: 'Racha actual en días' },
+  { clave: 'mejorRacha', etiqueta: 'Mejor racha en días' },
+  { clave: 'puesto', etiqueta: 'Puesto en los últimos 30 días', atributos: { 'data-wrapped-puesto': true } },
+] as const;
 ---
 <Demo titulo="Wrapped 2026" destino="wrapped" ancho="lectura">
-  <header class="cab">
-    <div class="cab__textos">
-      <h1 class="cab__titulo">Wrapped 2026</h1>
-      <p class="cab__desc">Tu año en el OS en cuatro tarjetas. Así quedaría el recorrido: lo ves a tu ritmo, sin sonido automático, y lo cierras cuando quieras.</p>
+  <section class="wrapped" data-isla="wrapped" aria-labelledby="wrapped-titulo">
+    <header class="cab">
+      <div>
+        <h1 id="wrapped-titulo">Wrapped 2026</h1>
+        <p class="nota">Sin sonido</p>
+      </div>
+      <Boton variante="fantasma" href={rutas.hoy()} icono="cerrar" aria-label="Cerrar Wrapped y volver a Hoy" />
+    </header>
+
+    <div class="avance" data-region="avance" aria-hidden="true" hidden>
+      {Array.from({ length: tarjetas.length + 1 }, () => <span data-region="tramo"><i></i></span>)}
     </div>
-    <Boton variante="fantasma" href={rutas.hoy()} icono="cerrar" aria-label="Cerrar Wrapped y volver a Hoy" />
-  </header>
 
-  <div class="controles" aria-label="Controles del recorrido" role="group">
-    <a class="control" href="#final"><Icono nombre="siguiente" tamano={16} />Saltar al final</a>
-    <p class="controles__nota">Sonido apagado. Se activa sólo si tú lo pides. Pausa con la barra espaciadora; flechas para avanzar.</p>
-  </div>
+    <div class="tarjetas">
+      {tarjetas.map(({ titulo, datos, arte }, i) => (
+        <section class="tarjeta historia" data-region="tarjeta">
+          <Image class="historia__arte" src={arte} alt="" width={960} height={540} fit="cover" loading={i === 0 ? 'eager' : 'lazy'} />
+          <p class="historia__paso" aria-hidden="true">{i + 1} de {tarjetas.length + 1}</p>
+          <h2>{titulo}</h2>
+          <dl class="historia__datos">
+            {datos.map(({ clave, etiqueta }) => (
+              <div>
+                <dt>{etiqueta}</dt>
+                <dd data-cifra={clave}>{cifras[clave]}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      ))}
 
-  <ol class="tarjetas">
-    {tarjetas.map((t, i) => (
-      <li class="tarjeta">
-        <span class="tarjeta__n" aria-hidden="true">{i + 1}</span>
-        <div><h2 class="tarjeta__titulo">{t.titulo}</h2><p class="tarjeta__texto">{t.texto}</p></div>
-      </li>
-    ))}
-  </ol>
+      <section id="final" class="tarjeta final" data-region="tarjeta" aria-labelledby="final-titulo">
+        <div>
+          <h2 id="final-titulo">Tu resumen de 2026</h2>
+          <p class="nota" data-cifra="nombre" data-wrapped-nombre>{cifras.nombre}</p>
+        </div>
+        <dl class="final__datos">
+          {resumen.map(({ clave, etiqueta, ...dato }) => (
+            <div>
+              <dt>{etiqueta}</dt>
+              <dd data-cifra={clave} {...('atributos' in dato ? dato.atributos : {})}>{cifras[clave]}</dd>
+            </div>
+          ))}
+        </dl>
+        <p class="nota">Podrás compartir una tarjeta en la versión real.</p>
+        <div class="final__acciones">
+          <Boton variante="principal" href={rutas.hoy()}>Volver a Hoy</Boton>
+          <Boton data-action="repetir" hidden>Ver de nuevo</Boton>
+        </div>
+      </section>
+    </div>
 
-  <section id="final" class="final" aria-labelledby="final-titulo" tabindex="-1">
-    <h2 id="final-titulo" class="final__titulo">Tu resumen de 2026</h2>
-    <dl class="final__datos">
-      <div><dt>Puntos acumulados</dt><dd>{puntos(yo.puntos)}</dd></div>
-      <div><dt>Nivel</dt><dd class="oro">{nivelCorto(yo.nivel, yo.nombreNivel)}</dd></div>
-      <div><dt>Misiones hechas en tu plan actual</dt><dd>{miles(hechas)}</dd></div>
-      <div><dt>Jefes vencidos en tu plan actual</dt><dd>{miles(vencidos)}</dd></div>
-      <div><dt>Puesto en el Ranking, últimos 30 días</dt><dd>{puesto(yo.puesto30d)}</dd></div>
-    </dl>
-    <p class="final__nota">Es una vista de diseño: el reproductor animado y compartir una tarjeta exacta quedan para la versión real.</p>
-    <Boton variante="principal" href={rutas.hoy()}>Volver a Hoy</Boton>
+    <div class="controles" role="group" aria-label="Controles del recorrido" data-region="controles" hidden>
+      <Boton data-action="anterior" aria-disabled="true">Anterior</Boton>
+      <Boton data-action="pausa"><span data-region="pausa">Pausar</span></Boton>
+      <Boton data-action="siguiente">Siguiente</Boton>
+    </div>
+    <a class="saltar" href="#final" data-action="ir-final">Saltar al final</a>
+    <p class="visualmente-oculto" data-region="anuncio" aria-live="polite" aria-atomic="true"></p>
   </section>
 </Demo>
-<style>
-  .cab { display: flex; gap: var(--e-3); align-items: flex-start; justify-content: space-between; margin-bottom: var(--e-5); }
-  .cab__textos { display: grid; gap: var(--e-2); min-width: 0; }
-  .cab__titulo { font-size: var(--texto-3xl); font-weight: 520; letter-spacing: -0.025em; }
-  .cab__desc { color: var(--texto-1); }
-  .controles { display: grid; gap: var(--e-2); margin-bottom: var(--e-6); }
-  .control {
-    display: inline-flex; align-items: center; gap: var(--e-2); min-height: var(--tactil); justify-self: start;
-    padding: 0 var(--e-4); border-radius: var(--r-control); border: 1px solid var(--linea-fuerte); background: var(--superficie-2);
-    color: var(--texto-0); font: 600 var(--texto-sm) var(--fuente-ui); text-decoration: none; white-space: nowrap;
-  }
-  .controles__nota { font-size: var(--texto-sm); color: var(--texto-2); }
-  .tarjetas { list-style: none; margin: 0 0 var(--e-8); padding: 0; border-top: 1px solid var(--linea); }
-  .tarjeta { display: flex; gap: var(--e-4); padding: var(--e-4) 0; border-bottom: 1px solid var(--linea); }
-  .tarjeta__n {
-    display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: var(--r-control);
-    background: var(--superficie-2); font: 400 0.75rem var(--fuente-ui); color: var(--oro);
-  }
-  .tarjeta__titulo { font: 600 var(--texto-md) / 1.4 var(--fuente-ui); margin-bottom: var(--e-1); }
-  .tarjeta__texto { color: var(--texto-1); font-size: var(--texto-sm); }
-  .final {
-    display: grid; gap: var(--e-4); justify-items: start; padding: var(--e-5); border-radius: var(--r-tarjeta);
-    border: 1px solid var(--oro-borde); background: var(--superficie-1); scroll-margin-top: calc(var(--cabecera) + var(--e-4));
-  }
-  .final__titulo { font-size: var(--texto-xl); }
-  .final__datos { display: grid; gap: var(--e-3); margin: 0; width: 100%; }
-  .final__datos div { display: flex; justify-content: space-between; gap: var(--e-3); padding-bottom: var(--e-2); border-bottom: 1px solid var(--linea); }
-  .final__datos dt { color: var(--texto-1); font-size: var(--texto-sm); }
-  .final__datos dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
-  .oro { color: var(--oro); }
-  .final__nota { font-size: var(--texto-sm); color: var(--texto-2); }
 
-  @media (min-width: 1100px) {
-    :global(main#contenido):has(> .tarjetas + .final) {
-      max-width: calc(var(--contenedor) + 2 * var(--margen-pantalla));
-      padding-block: var(--e-6);
-    }
-    .cab { margin-bottom: var(--e-3); }
-    .cab__titulo, .tarjeta__titulo, .final__titulo { font-family: var(--fuente-titulo); font-weight: var(--peso-titulo); }
-    .cab__desc, .controles__nota, .tarjeta__texto, .final__nota { max-width: 60ch; }
-    .controles {
-      grid-template-columns: auto minmax(0, 1fr);
-      align-items: center;
-      column-gap: var(--e-4);
-      margin-bottom: var(--e-4);
-    }
-    .tarjetas {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: var(--e-3);
-      border: 0;
-      margin-bottom: var(--e-4);
-    }
-    .tarjeta, .final {
-      padding: var(--e-4);
-      border-radius: var(--r-tarjeta);
-      background: var(--cristal-tarjeta);
-      box-shadow: var(--cristal-luz), var(--cristal-sombra);
-    }
-    .tarjeta { display: grid; align-content: start; gap: var(--e-2); border: 1px solid transparent; }
-    .tarjeta__n { font-size: var(--texto-sm); }
-    .tarjeta__titulo { font-size: var(--texto-xl); line-height: var(--interlineado-titulo); }
-    .final { gap: var(--e-3); }
-    .final__datos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .final__datos div { display: grid; align-content: space-between; gap: var(--e-1); }
-    .final__datos div:last-child { grid-column: span 2; }
-    .final__datos dd { text-align: start; white-space: normal; }
+<script>
+  import { montarWrapped } from '../../../../interactions/wrapped';
+
+  const raiz = document.querySelector<HTMLElement>('[data-isla="wrapped"]');
+  if (raiz) montarWrapped(raiz);
+</script>
+
+<style>
+  .wrapped, .tarjetas { display: grid; gap: var(--e-3); }
+  .cab { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--e-2); }
+  .cab h1, .tarjeta h2 { font-weight: var(--peso-titulo); }
+  .nota { margin: 0; color: var(--texto-1); font-size: var(--texto-sm); }
+  .cab .nota, .final h2 + .nota { margin-top: var(--e-1); }
+
+  .avance { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--e-2); }
+  .avance > span { height: 4px; overflow: hidden; border-radius: var(--r-total); background: var(--linea-fuerte); }
+  .avance > .tramo-actual { box-shadow: inset 0 0 0 1px var(--verde); }
+  .avance i { display: block; height: 100%; background: var(--verde); transform: scaleX(var(--avance-tarjeta, 0)); transform-origin: left; }
+
+  .tarjeta {
+    min-width: 0;
+    padding: var(--e-5);
+    border: 1px solid transparent;
+    border-radius: var(--r-tarjeta);
+    background: var(--cristal-tarjeta);
+    box-shadow: var(--cristal-luz), var(--cristal-sombra);
   }
-  @media (min-width: 1100px) and (max-height: 800px) {
-    .cab__titulo { font-size: var(--texto-2xl); }
-    .final__aviso, .cab__nota { font-size: var(--texto-xs); }
+  /* Cada tarjeta es una escena: el arte de un personaje al fondo, velado hacia el texto, y un filo champaña. */
+  .historia {
+    position: relative; isolation: isolate; overflow: hidden;
+    display: grid; align-content: center; gap: var(--e-3);
+    border-color: rgb(from var(--oro-champana) r g b / 0.26);
+    box-shadow: var(--cristal-luz), 0 26px 60px -30px rgb(from var(--oro) r g b / 0.5);
   }
-  @media (min-width: 1100px) and (max-height: 720px) {
-    .controles__nota, .cab__desc { display: none; }
-    .tarjeta__texto { font-size: var(--texto-xs); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-    .final__nota { display: none; }
+  .historia__arte {
+    position: absolute; inset: 0; z-index: -2;
+    width: 100%; height: 100%; object-fit: cover; object-position: center 28%;
+    opacity: 0.82;
+  }
+  .historia::after {
+    content: ''; position: absolute; inset: 0; z-index: -1;
+    background:
+      linear-gradient(95deg, rgb(from var(--fondo) r g b / 0.94) 8%, rgb(from var(--fondo) r g b / 0.72) 46%, rgb(from var(--fondo) r g b / 0.18)),
+      linear-gradient(0deg, rgb(from var(--fondo) r g b / 0.55), rgb(from var(--fondo) r g b / 0) 55%);
+  }
+  .historia__paso { margin: 0; color: var(--oro-champana); font-size: var(--texto-sm); letter-spacing: 0.02em; }
+  .historia h2 { font-size: var(--texto-2xl); }
+  [data-montado] .historia { min-height: clamp(14rem, 42dvh, 27rem); }
+  @media (max-width: 899px) {
+    [data-montado] .historia { min-height: clamp(18rem, 50dvh, 32rem); align-content: end; padding-bottom: var(--e-6); }
+    .historia::after {
+      background: linear-gradient(0deg, rgb(from var(--fondo) r g b / 0.96) 22%, rgb(from var(--fondo) r g b / 0.7) 55%, rgb(from var(--fondo) r g b / 0.12));
+    }
+  }
+  .historia__datos { display: flex; flex-wrap: wrap; gap: var(--e-4) clamp(var(--e-8), 6vw, 5rem); margin: 0; }
+  .historia__datos div { display: flex; flex-direction: column-reverse; }
+  .tarjeta dt { color: var(--texto-1); font-size: var(--texto-sm); }
+  .tarjeta dd {
+    margin: 0;
+    color: var(--oro);
+    font-family: var(--fuente-titulo);
+    font-weight: var(--peso-titulo);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--interlineado-titulo);
+  }
+  .historia__datos dd { font-size: clamp(2.5rem, 1.5rem + 5vw, 5rem); }
+
+  .final { display: grid; gap: var(--e-3); scroll-margin-top: var(--e-4); border-color: rgb(from var(--oro-champana) r g b / 0.26); }
+  .final__datos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-2) var(--e-3); margin: 0; }
+  .final__datos div { display: grid; align-content: start; gap: var(--e-1); padding-top: var(--e-2); border-top: 1px solid var(--linea); }
+  .final__datos dd { font-size: var(--texto-xl); }
+  .final__acciones { display: flex; flex-wrap: wrap; gap: var(--e-2); }
+
+  .controles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e-2); }
+  .controles :global(.boton) { min-width: 0; padding-inline: var(--e-1); }
+  .saltar { display: inline-flex; justify-self: center; align-items: center; min-height: var(--tactil); font-size: var(--texto-sm); }
+  .saltar[aria-disabled='true'] { color: var(--texto-2); cursor: default; }
+
+  @media (min-width: 900px) {
+    :global(main#contenido):has(> .wrapped) { max-width: calc(52rem + 2 * var(--margen-pantalla)); padding-block: var(--e-5); }
+    .final__datos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .wrapped:not([data-montado]) .tarjetas { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .wrapped:not([data-montado]) .historia h2 { font-size: var(--texto-xl); }
+    .wrapped:not([data-montado]) .historia__datos { gap: var(--e-2); }
+    .wrapped:not([data-montado]) .historia__datos dd { font-size: var(--texto-2xl); }
+    .wrapped:not([data-montado]) .final { grid-column: 1 / -1; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-montado] .tarjeta:not([hidden]) { animation: mostrar var(--dur-rapida) var(--curva) both; }
+    @keyframes mostrar { from { opacity: 0.85; } to { opacity: 1; } }
   }
 </style>

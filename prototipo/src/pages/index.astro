@@ -42,14 +42,14 @@ const numeros = [
   {
     cifra: '1',
     nombre: 'pantalla en compu',
-    detalle: 'Cada sección de la demo cabe entera, sin bajar, de 1280 × 650 a 1920 × 1080. Una prueba lo revisa en cada cambio.',
+    detalle: 'Las 16 vistas principales de la demo caben enteras, sin bajar, de 1280 × 650 a 1920 × 1080. Una prueba lo revisa en cada cambio.',
     ruta: rutas.pruebaDiseno('tests/e2e/una-pantalla.spec.ts'),
     enlace: 'Ver la prueba',
   },
   {
     cifra: '97+',
     nombre: 'Lighthouse en celular',
-    detalle: 'Rendimiento de 97 a 100 y accesibilidad 100 en la portada, Hoy, Buscar y el Roadmap publicados (13 dic 2026). Al abrir, ninguna pasa de 155 KB comprimidos; el tope que revisa la prueba es 300.',
+    detalle: 'Rendimiento de 97 a 100 y accesibilidad 100 en la portada, Hoy, Buscar y el Roadmap publicados (medido el 13 y el 14 dic 2026). Según el presupuesto del repositorio, al abrir pesan entre 39 y 207 KB comprimidos; el tope que revisa la prueba es 300.',
     ruta: `${REPOSITORIO}/blob/main/prototipo/tests/contratos/presupuesto.test.ts`,
     enlace: 'Ver el presupuesto de peso',
   },
@@ -67,7 +67,7 @@ const entregables = [
     n: 2,
     pedido: 'La navegación en compu y en celu: dónde quedan el menú, las sesiones en vivo y el perfil.',
     nombre: 'Navegación',
-    detalle: 'Barra inferior y Menú en el celular, menú lateral en escritorio y acceso a Wrapped 2026 en ambos.',
+    detalle: 'Barra inferior y Menú en el celular, menú lateral en escritorio y acceso al recorrido de cinco tarjetas de Wrapped 2026 en ambos.',
     ruta: rutas.navegacion(),
   },
   {
@@ -172,7 +172,7 @@ const entregables = [
         ))}
       </ul>
       <p class="numeros__pie">
-        La pantalla más larga del OS, el Roadmap en el celular, pasa de {roadmapAntes} a un tope de {roadmapAhora}.
+        La pantalla más larga del OS, el plan del Roadmap en el celular, pasa de {roadmapAntes} a un tope de {roadmapAhora}.{' '}
         <a href={`${ANTES_Y_DESPUES}#en-numeros`}>Ver las siete mediciones</a>
       </p>
     </section>
@@ -401,6 +401,7 @@ const entregables = [
     font-size: var(--texto-sm);
   }
   .portada__qr-texto strong {
+    display: block;
     color: var(--texto-0);
     font-weight: 600;
   }

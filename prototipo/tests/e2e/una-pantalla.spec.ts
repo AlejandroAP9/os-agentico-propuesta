@@ -20,7 +20,10 @@ for (const tamano of tamanos) {
     const desbordes: string[] = [];
 
     for (const ruta of pantallasDemo) {
-      await page.goto(ruta);
+      const respuesta = await page.goto(ruta);
+      expect(respuesta?.status(), `HTTP de ${ruta}`).toBe(200);
+      await expect(page).toHaveURL(ruta);
+      await expect(page.getByRole('main').getByRole('heading', { level: 1 }), `Encabezado de ${ruta}`).toBeVisible();
       const alto = await page.evaluate(async () => {
         await document.fonts.ready;
         return document.documentElement.scrollHeight;

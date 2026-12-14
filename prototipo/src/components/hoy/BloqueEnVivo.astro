@@ -101,9 +101,12 @@ const vivo = enVivoCon(sesiones, 'normal')[0];
   .vivo :global(.vivo__entrar) {
     min-width: 10rem;
   }
-  @media (max-width: 479px) {
-    .vivo :global(.vivo__entrar) {
-      width: 100%;
-    }
+  /* Celular: una fila compacta, para que la misión y el hallazgo entren en la primera pantalla. */
+  @media (max-width: 599px) {
+    .vivo__fila { flex-wrap: nowrap; gap: var(--e-3); }
+    .vivo__textos { flex: 1 1 auto; }
+    .vivo__titulo { font-size: var(--texto-xl); }
+    .vivo__detalle { -webkit-line-clamp: 1; line-clamp: 1; font-size: var(--texto-sm); }
+    .vivo :global(.vivo__entrar) { min-width: 0; flex: none; }
   }
 </style>

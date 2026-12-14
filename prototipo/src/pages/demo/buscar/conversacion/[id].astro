@@ -195,6 +195,8 @@ const estilo = [
 
 <script>
   import { almacenSeguro } from '../../../../domain/almacenamiento.js';
+  import { claveSesion, identidadActual, suscribirEstado } from '../../../../interactions/estado-demo';
+  import { leerHilo } from '../../../../interactions/enlaces';
 
   // Ajustes de presentación de la conversación.
   const sesion = almacenSeguro('sessionStorage');
@@ -240,17 +242,38 @@ const estilo = [
     });
 
     // Modelo: un ajuste de la conversación, recordado en esta pestaña.
-    const clave = `osa:modelo:${raiz.dataset['conversacion']}`;
+    const idConversacion = raiz.dataset['conversacion'];
+    const clave = (miembroId: string) => {
+      const hilo = idConversacion === 'nueva' ? leerHilo(new URLSearchParams(location.search).get('hilo')) : idConversacion;
+      return hilo ? claveSesion(miembroId, `modelo:${hilo}`) : null;
+    };
     const actual = raiz.querySelector('[data-modelo-actual]');
     const modelos = raiz.querySelectorAll<HTMLInputElement>('input[name="modelo"]');
-    const preferencia = sesion.getItem(clave);
-    const guardado = [...modelos].some((modelo) => modelo.value === preferencia) ? preferencia : null;
+    let miembroModelo: string | undefined;
+    let preferenciaPendiente: string | undefined;
+    suscribirEstado(({ miembroId }) => {
+      if (miembroId === miembroModelo) return;
+      miembroModelo = miembroId;
+      preferenciaPendiente = undefined;
+      const claveActual = clave(miembroId);
+      const preferencia = claveActual ? sesion.getItem(claveActual) : null;
+      const elegido = [...modelos].find((modelo) => modelo.value === preferencia)
+        ?? [...modelos].find((modelo) => modelo.defaultChecked);
+      if (elegido) elegido.checked = true;
+      if (elegido && actual) actual.textContent = elegido.value;
+    });
+    raiz.addEventListener('osa:hilo-creado', () => {
+      if (!preferenciaPendiente || miembroModelo !== identidadActual()) return;
+      const claveActual = clave(miembroModelo);
+      if (claveActual) sesion.setItem(claveActual, preferenciaPendiente);
+      preferenciaPendiente = undefined;
+    });
     modelos.forEach((r) => {
-      if (guardado) r.checked = r.value === guardado;
-      if (r.checked && actual) actual.textContent = r.value;
       r.addEventListener('change', () => {
         if (!r.checked) return;
-        sesion.setItem(clave, r.value);
+        const claveActual = clave(identidadActual());
+        if (claveActual) sesion.setItem(claveActual, r.value);
+        else preferenciaPendiente = r.value;
         if (actual) actual.textContent = r.value;
         r.closest('details')?.removeAttribute('open');
       });

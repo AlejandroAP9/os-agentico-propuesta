@@ -8,3 +8,16 @@ export async function registrarServiceWorker() {
     // La página sigue disponible aunque el navegador bloquee el worker.
   }
 }
+
+/** Borra las páginas visitadas y conserva los recursos y la salida sin conexión. */
+export async function limpiarCacheNavegacion() {
+  if (!('caches' in globalThis)) return;
+  try {
+    const nombres = await caches.keys();
+    await Promise.all(nombres
+      .filter((nombre) => nombre.startsWith('os-agentico-navegacion-') || nombre === 'os-agentico-v1')
+      .map((nombre) => caches.delete(nombre)));
+  } catch {
+    // El cierre y el reinicio siguen disponibles si el navegador bloquea Cache Storage.
+  }
+}

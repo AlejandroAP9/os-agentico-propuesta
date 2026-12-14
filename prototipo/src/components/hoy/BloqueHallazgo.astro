@@ -91,4 +91,9 @@ const { fuente: f, conversacionId, motivo } = inicial.dato;
     flex-wrap: wrap;
     gap: var(--e-2);
   }
+  @media (max-width: 599px) {
+    .hallazgo :global(.tarjeta__titulo) { font-size: var(--texto-xl); }
+    .hallazgo__cuerpo { gap: var(--e-3); }
+    .hallazgo__motivo { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; font-size: var(--texto-sm); }
+  }
 </style>

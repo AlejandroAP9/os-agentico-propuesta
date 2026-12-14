@@ -48,7 +48,6 @@ function titulosDePlantilla(plantilla: ts.TemplateExpression, fuente: ts.SourceF
 function leerTitulos(archivo: string, texto: string): Set<string> {
   const fuente = ts.createSourceFile(archivo, texto, ts.ScriptTarget.Latest, true);
   const pruebas = new Set<string>();
-  const grupos = new Set<string>();
   for (const sentencia of fuente.statements) {
     if (!ts.isImportDeclaration(sentencia) || !ts.isStringLiteral(sentencia.moduleSpecifier)) continue;
     const paquete = sentencia.moduleSpecifier.text;
@@ -57,9 +56,8 @@ function leerTitulos(archivo: string, texto: string): Set<string> {
     if (!miembros || !ts.isNamedImports(miembros)) continue;
     for (const { name, propertyName } of miembros.elements) {
       const exportado = (propertyName ?? name).text;
-      // «it» es un alias de «test» en Vitest. Sus suites también se declaran con «describe».
+      // «it» es un alias de «test» en Vitest.
       if (exportado === 'test' || (paquete === 'vitest' && exportado === 'it')) pruebas.add(name.text);
-      if (paquete === 'vitest' && exportado === 'describe') grupos.add(name.text);
     }
   }
 
@@ -67,11 +65,9 @@ function leerTitulos(archivo: string, texto: string): Set<string> {
   function visitar(nodo: ts.Node) {
     if (ts.isCallExpression(nodo)) {
       const llamada = nodo.expression;
-      const esPrueba = ts.isIdentifier(llamada) && (pruebas.has(llamada.text) || grupos.has(llamada.text));
-      const esGrupo = ts.isPropertyAccessExpression(llamada) && llamada.name.text === 'describe'
-        && ts.isIdentifier(llamada.expression) && pruebas.has(llamada.expression.text);
+      const esPrueba = ts.isIdentifier(llamada) && pruebas.has(llamada.text);
       const titulo = nodo.arguments[0];
-      if ((esPrueba || esGrupo) && titulo) {
+      if (esPrueba && titulo) {
         if (ts.isStringLiteralLike(titulo)) titulos.add(titulo.text);
         if (ts.isTemplateExpression(titulo)) {
           for (const generado of titulosDePlantilla(titulo, fuente)) titulos.add(generado);
@@ -83,6 +79,16 @@ function leerTitulos(archivo: string, texto: string): Set<string> {
   visitar(fuente);
   return titulos;
 }
+
+test('extrae títulos de pruebas individuales y omite títulos de suites', () => {
+  const fuente = `
+    import { describe, it as caso } from 'vitest';
+    import { test } from '@playwright/test';
+    describe('grupo Vitest', () => { caso('prueba de Vitest', () => {}); });
+    test.describe('grupo Playwright', () => { test('prueba de Playwright', () => {}); });
+  `;
+  expect([...leerTitulos('ejemplo.test.ts', fuente)]).toEqual(['prueba de Vitest', 'prueba de Playwright']);
+});
 
 const ids = (prefijo: string, total: number) =>
   Array.from({ length: total }, (_, i) => prefijo + String(i + 1).padStart(2, '0'));
@@ -104,7 +110,7 @@ function comprobarPrueba(origen: string, { archivo, titulo }: PruebaAutomatica) 
     titulos = leerTitulos(archivo, texto);
     titulosPorArchivo.set(archivo, titulos);
   }
-  expect(titulos, referencia).toContain(titulo);
+  expect.soft(titulos, referencia).toContain(titulo);
 }
 
 const casos = [...PROBLEMAS, ...NUEVOS];

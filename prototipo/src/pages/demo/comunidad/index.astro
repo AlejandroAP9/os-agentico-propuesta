@@ -6,7 +6,7 @@ import Encabezado from '../../../components/ui/Encabezado.astro';
 import Tarjeta from '../../../components/ui/Tarjeta.astro';
 import Fila from '../../../components/ui/Fila.astro';
 import Boton from '../../../components/ui/Boton.astro';
-import { fuente, miembros, ranking, resumen } from '../../../data/catalogo';
+import { fuente, miembros, ranking, resumen, yo } from '../../../data/catalogo';
 import { rutas } from '../../../domain/manifiesto';
 import { miles, puesto, puntos, rangoSemana } from '../../../domain/formato';
 
@@ -29,7 +29,11 @@ const muestra = miembros.slice(1, 4);
     </Tarjeta>
 
     <Tarjeta titulo="Ranking" class="salida">
-      <p class="salida__dato">Últimos 30 días. Vas en el puesto {puesto(top.tuFila.puesto)} con {puntos(top.tuFila.puntos)}.</p>
+      <p class="salida__dato" data-comunidad-tu-fila>
+        <a href={rutas.perfil()} data-comunidad-nombre>{yo.nombre}</a>.
+        <span data-comunidad-periodo>Puesto </span><span data-comunidad-puesto>{puesto(yo.puesto30d)}</span><span data-comunidad-periodo> en los últimos 30 días</span>.
+        <span data-comunidad-puntos>{puntos(yo.puntos)}</span> acumulados.
+      </p>
       <div class="salida__filas">
         {top.top.slice(0, 3).map((f) => (
           <Fila href={rutas.miembro(f.miembroId)} titulo={f.nombre} meta={`${puesto(f.puesto)}, ${puntos(f.puntos)}`}>
@@ -53,6 +57,25 @@ const muestra = miembros.slice(1, 4);
     </Tarjeta>
   </div>
 </Demo>
+<script>
+  import { puntos } from '../../../domain/formato';
+  import { suscribirEstado } from '../../../interactions/estado-demo';
+  import { progresoMarco } from '../../../interactions/progreso-marco';
+
+  const nombre = document.querySelector('[data-comunidad-nombre]');
+  const posicion = document.querySelector('[data-comunidad-puesto]');
+  const total = document.querySelector('[data-comunidad-puntos]');
+  const periodo = document.querySelectorAll<HTMLElement>('[data-comunidad-periodo]');
+  if (nombre && posicion && total) {
+    suscribirEstado((estado) => {
+      const { miembro, puntosActuales, puesto30d, nueva } = progresoMarco(estado);
+      nombre.textContent = miembro.nombre;
+      posicion.textContent = puesto30d;
+      total.textContent = puntos(puntosActuales);
+      for (const fragmento of periodo) fragmento.hidden = nueva;
+    });
+  }
+</script>
 <style>
   .salidas { display: grid; gap: var(--e-4); }
   .salidas > :global(*) { min-width: 0; }

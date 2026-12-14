@@ -1,9 +1,18 @@
-/* El archivo se sirve sin compilar. Cambia la versión al modificar el caché de la demo. */
+/* El build sustituye esta marca dentro del archivo que sirve Vercel. */
+const VERSION = '__VERSION_SW__';
 const PREFIJO_CACHE = 'os-agentico-';
-const CACHE = PREFIJO_CACHE + 'v1';
+const RECURSOS = PREFIJO_CACHE + 'recursos-' + VERSION;
+const NAVEGACIONES = PREFIJO_CACHE + 'navegacion-' + VERSION;
+const MAX_NAVEGACIONES = 30;
 const ORIGEN = globalThis.location?.origin;
 const HOY = '/demo/hoy/';
 const SIN_CONEXION = '/sin-conexion/';
+const RUTAS_PUBLICAS = new Set([
+  HOY, SIN_CONEXION, '/demo/buscar/', '/demo/comunidad/', '/demo/comunidad/ranking/',
+  '/demo/comunidad/radar/', '/demo/menu/', '/demo/mis-cosas/', '/demo/perfil/',
+  '/demo/perfil/ajustes/', '/demo/sesiones/', '/demo/beneficios/', '/demo/wrapped/2026/',
+]);
+const PREFIJOS_PUBLICOS = ['/demo/roadmap/plan/', '/demo/sesiones/'];
 const OPCIONALES = [
   '/manifest.webmanifest',
   '/pwa/icono-192.png',
@@ -17,20 +26,21 @@ function estrategia(url, metodo, modo) {
   const ruta = destino.pathname;
   if (metodo !== 'GET' || destino.origin !== ORIGEN || /^\/api(?:\/|$)/.test(ruta)
     || destino.searchParams.has('escenario')) return 'red';
-  if (/^\/(?:_astro|pwa|marca)\//.test(ruta) || ruta.endsWith('.woff2')) return 'cache-primero';
-  return modo === 'navigate' ? 'red-primero-html' : 'red';
+  if (modo === 'navigate') {
+    const rutaPublica = RUTAS_PUBLICAS.has(ruta) || PREFIJOS_PUBLICOS.some((prefijo) => ruta.startsWith(prefijo));
+    const tieneConsulta = destino.href.split('#', 1)[0].includes('?');
+    return rutaPublica && !tieneConsulta ? 'red-primero-html' : 'red';
+  }
+  return /^\/(?:_astro|pwa|marca)\//.test(ruta) || ruta.endsWith('.woff2') ? 'cache-primero' : 'red';
 }
 
-if (typeof module !== 'undefined') module.exports = { estrategia };
+if (typeof module !== 'undefined') module.exports = { estrategia, guardar, guardarNavegacion, RECURSOS, NAVEGACIONES };
 
 if (typeof self !== 'undefined') {
   self.addEventListener('install', (evento) => {
     evento.waitUntil((async () => {
-      const cache = await caches.open(CACHE);
-      await Promise.all([
-        prepararPantallas(cache),
-        Promise.allSettled(OPCIONALES.map((ruta) => cache.add(ruta))),
-      ]);
+      const [recursos, navegaciones] = await Promise.all([caches.open(RECURSOS), caches.open(NAVEGACIONES)]);
+      await prepararPantallas(recursos, navegaciones);
       await self.skipWaiting();
     })());
   });
@@ -39,7 +49,7 @@ if (typeof self !== 'undefined') {
     evento.waitUntil((async () => {
       const nombres = await caches.keys();
       await Promise.all(nombres
-        .filter((nombre) => nombre.startsWith(PREFIJO_CACHE) && nombre !== CACHE)
+        .filter((nombre) => nombre.startsWith(PREFIJO_CACHE) && nombre !== RECURSOS && nombre !== NAVEGACIONES)
         .map((nombre) => caches.delete(nombre)));
       await self.clients.claim();
     })());
@@ -53,17 +63,19 @@ if (typeof self !== 'undefined') {
   });
 }
 
-async function prepararPantallas(cache) {
+async function prepararPantallas(recursos, navegaciones) {
   // En la primera visita el worker todavía no controla las peticiones del documento.
   const vistos = new Set();
-  async function preparar(ruta, seguirReferencias) {
+  async function preparar(ruta, seguirReferencias, cache = recursos, modo = 'same-origin') {
     const url = new URL(ruta, ORIGEN);
     if (vistos.has(url.href)) return;
     vistos.add(url.href);
-    await cache.add(url.href);
+    const peticion = new Request(url, { cache: 'reload' });
+    const respuesta = await fetch(peticion);
+    if (!respuesta.ok) throw new Error(`No se pudo precargar ${url.pathname}`);
+    await guardar(cache, peticion, respuesta, modo);
     if (!seguirReferencias) return;
 
-    const respuesta = await cache.match(url.href);
     const cuerpo = await respuesta.text();
     // Astro enlaza recursos absolutos en HTML y fragmentos relativos desde JS y CSS compilados.
     const rutas = cuerpo.match(/(?:\/(?:_astro|marca)\/|\.\/)[\w./~%-]+\.(?:css|m?js|woff2|png|webp|avif|svg|ico)\b/g) ?? [];
@@ -73,30 +85,60 @@ async function prepararPantallas(cache) {
       return preparar(recurso.href, /\.(?:css|m?js)$/.test(recurso.pathname));
     }));
   }
-  await Promise.all([preparar(HOY, true), preparar(SIN_CONEXION, true)]);
+  await Promise.all([
+    preparar(HOY, true, navegaciones, 'navigate'),
+    preparar(SIN_CONEXION, true, recursos, 'navigate'),
+    Promise.allSettled(OPCIONALES.map((ruta) => preparar(ruta, false))),
+  ]);
 }
 
-async function guardar(cache, peticion, respuesta) {
-  if (cache && respuesta.ok && !respuesta.redirected
-    && new URL(respuesta.url).origin === ORIGEN) {
-    await cache.put(peticion, respuesta.clone()).catch(() => {});
+async function guardar(cache, peticion, respuesta, modo = peticion.mode) {
+  if (!cache || !respuesta.ok || respuesta.redirected || !respuesta.url
+    || new URL(respuesta.url).origin !== ORIGEN) return respuesta;
+  const directivas = respuesta.headers.get('Cache-Control') ?? '';
+  const privada = /(?:^|,)\s*(?:private|no-store)\s*(?:=|,|$)/i.test(directivas);
+  if (modo === 'navigate') {
+    if (estrategia(peticion.url, peticion.method, modo) !== 'red-primero-html') return respuesta;
+    if (privada) await cache.delete(peticion).catch(() => {});
+    if (!/^text\/html(?:\s*;|$)/i.test(respuesta.headers.get('Content-Type') ?? '')) return respuesta;
   }
+  if (!privada) await cache.put(peticion, respuesta.clone()).catch(() => {});
+  return respuesta;
+}
+
+let escrituras = Promise.resolve();
+
+async function guardarNavegacion(cache, peticion, respuesta) {
+  // Serializa la escritura y el recorte para que las navegaciones simultáneas respeten el límite.
+  const escritura = escrituras.then(async () => {
+    await guardar(cache, peticion, respuesta);
+    const claves = await cache.keys();
+    await Promise.all(claves.slice(0, Math.max(0, claves.length - MAX_NAVEGACIONES))
+      .map((clave) => cache.delete(clave)));
+  });
+  escrituras = escritura.catch(() => {});
+  await escrituras;
   return respuesta;
 }
 
 async function cachePrimero(peticion) {
-  const cache = await caches.open(CACHE).catch(() => undefined);
+  const cache = await caches.open(RECURSOS).catch(() => undefined);
   const guardada = await cache?.match(peticion);
   return guardada ?? guardar(cache, peticion, await fetch(peticion));
 }
 
 async function navegacion(peticion) {
-  const cache = await caches.open(CACHE).catch(() => undefined);
+  const cache = await caches.open(NAVEGACIONES).catch(() => undefined);
   let respuesta;
   try {
     respuesta = await fetch(peticion);
   } catch {
-    return await cache?.match(peticion) ?? await cache?.match(SIN_CONEXION) ?? Response.error();
+    return await cache?.match(peticion)
+      ?? await caches.match(SIN_CONEXION, { cacheName: RECURSOS }).catch(() => undefined)
+      ?? Response.error();
   }
-  return guardar(cache, peticion, respuesta);
+  if (cache && new URL(peticion.url).pathname !== SIN_CONEXION) {
+    return guardarNavegacion(cache, peticion, respuesta);
+  }
+  return respuesta;
 }

@@ -112,12 +112,12 @@ const preguntas = [
     <ul class="doc-prosa">
       <li><strong>Tipos:</strong> <code>npm run check</code>, con TypeScript en modo estricto.</li>
       <li><strong>Contratos:</strong> <code>npm test</code>. Pruebas de Vitest sobre datos, API, streaming, estado e islas.</li>
-      <li><strong>Recorridos y accesibilidad:</strong> <code>npm run test:e2e</code>. Playwright en Chromium y WebKit, celular y escritorio, más axe sobre 23 pantallas.</li>
-      <li>En compu, cada pantalla de la demo cabe entera en una sola vista sin desplazar la página. Lo verifica <code>una-pantalla.spec.ts</code>.</li>
+      <li><strong>Recorridos y accesibilidad:</strong> <code>npm run test:e2e</code>. Playwright en Chromium y WebKit, celular y escritorio, más axe sobre 24 pantallas.</li>
+      <li>En compu, las 16 vistas principales de la demo caben enteras en una sola vista, de 1280 × 650 a 1920 × 1080, sin desplazar la página. Lo verifica <code>una-pantalla.spec.ts</code>.</li>
       <li><strong>Integración continua:</strong> lo anterior corre en cada push (GitHub Actions).</li>
     </ul>
     <p class="doc-prosa doc-secundario">
-      Documentos: <a href={`${REPOSITORIO}/blob/main/prototipo/docs/arquitectura.md`}>arquitectura y decisiones</a>,
+      Documentos: <a href={`${REPOSITORIO}/blob/main/prototipo/docs/arquitectura.md`}>arquitectura y decisiones</a>,{' '}
       <a href={`${REPOSITORIO}/blob/main/prototipo/docs/integracion-os-real.md`}>cómo llevarlo al OS real</a> y
       <a href={`${REPOSITORIO}/blob/main/prototipo/docs/verificacion.md`}>qué se verifica</a>.
     </p>

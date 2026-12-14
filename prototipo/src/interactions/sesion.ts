@@ -3,6 +3,7 @@ import type { DatosOS } from '../domain/datos';
 import { IDS, rutas } from '../domain/manifiesto';
 import { montarDialogo } from './dialogo';
 import { cerrarSesion, entrarDemo, identidadActual, suscribirEstado, vigilarSalida } from './estado-demo';
+import { limpiarCacheNavegacion } from './pwa';
 import { accion, region } from './regiones';
 
 export function montarSesion(raiz: HTMLElement, _datos: DatosOS) {
@@ -13,6 +14,7 @@ export function montarSesion(raiz: HTMLElement, _datos: DatosOS) {
     boton.addEventListener('click', () => abrir(boton));
     accion(dialogo, 'confirmar-salida')?.addEventListener('click', async () => {
       await cerrarSesion();
+      await limpiarCacheNavegacion();
       location.replace(rutas.ingresar());
     });
   }

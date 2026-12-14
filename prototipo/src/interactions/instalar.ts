@@ -13,6 +13,7 @@ const CLAVE_CIERRE = 'os-agentico:aviso-instalar-cerrado';
 
 export function debeMostrarAvisoInstalar({
   instalada, cerradoEn, ahora, webdriver, plataforma, superpuesto = false, sinConexion = false, escritorio = false,
+  campoEnFoco = false, respondiendo = false, conversacion = false,
 }: {
   instalada: boolean;
   cerradoEn: number | null;
@@ -22,9 +23,13 @@ export function debeMostrarAvisoInstalar({
   superpuesto?: boolean;
   sinConexion?: boolean;
   escritorio?: boolean;
+  campoEnFoco?: boolean;
+  respondiendo?: boolean;
+  conversacion?: boolean;
 }) {
   // en pruebas automáticas no aparece salvo que la prueba lo active
   return plataforma !== null && !instalada && !webdriver && !superpuesto && !sinConexion && !escritorio
+    && !campoEnFoco && !respondiendo && !conversacion
     && (cerradoEn === null || ahora - cerradoEn >= DIAS_DE_PAUSA);
 }
 
@@ -124,6 +129,13 @@ function leerCierre(): number | null {
   }
 }
 
+const camposEditables = [
+  'textarea', 'input:not([type])', '[contenteditable=""]', '[contenteditable="true"]',
+  '[contenteditable="plaintext-only"]',
+  ...['text', 'search', 'email', 'password', 'tel', 'url', 'number'].map((tipo) => `input[type="${tipo}"]`),
+].join(', ');
+const respuestaEnCurso = '[data-isla="conversacion"] [data-region="espera"]:not([hidden])';
+
 export function montarAvisoInstalar(raiz: HTMLElement) {
   const boton = accion<HTMLButtonElement>(raiz, 'instalar');
   const cerrar = accion(raiz, 'cerrar');
@@ -133,6 +145,7 @@ export function montarAvisoInstalar(raiz: HTMLElement) {
 
   const escritorio = matchMedia('(min-width: 900px)');
   const sinConexion = /^\/sin-conexion\/?$/.test(location.pathname);
+  const conversacion = /^\/demo\/buscar\/conversacion(?:\/|$)/.test(location.pathname);
   const superpuestos = CSS.supports('selector(:popover-open)')
     ? 'dialog[open], :popover-open'
     : 'dialog[open]';
@@ -143,7 +156,7 @@ export function montarAvisoInstalar(raiz: HTMLElement) {
   const actualizar = () => {
     if (!listo) return;
     const { plataforma } = estado;
-    raiz.hidden = !debeMostrarAvisoInstalar({
+    const ocultar = !debeMostrarAvisoInstalar({
       instalada: estado.instalada,
       cerradoEn,
       ahora: Date.now(),
@@ -152,9 +165,13 @@ export function montarAvisoInstalar(raiz: HTMLElement) {
       superpuesto: document.querySelector(superpuestos) !== null,
       sinConexion,
       escritorio: escritorio.matches,
+      campoEnFoco: Boolean(document.activeElement?.closest(camposEditables)),
+      respondiendo: document.querySelector(respuestaEnCurso) !== null,
+      conversacion,
     });
-    android.hidden = plataforma !== 'android';
-    safari.hidden = plataforma !== 'safari';
+    if (raiz.hidden !== ocultar) raiz.hidden = ocultar;
+    if (android.hidden !== (plataforma !== 'android')) android.hidden = plataforma !== 'android';
+    if (safari.hidden !== (plataforma !== 'safari')) safari.hidden = plataforma !== 'safari';
     boton.disabled = estado.enCurso;
   };
 
@@ -176,11 +193,13 @@ export function montarAvisoInstalar(raiz: HTMLElement) {
   });
   escritorio.addEventListener('change', actualizar);
   document.addEventListener('toggle', actualizar, true);
+  document.addEventListener('focusin', actualizar);
+  document.addEventListener('focusout', () => queueMicrotask(actualizar));
   new MutationObserver(actualizar).observe(document.body, {
     subtree: true,
     childList: true,
     attributes: true,
-    attributeFilter: ['open'],
+    attributeFilter: ['open', 'hidden'],
   });
   window.setTimeout(() => {
     listo = true;

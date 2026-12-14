@@ -1,6 +1,7 @@
 import { expect, test, type Locator } from '@playwright/test';
 import { plan } from '../../src/data/roadmap';
 import { IDS, rutas } from '../../src/domain/manifiesto';
+import { rutaConversacion } from '../../src/interactions/enlaces';
 
 async function pulsar(control: Locator) {
   // Las islas son módulos: corren antes de DOMContentLoaded. Esperarlo evita tocar un botón aún sin su lógica.
@@ -8,6 +9,29 @@ async function pulsar(control: Locator) {
   await expect(control).toBeVisible();
   await control.click();
 }
+
+test('El modelo elegido se recuerda sólo en su hilo y para su identidad', async ({ page }) => {
+  const primero = rutaConversacion('nueva', 'h-0123456789ab');
+  const segundo = rutaConversacion('nueva', 'h-abcdef012345');
+  const principal = page.getByRole('main');
+  const modelo = principal.locator('[data-modelo-actual]');
+  await page.goto(primero);
+  await pulsar(principal.locator('.modelo__resumen'));
+  await principal.getByRole('radio', { name: /Fable 5.2/ }).check();
+  await expect(modelo).toHaveText('Fable 5.2');
+
+  await page.goto(segundo);
+  await expect(modelo).toHaveText('Opus 5.5');
+  await page.goto(primero);
+  await expect(modelo).toHaveText('Fable 5.2');
+
+  await page.goto(`${rutas.hoy()}?muestra=1`);
+  await pulsar(page.getByRole('banner').getByRole('button', { name: 'Probar', exact: true }));
+  await pulsar(page.getByRole('dialog', { name: 'Probar estados' }).getByRole('button', { name: 'Tomás', pressed: false }));
+  await expect(principal.getByRole('heading', { name: 'Hola, Tomás' })).toBeVisible();
+  await page.goto(primero);
+  await expect(modelo).toHaveText('Opus 5.5');
+});
 
 test('Buscar, preguntar a BenjaBot, guardar una fuente y volver desde Mis cosas', async ({ page, isMobile }) => {
   const consulta = 'primera reunión';
@@ -173,13 +197,54 @@ test('Hoy retoma el paso, permite vencer al jefe y muestra en Hoy la misión des
   await expect(vida).toHaveAttribute('aria-valuenow', '0');
   if (!isMobile) await expect(progresoLateral).toHaveText('Faltan 460 pts para el nivel 7');
   await expect(principal.getByRole('heading', { name: 'Tus recompensas', exact: true })).toBeVisible();
+  // La victoria se ve sin buscarla: el título de las recompensas queda dentro de la pantalla, también en el celular.
+  await expect(principal.getByRole('heading', { name: 'Tus recompensas', exact: true })).toBeInViewport();
   for (const recompensa of jefe.recompensas) {
     const enlace = principal.getByRole('link', { name: recompensa.titulo, exact: true });
     await expect(enlace).toBeVisible();
     await expect(enlace).toHaveAttribute('href', recompensa.ruta);
   }
-  await pulsar(page.getByRole('navigation').getByRole('link', { name: 'Hoy', exact: true }));
-  await expect(principal.getByRole('heading', { level: 1, name: /^Hola, / })).toBeVisible();
+  const plantilla = jefe.recompensas.find((r) => r.tipo === 'beneficio')!;
+  const insignia = jefe.recompensas.find((r) => r.tipo === 'insignia')!;
   const nueva = jefe.recompensas.find((r) => r.tipo === 'mision')!;
+  await pulsar(principal.getByRole('link', { name: plantilla.titulo, exact: true }));
+  await expect(principal.getByRole('heading', { level: 1, name: plantilla.titulo })).toBeVisible();
+  const beneficio = principal.locator(`[data-desbloqueo="${jefe.id}"]`);
+  await expect(beneficio).toHaveAttribute('data-bloqueada', 'no');
+  await expect(beneficio.locator('.candado')).toBeHidden();
+  await expect(beneficio.getByRole('button', { name: 'Descargar plantilla' })).toBeVisible();
+
+  await page.goBack();
+  await pulsar(principal.getByRole('link', { name: insignia.titulo, exact: true }));
+  await expect(principal.getByRole('heading', { level: 1, name: 'Camila Fuentes Arancibia' })).toBeVisible();
+  const premio = principal.locator(`#insignias [data-desbloqueo="${jefe.id}"]`);
+  await expect(premio).toHaveAttribute('data-bloqueada', 'no');
+  await expect(premio.getByText(insignia.titulo, { exact: true })).toBeVisible();
+  await expect(premio.locator('.insignia__ganada')).toBeVisible();
+  await expect(premio.getByRole('link', { name: 'Ir al jefe' })).toBeHidden();
+
+  await page.goto(rutas.ranking('30d'));
+  const filaPropia = principal.locator('[data-region="tu-fila"]');
+  await expect(filaPropia.getByText(insignia.titulo, { exact: true })).toBeVisible();
+  if (isMobile) {
+    const altoPropia = await filaPropia.evaluate((fila) => fila.getBoundingClientRect().height);
+    const altoNormal = await principal.locator('tbody tr').last().evaluate((fila) => fila.getBoundingClientRect().height);
+    expect(altoPropia).toBeLessThanOrEqual(altoNormal + 1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
+  }
+
+  await page.goto(rutas.hoy());
+  await expect(principal.getByRole('heading', { level: 1, name: /^Hola, / })).toBeVisible();
   await expect(principal.getByRole('heading', { name: nueva.titulo, exact: true })).toBeVisible();
+
+  const misionNueva = plan.misiones.find((m) => m.id === nueva.id)!;
+  await page.goto(rutas.buscar());
+  const sugerencia = principal.getByRole('region', { name: 'Para tu misión en curso' });
+  await expect(sugerencia.getByRole('link')).toContainText(nueva.titulo);
+  await expect(sugerencia.getByRole('link')).toHaveAttribute('href', rutas.buscar({ q: misionNueva.consultaBenjaBot }));
+
+  await page.goto(nueva.ruta);
+  const detalles = principal.locator(`#${nueva.id} > details`);
+  await expect(detalles).toHaveJSProperty('open', true);
+  await expect(detalles.getByRole('checkbox', { name: misionNueva.pasos[0]!.texto })).toBeVisible();
 });

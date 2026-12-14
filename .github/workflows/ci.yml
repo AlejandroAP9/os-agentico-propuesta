@@ -30,6 +30,7 @@ jobs:
       - run: npm run check
       - run: npm test
       - run: npm run build
+      - run: npm run test:presupuesto
 
   recorridos:
     name: Recorridos y accesibilidad (Playwright)

@@ -4,14 +4,15 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev --port 4331",
-    "build": "astro build && node scripts/cabeceras-vercel.mjs",
-    "presupuesto": "npm run build && vitest run tests/contratos/presupuesto.test.ts --reporter=default",
+    "build": "astro build && node scripts/cabeceras-vercel.mjs && node scripts/versionar-sw.mjs",
+    "presupuesto": "npm run build && npm run test:presupuesto",
     "check": "astro check",
-    "test": "vitest run",
+    "test": "vitest run --exclude tests/contratos/presupuesto.test.ts",
+    "test:presupuesto": "OS_AGENTICO_EXIGIR_PRESUPUESTO=1 vitest run tests/contratos/presupuesto.test.ts --reporter=default",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "e2e": "playwright test",
-    "verify": "npm run check && npm test && npm run build"
+    "verify": "npm run check && npm test && npm run build && npm run test:presupuesto"
   },
   "dependencies": {
     "@astrojs/vercel": "^12.0.1",

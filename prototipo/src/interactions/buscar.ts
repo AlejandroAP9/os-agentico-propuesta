@@ -1,10 +1,12 @@
 /** [data-isla="buscar"], form buscar, consulta, tipo y fila preguntar. Ver docs/islas.md. */
 import type { TipoFuente } from '../domain/contratos';
 import type { DatosOS } from '../domain/datos';
-import { demoReiniciando } from '../domain/escenario';
+import { plan } from '../data/roadmap';
+import { demoReiniciando, escenarioActual } from '../domain/escenario';
 import { rutas } from '../domain/manifiesto';
+import { siguienteAccion } from '../domain/progreso';
 import { crearHilo, filtroBusqueda, fuenteDesdeBusqueda, rutaConversacion } from './enlaces';
-import { claveSesion, identidadActual, suscribirEstado } from './estado-demo';
+import { claveSesion, cuentaNueva, identidadActual, suscribirEstado } from './estado-demo';
 import { accion, clonar, falloLectura, lecturas, region, regiones, texto, urlDeVista } from './regiones';
 import { almacenSeguro } from '../domain/almacenamiento.js';
 
@@ -13,6 +15,13 @@ import { hilosLocales } from './hilos';
 const sesion = almacenSeguro('sessionStorage');
 
 type Filtro = TipoFuente | 'todos';
+interface Posicion { tandas: number; y: number }
+function esPosicion(valor: unknown): valor is Posicion {
+  if (typeof valor !== 'object' || valor === null || !('tandas' in valor) || !('y' in valor)) return false;
+  return typeof valor.tandas === 'number' && Number.isSafeInteger(valor.tandas) && valor.tandas > 0
+    && typeof valor.y === 'number' && Number.isFinite(valor.y) && valor.y >= 0;
+}
+
 const etiquetas = { post: 'Post', comentario: 'Comentario', clase: 'Clase', video: 'Video' };
 export const clavePregunta = (id: string, hilo: string) => claveSesion(id, `pregunta:${hilo}`);
 
@@ -22,6 +31,23 @@ export function montarBuscar(raiz: HTMLElement, datos: Pick<DatosOS, 'buscar'>) 
   const lista = region(raiz, 'lista');
   const fila = region<HTMLTemplateElement>(raiz, 'fila');
   if (!campo || !preguntar || !lista || !fila) return;
+  const sugerencia = region(raiz, 'mision');
+  const enlaceMision = sugerencia && region<HTMLAnchorElement>(sugerencia, 'mision-enlace');
+  if (sugerencia && enlaceMision) {
+    suscribirEstado((estado) => {
+      if (cuentaNueva()) {
+        sugerencia.hidden = true;
+        return;
+      }
+      const siguiente = siguienteAccion(plan, estado);
+      sugerencia.hidden = !('mision' in siguiente);
+      if (!('mision' in siguiente)) return;
+      const { consultaBenjaBot, titulo } = siguiente.mision;
+      enlaceMision.href = rutas.buscar({ q: consultaBenjaBot });
+      texto(sugerencia, 'mision-titulo', titulo);
+      texto(sugerencia, 'mision-consulta', consultaBenjaBot.charAt(0).toUpperCase() + consultaBenjaBot.slice(1));
+    });
+  }
   const listaHilos = region(raiz, 'hilos');
   const plantillaHilo = region<HTMLTemplateElement>(raiz, 'hilo-local');
   if (listaHilos && plantillaHilo) {
@@ -30,7 +56,8 @@ export function montarBuscar(raiz: HTMLElement, datos: Pick<DatosOS, 'buscar'>) 
     let hilosAnteriores: string | undefined;
     suscribirEstado(({ miembroId }) => {
       const hilos = hilosLocales(miembroId);
-      const firma = JSON.stringify([miembroId, hilos]);
+      const nueva = cuentaNueva();
+      const firma = JSON.stringify([miembroId, nueva, hilos]);
       if (firma === hilosAnteriores) return;
       hilosAnteriores = firma;
       const locales = hilos.flatMap(({ id, titulo }) => {
@@ -41,7 +68,7 @@ export function montarBuscar(raiz: HTMLElement, datos: Pick<DatosOS, 'buscar'>) 
         texto(item, 'titulo', titulo);
         return [item];
       });
-      listaHilos.replaceChildren(...locales, ...catalogo);
+      listaHilos.replaceChildren(...locales, ...(nueva ? [] : catalogo));
       listaHilos.hidden = listaHilos.childElementCount === 0;
       if (vacio) vacio.hidden = !listaHilos.hidden;
     });
@@ -53,14 +80,26 @@ export function montarBuscar(raiz: HTMLElement, datos: Pick<DatosOS, 'buscar'>) 
   let temporizador: ReturnType<typeof setTimeout> | undefined;
   let tipo: Filtro = 'todos';
   let confirmada = location.href;
-  const clavePosicion = () => claveSesion(identidadActual(), `buscar:${location.search}`);
+  const clavePosicion = () => {
+    const params = new URLSearchParams(location.search);
+    return claveSesion(identidadActual(), `buscar:${JSON.stringify([
+      escenarioActual(), params.get('q')?.trim() ?? '', filtroBusqueda(params.get('tipo')),
+    ])}`);
+  };
   let siguiente: string | null = null;
   let cantidad = 0;
+  let tandas = 0;
+  let claveCargada: string | undefined;
   let cursorFallido: string | null = null;
+  let posicionPendiente: Posicion | undefined;
   let cargando = false;
-  window.addEventListener('pagehide', () => {
-    if (!demoReiniciando()) sesion.setItem(clavePosicion(), String(window.scrollY));
-  });
+
+  function guardarPosicion() {
+    if (!demoReiniciando() && !posicionPendiente && claveCargada && claveCargada === clavePosicion() && tandas > 0) {
+      sesion.setItem(claveCargada, JSON.stringify({ tandas, y: window.scrollY }));
+    }
+  }
+  window.addEventListener('pagehide', guardarPosicion);
 
   function controles() {
     const q = campo!.value.trim();
@@ -70,12 +109,15 @@ export function montarBuscar(raiz: HTMLElement, datos: Pick<DatosOS, 'buscar'>) 
     for (const boton of botones) boton.setAttribute('aria-pressed', String(tipo === boton.dataset['tipo']));
   }
 
-  async function cargar(restaurar = false, cursor: string | null = null) {
+  async function cargar(cursor: string | null = null, posicion?: Posicion) {
     const signal = peticiones.iniciar();
     const q = campo!.value.trim();
+    const clave = clavePosicion();
+    posicionPendiente = posicion;
     cargando = true;
     if (!cursor) {
       cantidad = 0;
+      tandas = 0;
       siguiente = null;
       mostrar('cargando', 'Buscando…');
     } else if (cursorFallido) {
@@ -86,51 +128,54 @@ export function montarBuscar(raiz: HTMLElement, datos: Pick<DatosOS, 'buscar'>) 
     }
     if (verMas) verMas.disabled = true;
     try {
-      const r = await datos.buscar(q, tipo, cursor, signal);
-      if (signal.aborted) return;
-      if (!r.ok) {
-        cursorFallido = cursor;
-        mostrar('error', r.fallo.mensaje);
-        return;
-      }
-      if (!cursor) lista!.replaceChildren();
-      cursorFallido = null;
-      const elementos = r.dato.elementos;
-      const ordenados = tipo === 'todos'
-        ? Object.keys(etiquetas).flatMap((clave) => elementos.filter((fuente) => fuente.tipo === clave))
-        : elementos;
-      for (const fuente of ordenados) {
-        const item = clonar(fila!);
-        if (!item) continue;
-        item.dataset['tipo'] = fuente.tipo;
-        const enlace = region<HTMLAnchorElement>(item, 'enlace');
-        if (enlace) {
-          enlace.href = fuenteDesdeBusqueda(fuente.id, q, tipo);
-          enlace.textContent = fuente.titulo;
+      let total: number | undefined;
+      do {
+        const r = await datos.buscar(q, tipo, cursor, signal);
+        if (signal.aborted) return;
+        if (!r.ok) {
+          cursorFallido = cursor;
+          mostrar('error', r.fallo.mensaje);
+          return;
         }
-        texto(item, 'extracto', fuente.extracto);
-        texto(item, 'tipo-fuente', etiquetas[fuente.tipo]);
-        lista!.append(item);
-      }
-      for (const nodo of raiz.querySelectorAll<HTMLElement>('[data-faceta]')) {
-        const categoria = filtroBusqueda(nodo.dataset['faceta'] ?? null);
-        if (categoria !== 'todos') nodo.textContent = String(r.dato.facetas[categoria]);
-      }
-      cantidad += elementos.length;
-      siguiente = r.dato.siguiente;
-      const total = r.dato.total ?? cantidad;
+        if (!cursor) lista!.replaceChildren();
+        const elementos = r.dato.elementos;
+        const ordenados = tipo === 'todos'
+          ? Object.keys(etiquetas).flatMap((clave) => elementos.filter((fuente) => fuente.tipo === clave))
+          : elementos;
+        for (const fuente of ordenados) {
+          const item = clonar(fila!);
+          if (!item) continue;
+          item.dataset['tipo'] = fuente.tipo;
+          const enlace = region<HTMLAnchorElement>(item, 'enlace');
+          if (enlace) {
+            enlace.href = fuenteDesdeBusqueda(fuente.id, q, tipo);
+            enlace.textContent = fuente.titulo;
+          }
+          texto(item, 'extracto', fuente.extracto);
+          texto(item, 'tipo-fuente', etiquetas[fuente.tipo]);
+          lista!.append(item);
+        }
+        for (const nodo of raiz.querySelectorAll<HTMLElement>('[data-faceta]')) {
+          const categoria = filtroBusqueda(nodo.dataset['faceta'] ?? null);
+          if (categoria !== 'todos') nodo.textContent = String(r.dato.facetas[categoria]);
+        }
+        cantidad += elementos.length;
+        tandas++;
+        total = r.dato.total;
+        cursor = siguiente = r.dato.siguiente;
+      } while (cursor && posicion && tandas < posicion.tandas);
+      cursorFallido = null;
+      posicionPendiente = undefined;
+      claveCargada = clave;
       if (verMas) verMas.hidden = !siguiente;
       const quitar = accion(raiz, 'quitar-filtro');
       if (quitar) quitar.hidden = tipo === 'todos';
       texto(raiz, 'mensaje-vacio', tipo === 'todos' ? 'Prueba con otras palabras.' : 'Quita el filtro para buscar en todos los tipos.');
-      mostrar(cantidad ? 'lleno' : 'vacio', siguiente && r.dato.total != null ? `${cantidad} de ${total} resultados` :
+      mostrar(cantidad ? 'lleno' : 'vacio', siguiente && total != null ? `${cantidad} de ${total} resultados` :
         cantidad === 1 ? '1 resultado' : cantidad ? `${cantidad} resultados` : 'No encontramos coincidencias.');
-      if (restaurar) {
-        const y = Number(sesion.getItem(clavePosicion()));
-        if (Number.isFinite(y) && y > 0) requestAnimationFrame(() => {
-          if (!signal.aborted) window.scrollTo({ top: y, behavior: 'instant' });
-        });
-      }
+      if (posicion) requestAnimationFrame(() => {
+        if (!signal.aborted) window.scrollTo({ top: posicion.y, behavior: 'instant' });
+      });
     } catch {
       if (!signal.aborted) {
         cursorFallido = cursor;
@@ -146,15 +191,20 @@ export function montarBuscar(raiz: HTMLElement, datos: Pick<DatosOS, 'buscar'>) 
 
   const urlActual = () => urlDeVista(rutas.buscar(tipo === 'todos' ? { q: campo.value.trim() } : { q: campo.value.trim(), tipo }));
 
-  function confirmar() {
+  function confirmar(nuevoTipo?: Filtro) {
     clearTimeout(temporizador);
-    const url = urlActual();
-    if (url.href !== confirmada) {
-      // Repone la última consulta confirmada antes de añadir la nueva entrada.
-      history.replaceState(history.state, '', confirmada);
-      history.pushState(history.state, '', url);
-      confirmada = url.href;
+    const anterior = location.href;
+    if (nuevoTipo !== undefined) {
+      guardarPosicion();
+      tipo = nuevoTipo;
     }
+    const url = urlActual();
+    if (url.href !== (nuevoTipo === undefined ? confirmada : anterior)) {
+      // El formulario confirma el borrador. Un filtro parte de la consulta ya escrita.
+      if (nuevoTipo === undefined) history.replaceState(history.state, '', confirmada);
+      history.pushState(history.state, '', url);
+    }
+    confirmada = url.href;
     controles();
     void cargar();
   }
@@ -172,17 +222,15 @@ export function montarBuscar(raiz: HTMLElement, datos: Pick<DatosOS, 'buscar'>) 
     confirmar();
   });
   for (const boton of botones) boton.addEventListener('click', () => {
-    tipo = filtroBusqueda(boton.dataset['tipo'] ?? null);
-    confirmar();
+    confirmar(filtroBusqueda(boton.dataset['tipo'] ?? null));
   });
   accion(raiz, 'quitar-filtro')?.addEventListener('click', () => {
-    tipo = 'todos';
-    confirmar();
+    confirmar('todos');
     botones.find((b) => b.dataset['tipo'] === 'todos')?.focus();
   });
-  accion(raiz, 'reintentar')?.addEventListener('click', () => void cargar(false, cursorFallido));
+  accion(raiz, 'reintentar')?.addEventListener('click', () => void cargar(cursorFallido, posicionPendiente));
   verMas?.addEventListener('click', () => {
-    if (siguiente && !cargando) void cargar(false, siguiente);
+    if (siguiente && !cargando) void cargar(siguiente);
   });
   const prepararPregunta = () => {
     const hilo = crearHilo();
@@ -201,7 +249,7 @@ export function montarBuscar(raiz: HTMLElement, datos: Pick<DatosOS, 'buscar'>) 
     tipo = filtroBusqueda(params.get('tipo'));
     confirmada = location.href;
     controles();
-    if (campo!.value.trim() || tipo !== 'todos') void cargar(true);
+    if (campo!.value.trim() || tipo !== 'todos') void cargar(null, sesion.leerJson(clavePosicion(), esPosicion));
     else {
       peticiones.cancelar();
       const quitar = accion(raiz, 'quitar-filtro');

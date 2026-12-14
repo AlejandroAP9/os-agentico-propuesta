@@ -44,7 +44,7 @@ test('Hoy saluda por el nombre y la racha de la cabecera sube al avanzar un paso
   await expect(marcador.locator('[data-marcador-dia][data-hoy="true"]')).toHaveAttribute('data-activo', 'true');
 });
 
-test('El marcador cambia con la identidad sin recargar', async ({ page }) => {
+test('El marcador muestra la racha y la meta de Tomás al elegirlo en Probar', async ({ page }) => {
   await page.goto(`${rutas.hoy()}?muestra=1#contenido`);
   const principal = page.getByRole('main');
   const marcador = page.locator('#marcador-detalle');

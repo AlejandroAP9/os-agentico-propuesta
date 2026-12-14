@@ -1,6 +1,6 @@
 /** Estado compartido por las islas. Véase docs/islas.md. */
 import type { EstadoDemo, Id, Jefe, Mision, NotasReunion } from '../domain/contratos';
-import { estadoInicial, completarGolpesDeDemo } from '../data/progreso-demo';
+import { estadoInicial as estadoDelCatalogo, completarGolpesDeDemo } from '../data/progreso-demo';
 import { almacenSeguro } from '../domain/almacenamiento.js';
 import { identificador, listaDe, numeroNoNegativo, objeto } from '../domain/validacion';
 import { IDS } from '../domain/manifiesto';
@@ -13,7 +13,9 @@ const identidad = 'osa:identidad';
 const salida = 'sin-sesion';
 const cambio = 'osa:estado-demo';
 export const claveDemo = (id: Id) => `osa:demo:${id}`;
-export const claveSesion = (id: Id, dato: string) => `osa:${id}:${dato}`;
+export const cuentaNueva = () => globalThis.document?.documentElement?.dataset['escenario'] === 'primera-vez';
+const clavePartida = (id: Id) => cuentaNueva() ? `${claveDemo(id)}:primera-vez` : claveDemo(id);
+export const claveSesion = (id: Id, dato: string) => `osa:${id}:${cuentaNueva() ? 'primera-vez:' : ''}${dato}`;
 
 export function identidadActual(): Id {
   const actual = local.getItem(identidad);
@@ -21,7 +23,10 @@ export function identidadActual(): Id {
   return actual === IDS.otraIdentidad ? actual : IDS.yo;
 }
 
-export { estadoInicial };
+export function estadoInicial(id: Id): EstadoDemo {
+  const inicial = estadoDelCatalogo(id);
+  return cuentaNueva() ? { ...inicial, misionesHechas: [], pasosHechos: [], golpesDados: [] } : inicial;
+}
 
 const esGolpeDado = (v: unknown): v is EstadoDemo['golpesDados'][number] =>
   objeto(v) && identificador(v['golpeId']) && typeof v['evidencia'] === 'string';
@@ -30,7 +35,7 @@ const esNota = (v: unknown): v is NotasReunion =>
 
 export function estadoDemo(id = identidadActual()): EstadoDemo {
   const inicial = estadoInicial(id);
-  const guardado = local.leerJson(claveDemo(id), objeto);
+  const guardado = local.leerJson(clavePartida(id), objeto);
   if (guardado?.['miembroId'] !== id) return inicial;
   const { guardados, misionesHechas, pasosHechos, golpesDados, xpGanada, wrappedCerrado, primerosPasos, notasReunion } = guardado;
   return completarGolpesDeDemo({
@@ -68,7 +73,7 @@ async function conBloqueo<T>(id: Id, operar: () => T): Promise<T> {
 function cambiar(actualizar: (estado: EstadoDemo) => EstadoDemo, id = identidadActual()) {
   return conBloqueo(id, () => {
     if (id === salida || id !== identidadActual() || demoReiniciando()) return false;
-    const clave = claveDemo(id);
+    const clave = clavePartida(id);
     const version = local.getItem(clave);
     const anterior = estadoDemo(id);
     let nuevo = actualizar(anterior);
@@ -89,7 +94,7 @@ function cambiar(actualizar: (estado: EstadoDemo) => EstadoDemo, id = identidadA
 export function suscribirEstado(fn: (estado: EstadoDemo) => void) {
   const actualizar = () => fn(estadoDemo());
   const sincronizar = (evento: StorageEvent) => {
-    if (evento.key === null || evento.key === identidad || evento.key === claveDemo(identidadActual())) actualizar();
+    if (evento.key === null || evento.key === identidad || evento.key === clavePartida(identidadActual())) actualizar();
   };
   window.addEventListener(cambio, actualizar);
   window.addEventListener('storage', sincronizar);
@@ -181,7 +186,7 @@ export function darGolpe(jefe: Jefe, id: Id, evidencia: EvidenciaGolpe) {
 }
 
 const clavesDeIdentidad = (id: Id) => (clave: string) =>
-  clave === claveDemo(id) || clave.startsWith(claveSesion(id, ''));
+  clave === claveDemo(id) || clave === `${claveDemo(id)}:primera-vez` || clave.startsWith(`osa:${id}:`);
 
 function limpiarPestaña(id: Id) {
   sesion.limpiar(clavesDeIdentidad(id));

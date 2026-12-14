@@ -49,6 +49,53 @@ test('La semana 2 abre igual desde su dirección en otra pestaña y Atrás vuelv
   await expect(titulo).toBeVisible();
 });
 
+test('Atrás conserva la consulta escrita sin Enter antes de cambiar el filtro', async ({ page }) => {
+  const q = 'primera reunión';
+  await page.goto(rutas.buscar());
+  const buscar = page.locator('[data-isla="buscar"]');
+  await expect(buscar).toHaveAttribute('data-montado', 'true');
+  const consulta = buscar.getByRole('searchbox', { name: 'Buscar', exact: true });
+  const videos = buscar.getByRole('button', { name: /^Videos/ });
+  await consulta.fill(q);
+  await pulsar(videos);
+  await expect(page).toHaveURL(new RegExp(`${rutas.buscar()}\\?q=.+&tipo=video$`));
+  await expect(videos).toHaveAttribute('aria-pressed', 'true');
+
+  await page.goBack();
+  await expect(page).toHaveURL((url) =>
+    url.pathname === rutas.buscar() && url.searchParams.get('q') === q && !url.searchParams.has('tipo'));
+  await expect(consulta).toHaveValue(q);
+  await expect(buscar.getByRole('button', { name: 'Todo', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(buscar.getByRole('link', { name: 'Recordatorio respetuoso antes de una primera reunión' })).toBeVisible();
+});
+
+test('Volver a los resultados recupera la tercera tanda y el desplazamiento', async ({ page }) => {
+  await page.goto(rutas.buscar({ q: 'para' }));
+  const principal = page.getByRole('main');
+  const filas = principal.locator('[data-region="lista"] > li');
+  const verMas = principal.getByRole('button', { name: 'Ver más resultados' });
+  await expect(filas).toHaveCount(10);
+  await pulsar(verMas);
+  await expect(filas).toHaveCount(20);
+  await pulsar(verMas);
+  await expect(filas.nth(20)).toBeVisible();
+  const cantidad = await filas.count();
+  const fuente = filas.nth(20).getByRole('link');
+  await page.evaluate(() => document.fonts.ready);
+  const posicion = await fuente.evaluate((elemento) => {
+    elemento.scrollIntoView({ block: 'center', behavior: 'instant' });
+    return window.scrollY;
+  });
+  expect(posicion).toBeGreaterThan(0);
+  await pulsar(fuente);
+  await pulsar(principal.getByRole('link', { name: 'Volver a los resultados' }));
+
+  await expect(page).toHaveURL((url) => url.pathname === rutas.buscar() && url.searchParams.get('q') === 'para');
+  await expect(filas).toHaveCount(cantidad);
+  await expect.poll(() => page.evaluate((y) => Math.abs(window.scrollY - y), posicion)).toBeLessThanOrEqual(8);
+  await expect(fuente).toBeInViewport();
+});
+
 test('Desde el Ranking, el perfil de otro miembro abre dentro del mismo OS', async ({ page }) => {
   await page.goto(rutas.ranking());
   const primero = page.getByRole('main').locator('a[data-region="enlace"]').first();
@@ -98,9 +145,9 @@ test('En celular la barra inferior tiene cinco destinos con zonas táctiles de 4
     expect(caja!.height).toBeGreaterThanOrEqual(44);
     const texto = await destino.evaluate((el) => {
       const r = el.getBoundingClientRect();
-      const span = el.querySelector('span');
-      const s = span?.getBoundingClientRect();
-      return { dentro: !s || (s.left >= r.left - 1 && s.right <= r.right + 1), nombre: span?.textContent ?? '' };
+      const etiqueta = el.querySelector(':scope > span:not(.barra__joya):not([aria-hidden])');
+      const s = etiqueta?.getBoundingClientRect();
+      return { dentro: !!s && s.left >= r.left - 1 && s.right <= r.right + 1, nombre: etiqueta?.textContent ?? '' };
     });
     expect(texto.dentro, `«${texto.nombre}» cabe en su destino`).toBe(true);
   }

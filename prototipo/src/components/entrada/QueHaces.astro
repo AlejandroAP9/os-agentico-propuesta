@@ -24,7 +24,7 @@ const filas = [
   {filas.map((f) => (
     <li class="que-haces__fila">
       <span class="que-haces__icono"><Icono nombre={f.icono} tamano={20} /></span>
-      <p><strong>{f.titulo}.</strong> {f.texto}</p>
+      <p><strong>{f.titulo}</strong><span class="que-haces__texto">. {f.texto}</span></p>
     </li>
   ))}
 </ul>
@@ -57,5 +57,12 @@ const filas = [
     border-radius: var(--r-control);
     background: var(--superficie-2);
     color: var(--verde-texto);
+  }
+  /* Celular: tres rótulos en una fila, para que el formulario empiece en la primera pantalla. */
+  @media (max-width: 599px) {
+    .que-haces { display: flex; flex-wrap: wrap; gap: var(--e-2); }
+    .que-haces__fila { grid-template-columns: auto auto; gap: var(--e-2); align-items: center; font-size: var(--texto-sm); }
+    .que-haces__texto { display: none; }
+    .que-haces__icono { width: 1.75rem; height: 1.75rem; }
   }
 </style>

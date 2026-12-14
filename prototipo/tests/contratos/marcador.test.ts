@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { otraIdentidad, yo } from '../../src/data/miembros';
 import { plan } from '../../src/data/roadmap';
 import { IDS } from '../../src/domain/manifiesto';
-import { entrarDemo, estadoDemo, estadoInicial, marcarPaso } from '../../src/interactions/estado-demo';
+import { claveSesion, entrarDemo, estadoDemo, estadoInicial, marcarPaso, marcarPrimerPaso } from '../../src/interactions/estado-demo';
 import { marcador, montarMarcador, resumenMarcador } from '../../src/interactions/marcador';
 import { progresoMarco } from '../../src/interactions/progreso-marco';
 
@@ -78,6 +78,30 @@ it('muestra el siguiente nivel al alcanzar la meta', () => {
   });
 });
 
+it('Cuenta nueva empieza sin historial y conserva sus propios primeros pasos', async () => {
+  const escenario = { escenario: 'normal' };
+  vi.stubGlobal('document', { documentElement: { dataset: escenario } });
+  const anterior = estadoDemo();
+  const claveDeHilos = claveSesion(yo.id, 'hilos');
+  await marcarPrimerPaso('pp-guardar');
+
+  escenario.escenario = 'primera-vez';
+  const nueva = estadoDemo();
+  expect(nueva).toMatchObject({
+    misionesHechas: [], pasosHechos: [], golpesDados: [], primerosPasos: [], xpGanada: 0,
+  });
+  expect(claveSesion(yo.id, 'hilos')).not.toBe(claveDeHilos);
+  expect(progresoMarco(nueva)).toMatchObject({ nivel: 'Nivel 1', puntosActuales: 0, puesto30d: 'Aún sin puesto' });
+  expect(marcador(nueva).racha).toMatchObject({ dias: 0, mejor: 0, hoySuma: false });
+  await marcarPrimerPaso('pp-buscar');
+  expect(estadoDemo().primerosPasos).toEqual(['pp-buscar']);
+  expect(marcador(estadoDemo()).racha.dias).toBe(1);
+
+  escenario.escenario = 'normal';
+  expect(estadoDemo()).toEqual({ ...anterior, primerosPasos: ['pp-guardar'] });
+  expect(claveSesion(yo.id, 'hilos')).toBe(claveDeHilos);
+});
+
 it('formatea el resumen para el servidor y el navegador con la unidad de la racha', () => {
   const m = marcador(estadoInicial(yo.id));
   expect(resumenMarcador(m)).toBe(`Racha de 6 días seguidos. ${m.textoNivel}. ${m.textoMeta}.`);
@@ -99,7 +123,7 @@ it('sincroniza todas las copias del marcador al cambiar de identidad y sumar act
       setAttribute: vi.fn(),
     })),
   ]));
-  const grupos = [{}, {}].map((grupo) => Array.from({ length: 7 }, () => ({
+  const grupos = Array.from({ length: 2 }, () => ({ setAttribute: vi.fn() })).map((grupo) => Array.from({ length: 7 }, () => ({
     dataset: {},
     closest: (selector: string) => selector === '[data-marcador-dias]' ? grupo : null,
   })));

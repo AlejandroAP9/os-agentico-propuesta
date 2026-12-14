@@ -42,6 +42,7 @@ const nombreDe = (id: string) => PROBLEMAS.find((p) => p.id === id)?.nombre ?? i
       ))}
     </ul>
     <p class="cuentas__resumen">
+      <a href="#todos"><strong>P01 a P{String(PROBLEMAS.length).padStart(2, '0')}</strong> uno por fila</a>
       <a href="#lo-que-el-informe-no-vio"><strong>{NUEVOS.length}</strong> hallazgos propios</a>
       <span><strong>{totalPruebas}</strong> pruebas automáticas enlazadas</span>
     </p>
@@ -74,7 +75,7 @@ const nombreDe = (id: string) => PROBLEMAS.find((p) => p.id === id)?.nombre ?? i
   <section class="doc-seccion" aria-labelledby="titulo-nuevos" id="lo-que-el-informe-no-vio">
     <h2 id="titulo-nuevos">Lo que el informe no vio</h2>
     <p class="doc-prosa doc-secundario">
-      Revisé las mismas capturas con Impeccable, Taste Skill y Hallmark. Cada ficha indica cuántos de los tres
+      Revisé las mismas capturas con tres guías públicas de calidad de interfaz (Impeccable, Taste Skill y Hallmark). Cada ficha indica cuántos de los tres
       métodos detectaron el hallazgo y en qué captura puedes verlo.
     </p>
     <ol class="nuevos">

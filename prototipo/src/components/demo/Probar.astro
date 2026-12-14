@@ -21,6 +21,7 @@ const identidades = [
     <button type="button" class="probar__cerrar" data-action="cancelar" aria-label="Cerrar" autofocus>
       <Icono nombre="cerrar" tamano={20} />
     </button>
+    <p class="probar__nota">Herramienta de la demo para quien evalúa. No es parte del OS.</p>
     <div class="probar__opciones" role="group" aria-label="Escenario de prueba">
       {Object.entries(ESTADOS_DE_PRUEBA).map(([id, nombre]) => (
         <button type="button" class="probar__opcion" data-escenario-prueba={id} aria-pressed="false">
@@ -103,6 +104,7 @@ const identidades = [
     inset: var(--e-3) var(--e-3) auto auto;
     justify-content: center;
   }
+  .probar__nota { margin: 0 0 var(--e-3); color: var(--texto-2); font-size: var(--texto-sm); }
   .probar__opciones {
     display: grid;
     gap: var(--e-1);

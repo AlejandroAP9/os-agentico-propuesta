@@ -4,7 +4,8 @@ import type { DatosOS } from '../domain/datos';
 import { rutas } from '../domain/manifiesto';
 import { puesto, puntos } from '../domain/formato';
 import { tonoDe } from '../domain/tono';
-import { identidadActual, suscribirEstado } from './estado-demo';
+import { estadoDemo, suscribirEstado } from './estado-demo';
+import { progresoMarco, SIN_PUESTO } from './progreso-marco';
 import { accion, clonar, falloLectura, lecturas, region, regiones, texto, urlDeVista } from './regiones';
 
 export function periodoValido(valor: string | null): Periodo {
@@ -19,7 +20,9 @@ export function montarRanking(raiz: HTMLElement, datos: Pick<DatosOS, 'ranking'>
   if (!lista || !propia || !plantilla || !pestañas.length) return;
 
   let periodo: Periodo;
-  let ultimaIdentidad = identidadActual();
+  let estado = estadoDemo();
+  let tuFila: FilaRanking | undefined;
+  let periodoDeTuFila: Periodo | undefined;
   const mostrar = regiones(raiz);
   const peticiones = lecturas();
 
@@ -33,6 +36,15 @@ export function montarRanking(raiz: HTMLElement, datos: Pick<DatosOS, 'ranking'>
       enlace.href = esPropia ? rutas.perfil() : rutas.miembro(dato.miembroId);
       enlace.textContent = dato.nombre;
     }
+  }
+
+  function pintarPropia() {
+    const { miembro, ganados, puntosActuales, nueva } = progresoMarco(estado);
+    if (!tuFila || tuFila.miembroId !== miembro.id || periodoDeTuFila !== periodo) return;
+    const total = periodo === '7d' && !nueva ? tuFila.puntos + ganados : puntosActuales;
+    pintar(propia!, { ...tuFila, puntos: total }, true);
+    propia!.toggleAttribute('data-sin-puesto', nueva);
+    if (nueva) texto(propia!, 'puesto', SIN_PUESTO);
   }
 
   async function cargar() {
@@ -52,7 +64,9 @@ export function montarRanking(raiz: HTMLElement, datos: Pick<DatosOS, 'ranking'>
         pintar(fila, dato);
         lista!.append(fila);
       }
-      pintar(propia!, r.dato.tuFila, true);
+      tuFila = r.dato.tuFila;
+      periodoDeTuFila = periodo;
+      pintarPropia();
       mostrar('lleno', r.dato.top.length ? 'Ranking actualizado.' : 'Todavía no hay miembros en este periodo.');
     } catch {
       if (!signal.aborted) mostrar('error', falloLectura);
@@ -91,10 +105,11 @@ export function montarRanking(raiz: HTMLElement, datos: Pick<DatosOS, 'ranking'>
   const desdeURL = () => seleccionar(periodoValido(new URLSearchParams(location.search).get('periodo')));
   accion(raiz, 'reintentar')?.addEventListener('click', () => void cargar());
   window.addEventListener('popstate', desdeURL);
-  suscribirEstado(({ miembroId }) => {
-    if (miembroId === ultimaIdentidad) return;
-    ultimaIdentidad = miembroId;
-    void cargar();
+  suscribirEstado((actualizado) => {
+    const cambioIdentidad = actualizado.miembroId !== estado.miembroId;
+    estado = actualizado;
+    if (cambioIdentidad) void cargar();
+    else pintarPropia();
   });
   desdeURL();
   raiz.dataset['montado'] = 'true';

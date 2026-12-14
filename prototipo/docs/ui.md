@@ -41,7 +41,7 @@ Hoy usa el nombre de la cuenta activa en su título, «Hola, Camila» en la cuen
 todas las pantallas de la demo incluye un botón con la llama y los días de racha. El botón abre el detalle
 de los últimos siete días y lo que falta para el próximo nivel. El anillo del avatar muestra el avance de nivel.
 
-En compu, cada pantalla de la demo cabe entera en una sola vista sin desplazar la página. Lo verifica `tests/e2e/una-pantalla.spec.ts`.
+En compu, las 16 vistas principales de la demo caben enteras en una sola vista, de 1280 × 650 a 1920 × 1080, sin desplazar la página. Lo verifica `tests/e2e/una-pantalla.spec.ts`.
 
 ## Componentes de interfaz
 

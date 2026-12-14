@@ -77,6 +77,10 @@ const nombre = yo.nombre.split(' ')[0];
     background-clip: text;
     color: transparent;
   }
+  @media (max-width: 599px) {
+    :global(main:has(.hoy) .encabezado) { margin-bottom: var(--e-4); }
+    .hoy { gap: var(--e-3); }
+  }
   /* En compu la fecha vive en la cabecera, a la izquierda; aquí sólo se ve en el celular. */
   @media (min-width: 900px) {
     :global(main:has(.hoy) .encabezado__descripcion) { display: none; }

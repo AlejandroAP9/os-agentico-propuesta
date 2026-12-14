@@ -248,7 +248,7 @@ export const GRUPOS_LISTA: { titulo: string; nota?: string; nodos: NodoId[] }[] 
   { titulo: 'Buscar', nota: 'Destino de la barra inferior.', nodos: ['buscar', 'conversacion', 'fuente'] },
   { titulo: 'Roadmap', nota: 'Destino de la barra inferior. Plan de 4 semanas: cada tarea es una misión y cada semana cierra con un jefe.', nodos: ['roadmap', 'mision', 'jefe'] },
   { titulo: 'Comunidad', nota: 'Está en Menú en el celular y en el menú lateral en escritorio. El grupo reúne Resumen, Ranking, Radar, Sesiones y el Glosario Imperial (en el sitio de Imperio).', nodos: ['comunidad', 'resumen', 'ranking', 'radar', 'miembro'] },
-  { titulo: 'Menú', nota: 'Quinto destino de la barra inferior del celular. En escritorio, los grupos están en el menú lateral.', nodos: ['menu', 'misCosas', 'beneficios', 'sesiones', 'perfil', 'ajustes'] },
+  { titulo: 'Menú', nota: 'Quinto destino de la barra inferior del celular. En escritorio, los grupos están en el menú lateral. Desde el grupo Tuyo también llegas a Wrapped 2026.', nodos: ['menu', 'misCosas', 'beneficios', 'sesiones', 'perfil', 'ajustes'] },
   { titulo: 'Cabecera, en todas las pantallas', nota: 'La corona, Sesiones y tu avatar están arriba. En escritorio, Wrapped 2026 está junto a la fecha.', nodos: ['cabecera'] },
 ];
 

@@ -68,7 +68,7 @@ const jefeReunion: Jefe = {
   vidaMax: 100, vida: 60, estado: 'herido',
   golpes: [
     { id: 'g-2-1', titulo: 'Prospectos o recomendación', dano: 20, final: false, estado: 'dado',
-      prueba: 'Anota cómo reuniste 20 prospectos o cómo una recomendación te presentó a alguien. Omite nombres y datos de contacto.',
+      prueba: 'Anota cómo reuniste 20 prospectos (los diez de la semana 1 y diez más) o cómo una recomendación te presentó a alguien. Omite nombres y datos de contacto.',
       evidencia: '20 prospectos. Busqué equipos que reciben solicitudes por mensaje y revisan su agenda a mano.',
       consultaBenjaBot: 'lista de 10 prospectos' },
     { id: 'g-2-2', titulo: 'Cinco mensajes enviados', dano: 20, final: false, estado: 'dado',

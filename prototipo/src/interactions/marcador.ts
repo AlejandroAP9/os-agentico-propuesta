@@ -3,6 +3,7 @@ import { AHORA_DEMO, ZONA } from '../domain/manifiesto';
 import { estadoInicial, suscribirEstado } from './estado-demo';
 import { progresoMarco } from './progreso-marco';
 import { DESBLOQUEO_NIVEL, nombresNivel } from '../data/miembros';
+import { puntos } from '../domain/formato';
 
 export interface DiaRacha { etiqueta: string; activo: boolean; hoy: boolean }
 
@@ -17,6 +18,7 @@ export interface Marcador {
   alcanzado: boolean;
   textoNivel: string;
   textoMeta: string;
+  textoPuntos: string;
   /** Lo que se desbloquea en el próximo nivel, o '' si no hay siguiente. */
   textoDesbloqueo: string;
   racha: { dias: number; mejor: number; hoySuma: boolean; dias7: DiaRacha[]; unidad: string };
@@ -55,6 +57,7 @@ export function marcador(estado: EstadoDemo): Marcador {
     siguiente, faltan, porcentaje, alcanzado,
     textoNivel: progreso.nivel,
     textoMeta: progreso.meta,
+    textoPuntos: puntos(progreso.puntosActuales),
     textoDesbloqueo: !alcanzado && DESBLOQUEO_NIVEL[siguiente as keyof typeof DESBLOQUEO_NIVEL]
       ? `Al subir a ${nombresNivel[siguiente as keyof typeof nombresNivel]}: ${DESBLOQUEO_NIVEL[siguiente as keyof typeof DESBLOQUEO_NIVEL]}` : '',
     racha: { dias, mejor: Math.max(mejor, dias), hoySuma, dias7, unidad: dias === 1 ? 'día seguido' : 'días seguidos' },
@@ -99,7 +102,10 @@ export function montarMarcador(raiz: ParentNode): void {
     meta.forEach((elemento) => { elemento.textContent = datos.textoMeta; });
     desbloqueo.forEach((elemento) => { elemento.textContent = datos.textoDesbloqueo; elemento.hidden = !datos.textoDesbloqueo; });
     barra.forEach((elemento) => { elemento.style.width = `${datos.porcentaje}%`; });
-    progreso.forEach((elemento) => elemento.setAttribute('aria-valuenow', avance));
+    progreso.forEach((elemento) => {
+      elemento.setAttribute('aria-valuetext', datos.textoPuntos);
+      elemento.setAttribute('aria-valuenow', avance);
+    });
     rachaDias.forEach((elemento) => { elemento.textContent = String(datos.racha.dias); });
     rachaTexto.forEach((elemento) => { elemento.textContent = datos.textoRacha; });
     rachaUnidad.forEach((elemento) => { elemento.textContent = datos.racha.unidad; });
@@ -109,7 +115,9 @@ export function montarMarcador(raiz: ParentNode): void {
       elemento.setAttribute('aria-label', resumen);
       elemento.setAttribute('title', resumen);
     });
-    for (const dias of grupos.values()) {
+    for (const [grupo, dias] of grupos) {
+      const diasActivos = datos.racha.dias7.filter(({ activo }) => activo).length;
+      grupo?.setAttribute('aria-label', `Últimos siete días. ${diasActivos} con actividad.`);
       dias.forEach((elemento, indice) => {
         const dia = datos.racha.dias7[indice];
         if (dia) elemento.dataset['activo'] = String(dia.activo);

@@ -291,7 +291,7 @@ export const evidencia = {
   },
   resultadosBuscar: {
     archivo: 'tests/contratos/api-catalogo.test.ts',
-    titulo: 'GET contenidos',
+    titulo: 'conserva las facetas de todos los tipos al filtrar por video',
   },
   paginarRadar: {
     archivo: 'tests/contratos/api-catalogo.test.ts',
@@ -314,8 +314,8 @@ export const evidencia = {
     titulo: 'emite un solo evento detenido con el texto recibido y cierra el turno',
   },
   filaPropia: {
-    archivo: 'tests/contratos/api-catalogo.test.ts',
-    titulo: 'GET ranking',
+    archivo: 'tests/contratos/puerto-datos.test.ts',
+    titulo: 'entrega los datos de presentación de la fila propia y del hallazgo',
   },
   filaOtraIdentidad: {
     archivo: 'tests/contratos/islas-http.test.ts',
@@ -373,7 +373,7 @@ export const PROBLEMAS: Problema[] = [
   {
     id: 'P06', nombre: 'El OS es un índice, no un lugar', tema: 'A', gravedad: 'Media', clase: 'demostrado',
     cambio:
-      'Una página Fuente dentro del OS para clases, videos y posts, con su texto, su duración y «Guardar». Abrir en Skool o en YouTube queda como acción secundaria.',
+      'Una página Fuente dentro del OS para clases, videos y posts, con su texto, su duración y «Guardar». En la demo, la fuente muestra su transcripción o su texto de muestra; en el OS real, abrir el original en Skool o en YouTube quedaría como acción secundaria.',
     prueba: 'En Hoy, toca «Abrir fuente» en lo que BenjaBot encontró: la clase se abre dentro del OS.',
     pruebas: [evidencia.buscarYVolver],
     enlace: { ruta: fuente, texto: 'Fuente de la clase' },
@@ -426,7 +426,7 @@ export const PROBLEMAS: Problema[] = [
     id: 'P12', nombre: 'Páginas larguísimas sin jerarquía', tema: 'B', gravedad: 'Media', clase: 'demostrado',
     cambio:
       'Cada pantalla abre con su objeto principal. El Roadmap empieza con la misión actual, su arte y un botón; debajo va la semana en filas y el jefe al final. La ficha se edita desde el encabezado y el Radar se pagina de 25 en 25.',
-    prueba: 'Abre el Roadmap: la misión de hoy y su «Continuar» están en la primera pantalla, en compu y en un celular desde 360 × 740 px (en uno más bajo, como el iPhone SE, hay que bajar un poco).',
+    prueba: 'Abre el Roadmap: la misión de hoy y su «Continuar» están en la primera pantalla, en compu y en un celular de 390 × 844 px, que es el tamaño que comprueba la prueba (en uno más bajo, como el iPhone SE, hay que bajar un poco).',
     pruebas: [evidencia.alturaEscritorio, evidencia.retomarMision, evidencia.misionPrimeraPantalla, evidencia.unaPantalla, evidencia.alturaRoadmap],
     enlace: { ruta: rutas.roadmap(), texto: 'Roadmap' },
   },
@@ -469,7 +469,7 @@ export const PROBLEMAS: Problema[] = [
   {
     id: 'P17', nombre: 'Cerrar sesión deja rastros', tema: 'C', gravedad: 'Baja', clase: 'demostrado',
     cambio:
-      '«Cerrar sesión» pide confirmación y borra todo lo que la demo guardó en ese navegador para tu cuenta. La otra cuenta de muestra empieza con sus propios datos.',
+      '«Cerrar sesión» pide confirmación y borra lo que la demo guardó en ese navegador para tu cuenta: guardados, progreso, conversaciones y las páginas que la app instalable había guardado para abrir sin conexión. La otra cuenta de muestra empieza con sus propios datos.',
     prueba: 'Guarda una fuente, cierra sesión desde Menú y entra con la otra cuenta de muestra: no ves nada de la anterior.',
     pruebas: [evidencia.borrarCuenta, evidencia.salidaOtraPestana],
     enlace: { ruta: rutas.menu(), texto: 'Menú' },
@@ -579,7 +579,7 @@ export const PROBLEMAS: Problema[] = [
   {
     id: 'P29', nombre: 'Buscar', tema: 'F', gravedad: 'Media', clase: 'parte',
     cambio:
-      'Cualquier texto devuelve coincidencias, también si termina en signo de pregunta, en los cuatro tipos y con video incluido. La primera fila es «Preguntarle a BenjaBot: tu texto», una acción explícita que conserva lo que escribiste. El modelo se elige dentro de la conversación.',
+      'Cualquier texto inicia una búsqueda, también si termina en signo de pregunta, en los cuatro tipos y con video incluido; si no hay coincidencias, lo dice y no lo confunde con un error. La primera fila es «Preguntarle a BenjaBot: tu texto», una acción explícita que conserva lo que escribiste. El modelo se elige dentro de la conversación.',
     prueba: 'Busca «primera reunión?», con signo de pregunta: hay resultados y no te desvía a una pregunta. Filtra por video: aparece la clase en video. Luego pregúntale a BenjaBot desde la primera fila.',
     pruebas: [evidencia.resultadosBuscar, evidencia.buscarYVolver],
     enlace: { ruta: rutas.buscar({ q: 'primera reunión?', tipo: 'video' }), texto: 'Buscar «primera reunión?» en video' },
@@ -633,11 +633,11 @@ export const PROBLEMAS: Problema[] = [
   {
     id: 'P35', nombre: 'Wrapped', tema: 'F', gravedad: 'Media', clase: 'parte',
     cambio:
-      'El aviso de Wrapped es una fila cerrable dentro de Hoy, con los colores del sistema. Wrapped 2026 dejó de tapar la parte de arriba de cada sección y pasó a tener un acceso fijo y visible, con un botón dorado al centro de la barra del celular y junto a la fecha en la cabecera de escritorio.',
-    prueba: 'Cierra el aviso en Hoy y recorre las secciones. El aviso sigue cerrado y el botón dorado sigue a la vista.',
+      'El aviso de Wrapped es una fila cerrable dentro de Hoy, con los colores del sistema. Wrapped 2026 dejó de tapar la parte de arriba de cada sección y pasó a tener un acceso fijo y visible, con un botón dorado al centro de la barra del celular y junto a la fecha en la cabecera de escritorio. Adentro es un recorrido de cinco tarjetas, sin sonido, con las cifras de la cuenta activa: avanzas con los botones, con un toque o con las flechas, y pausas con la barra espaciadora.',
+    prueba: 'Cierra el aviso en Hoy y recorre las secciones. El aviso sigue cerrado y el botón dorado sigue a la vista. Abre Wrapped, avanza las tarjetas, vence al jefe y vuelve: los puntos y los jefes vencidos cambian.',
     pruebas: [evidencia.progresoYWrapped, evidencia.avisoWrapped],
     enlace: { ruta: rutas.hoy(), texto: 'Hoy' },
-    queda: 'El reproductor animado y el enlace a una tarjeta concreta.',
+    queda: 'Compartir una tarjeta concreta y las cifras de todo el año, que la demo no tiene: muestra las del plan actual y los últimos 30 días.',
   },
   {
     id: 'P36', nombre: 'Upsell permanente en el menú', tema: 'F', gravedad: 'Baja', clase: 'disenado',
@@ -745,7 +745,7 @@ export const NUEVOS: Hallazgo[] = [
     id: 'N02',
     titulo: 'Dos colores de acción compitiendo',
     visto: 'Verde y dorado se turnan como color de acción. Beneficios llega a cuatro botones rellenos y el control para quitar un guardado también es dorado (Escritorio/50-beneficios-catalogo.png y Celular/30-mis-cosas-guardados.png).',
-    resuelto: 'El sistema asigna verde al botón principal y usa dorado para logros, nivel y XP. El único control dorado es el acceso a Wrapped 2026, porque resume lo ganado en el año. Beneficios presenta su catálogo con pestañas y enlaces.',
+    resuelto: 'El sistema asigna verde al botón principal y usa dorado para logros, nivel y XP. El único control dorado es el acceso a Wrapped 2026, porque muestra lo que ganó la cuenta. Beneficios presenta su catálogo con pestañas y enlaces.',
     clase: 'parte',
     queda: 'El contrato comprueba el verde del botón principal y vigila el dorado en los fondos de controles. Queda retirar el halo dorado del enlace Tuyo y comprobar cuántas acciones principales muestra cada vista.',
     enlace: { ruta: rutas.sistema(), texto: 'Sistema de diseño' },

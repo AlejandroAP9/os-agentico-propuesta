@@ -101,9 +101,24 @@ export function montarJefe(raiz: HTMLElement, _datos: DatosOS) {
       : nota.value;
     cerrar();
     const aplicado = await darGolpe(jefe, golpe.id, evidencia);
+    const vencido = aplicado && progreso.estado === 'vencido';
     texto(raiz, 'aviso', aplicado
-      ? progreso.estado === 'vencido' ? 'Venciste al jefe. Ya puedes ver tus recompensas.' : 'Golpe registrado.'
+      ? vencido ? 'Venciste al jefe. Tus recompensas ya están abiertas.' : 'Golpe registrado.'
       : 'Este golpe ya está registrado o todavía está bloqueado.');
+    if (vencido) {
+      // La victoria se ve: el foco y la vista van a las recompensas, que suben junto al estado «Vencido».
+      const recompensas = raiz.querySelector<HTMLElement>('[data-region="titulo-recompensas"]');
+      const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      requestAnimationFrame(() => {
+        // Sólo se desplaza si las recompensas no quedaron enteras a la vista (en el celular, sobre la barra inferior).
+        const lista = raiz.querySelector('[data-region="recompensas"]')?.getBoundingClientRect();
+        const libre = innerHeight - (matchMedia('(max-width: 899px)').matches ? 96 : 0);
+        if (!lista || lista.top < 0 || lista.bottom > libre) {
+          raiz.scrollIntoView({ block: 'start', behavior: quieto ? 'auto' : 'smooth' });
+        }
+        recompensas?.focus({ preventScroll: true });
+      });
+    }
   });
   raiz.dataset['montado'] = 'true';
 }

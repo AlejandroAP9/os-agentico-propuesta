@@ -9,9 +9,11 @@ Prototipo funcional del rediseño del OS Agéntico, la plataforma de miembros de
 
 Incluye los cinco entregables del concurso como páginas (57 casos en «Qué resolví», 38 del informe y 19 propios), y una demo navegable con tres recorridos completos: Buscar con BenjaBot, el Roadmap con su jefe y Hoy. Todo funciona con datos ficticios.
 
-El título de Hoy te saluda por tu nombre, «Hola Camila» en la cuenta de muestra. En la cabecera de toda la demo, el botón con la llama y los días de racha abre el detalle de los últimos siete días y lo que falta para el próximo nivel. El avatar lleva un anillo que muestra cuánto has avanzado hacia ese nivel.
+El título de Hoy te saluda por tu nombre, «Hola, Camila» en la cuenta de muestra. En la cabecera de toda la demo, el botón con la llama y los días de racha abre el detalle de los últimos siete días y lo que falta para el próximo nivel. El avatar lleva un anillo que muestra cuánto has avanzado hacia ese nivel.
 
 La barra inferior del celular muestra Hoy, Roadmap, Wrapped, Buscar y Menú. Wrapped 2026 se abre desde el botón dorado del centro o, en escritorio, desde la cabecera junto a la fecha. El grupo Comunidad (Resumen, Ranking, Radar y Sesiones) está en Menú en el celular y en el menú lateral en escritorio.
+
+Wrapped 2026 es un recorrido de cinco tarjetas sin sonido, con las cifras de la cuenta activa, el plan actual y el Ranking de los últimos 30 días. Se avanza con botones, toques o flechas y se pausa con la barra espaciadora.
 
 ## Qué es real y qué se simula
 

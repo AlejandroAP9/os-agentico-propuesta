@@ -539,11 +539,26 @@ const resumenInicial = resumenMarcador(marcadorInicial);
     isolation: isolate;
     border-radius: 28px;
     /* Más velado que el resto del cristal: el texto que pasa por debajo no se mezcla con las etiquetas. */
-    background: var(--cristal-relleno), var(--cristal-fondo);
+    background:
+      var(--cristal-relleno),
+      linear-gradient(rgb(from var(--fondo) r g b / 0.62), rgb(from var(--fondo) r g b / 0.62)),
+      var(--cristal-fondo);
     border: 1px solid transparent;
     box-shadow: var(--cristal-luz), 0 22px 44px -14px rgb(0 0 0 / 0.85), 0 2px 8px rgb(0 0 0 / 0.4);
     -webkit-backdrop-filter: var(--cristal-desenfoque);
     backdrop-filter: var(--cristal-desenfoque);
+  }
+  /* Bajo la píldora, el contenido se funde con el fondo: nada se lee a medias entre la barra y el borde. */
+  @media (max-width: 899px) {
+    :global(body.demo)::after {
+      content: '';
+      position: fixed;
+      inset: auto 0 0;
+      height: calc(var(--barra-inferior) + var(--e-3) * 2 + env(safe-area-inset-bottom) + var(--e-4));
+      z-index: calc(var(--z-barra) - 1);
+      background: linear-gradient(to top, var(--fondo) 42%, rgb(from var(--fondo) r g b / 0));
+      pointer-events: none;
+    }
   }
   /* Filo de luz del cristal (arriba a la izquierda, champaña abajo a la derecha). */
   .barra::before,

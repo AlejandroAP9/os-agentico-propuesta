@@ -71,7 +71,7 @@ const jefe = plan.jefes.find((j) => j.id === IDS.jefe);
                   <a data-region="enlace" href={rutas.perfil()}>{r.tuFila.nombre}</a>
                   <span class="tu-fila__tu">Tú</span>
                   {jefe && (
-                    <span class="insignia" data-desbloqueo={jefe.id} data-bloqueada={jefe.estado === 'vencido' ? 'no' : 'si'}>
+                    <span class="insignia no-primera-vez" data-desbloqueo={jefe.id} data-bloqueada={jefe.estado === 'vencido' ? 'no' : 'si'}>
                       <Icono nombre="escudo" tamano={16} />Primera reunión
                     </span>
                   )}
@@ -171,6 +171,7 @@ const jefe = plan.jefes.find((j) => j.id === IDS.jefe);
     background: color-mix(in srgb, var(--verde) 16%, var(--superficie-1)); border-color: var(--verde-borde);
     box-shadow: 0 -10px 30px -12px rgb(from var(--verde) r g b / 0.35);
   }
+  .tu-fila[data-sin-puesto] .col-puesto { white-space: normal; font: 500 var(--texto-xs) / 1.2 var(--fuente-ui); }
   @media (min-width: 900px) { .tu-fila td { bottom: 0; } }
   .tu-fila__nombre { display: flex; align-items: center; gap: var(--e-2); min-width: 0; }
   .tu-fila__nombre a { min-width: 0; flex: 0 1 auto; }
@@ -196,7 +197,14 @@ const jefe = plan.jefes.find((j) => j.id === IDS.jefe);
     .av { width: 34px; height: 34px; font-size: 0.8rem; }
     .miembro { gap: var(--e-2); }
     .col-puntos { width: 6.5rem; }
-    .tu-fila .insignia { display: none; }
+    .tu-fila__nombre:has(.insignia[data-bloqueada='no']) {
+      display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 var(--e-2);
+    }
+    .tu-fila__nombre:has(.insignia[data-bloqueada='no']) a { line-height: 34px; }
+    .tu-fila .insignia {
+      grid-column: 1 / -1; justify-self: start; min-height: 20px; max-width: 100%;
+      padding-inline: var(--e-1); white-space: nowrap;
+    }
   }
   /* Compu: el título y los periodos a la izquierda, la tabla a la derecha; todo en una pantalla. */
   @media (min-width: 1100px) {

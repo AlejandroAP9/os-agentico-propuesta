@@ -59,7 +59,7 @@ const insignias = insigniasDelPlan(plan);
 
   <section class="bloque" id="insignias" aria-labelledby="insignias-titulo">
     <h2 id="insignias-titulo" class="bloque__titulo">Insignias</h2>
-    <ul class="insignias">
+    <ul class="insignias" data-perfil-insignias>
       {insignias.map((ins) => {
         const jefe = plan.jefes.find((j) => j.id === ins.jefeId);
         return (
@@ -99,10 +99,11 @@ const insignias = insigniasDelPlan(plan);
   import { suscribirEstado } from '../../../interactions/estado-demo';
   import { marcador } from '../../../interactions/marcador';
   import { progresoMarco } from '../../../interactions/progreso-marco';
-  import { miles, puesto, puntos } from '../../../domain/formato';
+  import { miles, puntos } from '../../../domain/formato';
 
   const perfil = document.querySelector('#perfil-demo');
   if (perfil) {
+    const nombrePerfil = perfil.querySelector('.cab__nombre');
     const usuario = perfil.querySelector('.cab__usuario');
     const rol = perfil.querySelector('.cab__rol');
     const titulo = perfil.querySelector('.nivel__juego');
@@ -116,12 +117,18 @@ const insignias = insigniasDelPlan(plan);
     const rachaActual = perfil.querySelector('[data-perfil-racha]');
     const mejorRacha = perfil.querySelector('[data-perfil-mejor]');
     const cuentas = perfil.querySelectorAll<HTMLElement>('[data-perfil-cuenta]');
+    const insignias = perfil.querySelector<HTMLElement>('[data-perfil-insignias]');
+    const sinInsignias = document.createElement('p');
+    sinInsignias.textContent = 'Todavía no tienes insignias.';
+    sinInsignias.hidden = true;
+    insignias?.after(sinInsignias);
 
     suscribirEstado((estado) => {
-      const { miembro, puntosActuales, puntosMeta } = progresoMarco(estado);
+      const { miembro, puntosActuales, puntosMeta, puesto30d, nueva } = progresoMarco(estado);
       const { alcanzado, siguiente, nivel, nombreNivel: nombre, porcentaje, textoMeta, racha } = marcador(estado);
       const nivelVisible = alcanzado ? siguiente : nivel;
       const puntosEnBarra = Math.min(puntosActuales, puntosMeta);
+      if (nombrePerfil) nombrePerfil.textContent = miembro.nombre;
       if (usuario) usuario.textContent = `${miembro.usuario}, ${miembro.ciudad}`;
       if (rol) rol.textContent = miembro.rol ?? '';
       if (titulo) titulo.textContent = `Nivel ${nivelVisible}`;
@@ -133,7 +140,9 @@ const insignias = insigniasDelPlan(plan);
       progreso?.setAttribute('aria-valuemax', String(puntosMeta));
       progreso?.setAttribute('aria-valuenow', String(puntosEnBarra));
       progreso?.setAttribute('aria-valuetext', `${miles(puntosEnBarra)} de ${miles(puntosMeta)} pts`);
-      if (puestoRanking) puestoRanking.textContent = puesto(miembro.puesto30d);
+      if (puestoRanking) puestoRanking.textContent = puesto30d;
+      if (insignias) insignias.hidden = nueva;
+      sinInsignias.hidden = !nueva;
       if (plan) plan.textContent = miembro.plan === 'anual' ? 'Anual' : 'Mensual';
       if (rachaActual) rachaActual.textContent = racha.dias === 1 ? '1 día' : `${racha.dias} días`;
       if (mejorRacha) mejorRacha.textContent = `${racha.mejor} días`;

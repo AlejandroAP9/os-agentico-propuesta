@@ -1,7 +1,7 @@
 /**
  * Cálculos de presentación del Roadmap. Sólo derivan del Plan del catálogo; no guardan nada.
  */
-import type { Jefe, Mision, PasoMision, Plan } from '../../domain/contratos';
+import type { Jefe, Mision, Plan } from '../../domain/contratos';
 import { duracion, fechaCorta } from '../../domain/formato';
 import aprendiz from '../../assets/arte/warrior.png';
 import mercenario from '../../assets/arte/ninja.png';
@@ -47,11 +47,6 @@ export function misionActual(plan: Plan): Mision | undefined {
   return plan.misiones.find((m) => m.estado === 'en_curso')
     ?? misionesDeSemana(plan, plan.semanaActual).find((m) => m.estado === 'pendiente')
     ?? plan.misiones.find((m) => m.estado === 'pendiente');
-}
-
-export function pasoActual(m: Mision): { paso: PasoMision; indice: number } | undefined {
-  const indice = m.pasos.findIndex((p) => !p.hecho);
-  return indice === -1 ? undefined : { paso: m.pasos[indice]!, indice };
 }
 
 export const sumaMinutos = (ms: Mision[]) => ms.reduce((t, m) => t + m.minutos, 0);

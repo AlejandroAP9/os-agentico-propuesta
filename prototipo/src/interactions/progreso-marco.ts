@@ -1,13 +1,19 @@
-import { textoNivel } from '../domain/formato';
+import { puntos, puesto, textoNivel } from '../domain/formato';
 import { otraIdentidad, yo } from '../data/miembros';
 import { plan } from '../data/roadmap';
 import type { EstadoDemo } from '../domain/contratos';
-import { puntos } from '../domain/formato';
 import { totales } from '../domain/progreso';
-import { estadoInicial, suscribirEstado } from './estado-demo';
+import { cuentaNueva, estadoInicial, suscribirEstado } from './estado-demo';
+
+export const SIN_PUESTO = 'Aún sin puesto';
 
 export function progresoMarco(estado: EstadoDemo) {
-  const miembro = estado.miembroId === otraIdentidad.id ? otraIdentidad : yo;
+  const cuenta = estado.miembroId === otraIdentidad.id ? otraIdentidad : yo;
+  const nueva = cuentaNueva();
+  const miembro = nueva ? {
+    ...cuenta, nivel: 1 as const, nombreNivel: '', puntos: 0, puntosParaSiguienteNivel: 250, puesto30d: 0,
+    insignias: [], racha: { actual: 0, mejor: 0, ultimosDias: cuenta.racha.ultimosDias.map(() => false) },
+  } : cuenta;
   const inicial = totales(plan, estadoInicial(miembro.id)).xpTotal;
   const ganados = Math.max(0, totales(plan, estado).xpTotal - inicial);
   const puntosMeta = miembro.puntos + miembro.puntosParaSiguienteNivel;
@@ -15,7 +21,8 @@ export function progresoMarco(estado: EstadoDemo) {
   const siguiente = miembro.nivel + 1;
   const alcanzado = faltan === 0;
   return {
-    miembro, faltan, siguiente, alcanzado,
+    miembro, faltan, siguiente, alcanzado, ganados, nueva,
+    puesto30d: nueva ? SIN_PUESTO : puesto(miembro.puesto30d),
     puntosActuales: miembro.puntos + ganados,
     puntosMeta,
     nivel: alcanzado ? `Nivel ${siguiente}` : textoNivel(miembro.nivel, miembro.nombreNivel),

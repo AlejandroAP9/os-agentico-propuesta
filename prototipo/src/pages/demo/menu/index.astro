@@ -11,10 +11,13 @@ import Icono from '../../../components/ui/Icono.astro';
 import Instalar from '../../../components/demo/Instalar.astro';
 import type { NombreIcono } from '../../../components/ui/iconos';
 import { GRUPOS_MENU, rutas } from '../../../domain/manifiesto';
-import { sesiones, yo } from '../../../data/catalogo';
-import { hora, miles, textoNivel } from '../../../domain/formato';
+import { otraIdentidad, sesiones, yo } from '../../../data/catalogo';
+import { hora, puntos } from '../../../domain/formato';
 import { enVivoCon, horario, proximasCon } from '../../../components/hoy/sesiones';
+import { estadoInicial } from '../../../interactions/estado-demo';
+import { progresoMarco } from '../../../interactions/progreso-marco';
 
+const progreso = progresoMarco(estadoInicial(yo.id));
 const soporte = enVivoCon(sesiones, 'normal')[0];
 const proxima = proximasCon(sesiones, 'antes-del-vivo')[0];
 const detalles: Record<string, string> = {
@@ -35,12 +38,16 @@ const detalles: Record<string, string> = {
   <Encabezado titulo="Menú" />
 
   <div class="menu">
-    <a class="perfil" href={rutas.perfil()}>
-      <Avatar nombre={yo.nombre} iniciales={yo.iniciales} tamano={56} nivel={yo.nivel} />
+    <a class="perfil" href={rutas.perfil()} data-menu-perfil>
+      {[yo, otraIdentidad].map((cuenta) => (
+        <span data-avatar-demo={cuenta.id} hidden={cuenta.id !== yo.id}>
+          <Avatar nombre={cuenta.nombre} iniciales={cuenta.iniciales} tamano={56} nivel={cuenta.nivel} />
+        </span>
+      ))}
       <span class="perfil__textos">
-        <span class="perfil__nombre">{yo.nombre}</span>
-        <span class="perfil__nivel">{textoNivel(yo.nivel, yo.nombreNivel)}</span>
-        <span class="perfil__puntos"><span class="cifra">{miles(yo.puntos)} pts</span>, faltan <span class="cifra">{miles(yo.puntosParaSiguienteNivel)}</span> para el nivel&nbsp;{yo.nivel + 1}</span>
+        <span class="perfil__nombre" data-menu-nombre>{yo.nombre}</span>
+        <span class="perfil__nivel" data-marcador="nivel">{progreso.nivel}</span>
+        <span class="perfil__puntos"><span class="cifra" data-menu-puntos>{puntos(progreso.puntosActuales)}</span>. <span data-marcador="meta">{progreso.meta}</span></span>
       </span>
       <Icono nombre="siguiente" tamano={20} class="perfil__chevron" />
     </a>
@@ -89,6 +96,28 @@ const detalles: Record<string, string> = {
 
 <!-- La isla «sesion» la monta el marco (Demo.astro): no se monta dos veces. -->
 
+<script>
+  import { puntos } from '../../../domain/formato';
+  import { suscribirEstado } from '../../../interactions/estado-demo';
+  import { progresoMarco } from '../../../interactions/progreso-marco';
+
+  const perfil = document.querySelector('[data-menu-perfil]');
+  const nombre = perfil?.querySelector('[data-menu-nombre]');
+  const total = perfil?.querySelector('[data-menu-puntos]');
+  if (perfil && nombre && total) {
+    suscribirEstado((estado) => {
+      const { miembro, puntosActuales, alcanzado, siguiente } = progresoMarco(estado);
+      nombre.textContent = miembro.nombre;
+      total.textContent = puntos(puntosActuales);
+      const nivel = alcanzado ? siguiente : miembro.nivel;
+      const avatar = perfil.querySelector(`[data-avatar-demo="${miembro.id}"] [role="img"]`);
+      const insignia = avatar?.querySelector('.avatar__nivel');
+      avatar?.setAttribute('aria-label', `${miembro.nombre}, nivel ${nivel}`);
+      if (insignia) insignia.textContent = String(nivel);
+    });
+  }
+</script>
+
 <style>
   .menu {
     display: grid;
@@ -131,7 +160,7 @@ const detalles: Record<string, string> = {
   }
   .perfil__puntos {
     font-size: var(--texto-xs);
-    color: var(--texto-2);
+    color: var(--texto-1);
   }
   .perfil__puntos .cifra {
     color: var(--texto-1);

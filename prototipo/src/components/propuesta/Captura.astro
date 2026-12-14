@@ -45,9 +45,20 @@ const completa = imagen
 const proporcion = imagen ? `${imagen.width} / ${imagen.height}` : ancho === 390 ? '390 / 844' : '1440 / 900';
 // Con recuadro, el número va en la esquina superior izquierda. Si el elemento toca el borde de arriba, el número
 // sube por encima de la captura (centrado sobre el recuadro) para no tapar lo que hay debajo.
+// Los números que asoman por arriba y quedan a menos de 5 % del anterior suben a una segunda fila cuando el marco
+// es angosto (el marco de escritorio visto en un celular), para que ninguno tape a otro.
+const arriba = anotaciones
+  .filter((a) => a.w !== undefined && a.h !== undefined && a.y < 6)
+  .map((a) => ({ n: a.n, cx: a.x + (a.w ?? 0) / 2 }))
+  .sort((p, q) => p.cx - q.cx);
+const fila = new Map<number, number>();
+arriba.forEach((m, i) => {
+  const previo = arriba[i - 1];
+  fila.set(m.n, previo && m.cx - previo.cx < 5 && fila.get(previo.n) === 0 ? 1 : 0);
+});
 const posicionNumero = (a: Anotacion) => {
   if (a.w === undefined || a.h === undefined) return `left: ${a.x}%; top: ${a.y}%`;
-  if (a.y < 6) return `left: ${a.x + a.w / 2}%; top: calc(${Math.max(0, a.y)}% - 15px)`;
+  if (a.y < 6) return `left: ${a.x + a.w / 2}%; top: calc(${Math.max(0, a.y)}% - var(--asoma) - ${fila.get(a.n) ?? 0} * var(--salto))`;
   return `left: ${Math.min(96, Math.max(3, a.x + 1))}%; top: ${Math.min(96, a.y)}%`;
 };
 const anchos = ancho === 390 ? [360, 720] : [720, 1100, 1600];
@@ -58,7 +69,7 @@ const tamanos = ancho === 390 ? '(min-width: 900px) 320px, 78vw' : '(min-width: 
     {ancho === 1440 && <div class="captura__barra" aria-hidden="true"></div>}
     <div class="captura__pantalla" style={`aspect-ratio: ${proporcion}`}>
       {imagen && completa ? (
-        <a class="captura__ampliar" href={completa.src} aria-label={`Ampliar la captura: ${alt}`}>
+        <a class="captura__ampliar" href={completa.src} target="_blank" rel="noopener" aria-label={`Ampliar la captura: ${alt} (se abre en otra pestaña)`}>
           <Image src={imagen} alt={alt} widths={anchos} sizes={tamanos} loading="lazy" decoding="async" />
         </a>
       ) : (
@@ -97,7 +108,7 @@ const tamanos = ancho === 390 ? '(min-width: 900px) 320px, 78vw' : '(min-width: 
         </ol>
       )}
       <span class="captura__enlaces">
-        {completa && <a href={completa.src}>Ver a tamaño completo</a>}
+        {completa && <a href={completa.src} target="_blank" rel="noopener">Ver a tamaño completo<span class="solo-lectores"> (se abre en otra pestaña)</span></a>}
         {demo && <a href={demo.ruta}>{demo.texto}</a>}
       </span>
     </figcaption>
@@ -176,6 +187,13 @@ const tamanos = ancho === 390 ? '(min-width: 900px) 320px, 78vw' : '(min-width: 
   .captura__pendiente-detalle {
     color: var(--texto-2);
     font-size: var(--texto-xs);
+  }
+  .captura__pantalla { --asoma: 15px; --salto: 0px; }
+  /* Marco de escritorio en una pantalla angosta: números más chicos y, si se pisan, en dos filas. */
+  @media (max-width: 699px) {
+    .captura--1440 .captura__pantalla { --asoma: 10px; --salto: 17px; }
+    .captura--1440 .captura__marca--caja { width: 15px; height: 15px; font-size: 9.5px; box-shadow: 0 0 0 2px var(--fondo); }
+    .captura--1440 .captura__marco { margin-top: var(--e-6); }
   }
   .captura__marcas {
     position: absolute;

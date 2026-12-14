@@ -10,6 +10,8 @@ import Esqueleto from '../../../components/ui/Esqueleto.astro';
 import { conversaciones, plan } from '../../../data/catalogo';
 import { IDS, rutas } from '../../../domain/manifiesto';
 import { relativo } from '../../../domain/formato';
+import { siguienteAccion } from '../../../domain/progreso';
+import { estadoInicial } from '../../../interactions/estado-demo';
 import { fuentesQueCoinciden, palabras } from '../../../servidor/catalogo';
 import { ICONO_TIPO, mascara, PLURAL_TIPO, TIPOS } from '../../../components/buscar/fuentes';
 
@@ -20,7 +22,9 @@ const recientes = [...conversaciones]
 // Sólo se sugiere lo que trae resultados en el catálogo de la demo.
 const candidatas = ['primer cliente', 'prospectos', 'n8n', 'agente de voz', 'propuesta', 'piloto', 'duplicados'];
 const sugerencias = candidatas.filter((q) => fuentesQueCoinciden(palabras(q)).length > 0).slice(0, 6);
-const mision = plan.misiones.find((m) => m.id === IDS.misionEnCurso);
+const accion = siguienteAccion(plan, estadoInicial(IDS.yo));
+const mision = 'mision' in accion ? accion.mision : undefined;
+const consulta = mision?.consultaBenjaBot ?? '';
 
 const glosario = [
   ['BenjaBot', 'El asistente del Imperio. Responde con clases, videos y posts que puedes abrir.'],
@@ -54,7 +58,7 @@ const estilo = [
         <button type="submit" data-action="enviar-busqueda" class="consulta__enviar" aria-label="Buscar"><Icono nombre="siguiente" tamano={20} /></button>
       </form>
       <p class="ayuda">
-        <button type="button" class="ayuda__glosario" popovertarget="glosario">¿Un término que no entiendes? Glosario Imperial</button>
+        <button type="button" class="ayuda__glosario" popovertarget="glosario">¿Un término que no entiendes? Glosario rápido</button>
       </p>
 
       <div class="filtros" role="group" aria-label="Tipo de fuente">
@@ -96,15 +100,13 @@ const estilo = [
       </section>
 
       <div class="inicio">
-        {mision && (
-          <section class="bloque" aria-labelledby="mision-titulo">
-            <h2 id="mision-titulo" class="bloque__titulo">Para tu misión en curso</h2>
-            <a class="sugerida" href={rutas.buscar({ q: mision.consultaBenjaBot })}>
-              <Icono nombre="roadmap" tamano={20} />
-              <span class="sugerida__texto"><span class="sugerida__titulo">{mision.consultaBenjaBot.charAt(0).toUpperCase() + mision.consultaBenjaBot.slice(1)}</span><span class="sugerida__meta">{mision.titulo}</span></span>
-            </a>
-          </section>
-        )}
+        <section class="bloque no-primera-vez" data-region="mision" aria-labelledby="mision-titulo" hidden={!mision}>
+          <h2 id="mision-titulo" class="bloque__titulo">Para tu misión en curso</h2>
+          <a class="sugerida" data-region="mision-enlace" href={mision && rutas.buscar({ q: consulta })}>
+            <Icono nombre="roadmap" tamano={20} />
+            <span class="sugerida__texto"><span class="sugerida__titulo" data-region="mision-consulta">{consulta.charAt(0).toUpperCase() + consulta.slice(1)}</span><span class="sugerida__meta" data-region="mision-titulo">{mision?.titulo}</span></span>
+          </a>
+        </section>
         {sugerencias.length > 0 && (
           <section class="bloque" aria-labelledby="sugerencias-titulo">
             <h2 id="sugerencias-titulo" class="bloque__titulo">Prueba con</h2>
@@ -148,7 +150,7 @@ const estilo = [
       </div>
       <ul class="conversaciones" data-region="hilos" hidden={recientes.length === 0}>
         {recientes.map((c) => (
-          <li>
+          <li class="no-primera-vez">
             <a class="conversacion" href={rutas.conversacion(c.id)}>
               <span class="conversacion__titulo">{c.titulo}</span>
               <span class="conversacion__meta">{c.fijada ? 'Fijada, ' : ''}{relativo(c.actualizada)}</span>
@@ -165,7 +167,7 @@ const estilo = [
 
   <div id="glosario" class="glosario" popover aria-labelledby="glosario-titulo">
     <div class="glosario__cabecera">
-      <h2 id="glosario-titulo" class="glosario__titulo">Glosario Imperial</h2>
+      <h2 id="glosario-titulo" class="glosario__titulo">Glosario rápido</h2>
       <button type="button" class="glosario__cerrar" popovertarget="glosario" popovertargetaction="hide" aria-label="Cerrar el glosario">
         <Icono nombre="cerrar" tamano={20} />
       </button>
@@ -339,6 +341,7 @@ const estilo = [
   .buscar:has(.consulta__entrada:placeholder-shown):has([data-tipo='todos'][aria-pressed='true']) .resultados { display: none; }
 
   .bloque { display: grid; gap: var(--e-2); }
+  .bloque[hidden] { display: none; }
   .bloque__titulo { font: 600 var(--texto-sm) var(--fuente-ui); color: var(--texto-1); letter-spacing: 0; }
   .sugerida {
     display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: var(--e-3); align-items: start;
@@ -387,7 +390,7 @@ const estilo = [
     .res__extracto { -webkit-line-clamp: 3; }
   }
 
-  /* Glosario Imperial: ayuda en contexto (popover nativo, cierra con Esc). */
+  /* Glosario rápido: ayuda en contexto (popover nativo, cierra con Esc). */
   .glosario {
     width: min(560px, calc(100vw - 2 * var(--margen-pantalla))); max-height: min(80vh, 640px); overflow: auto;
     margin: auto; padding: var(--e-5); border: 1px solid var(--linea-fuerte); border-radius: var(--r-modal);

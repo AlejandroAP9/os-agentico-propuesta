@@ -19,7 +19,7 @@ const { plan, misiones, actualId, empiezaEl } = Astro.props;
 const jefeQueDesbloquea = (id: string) =>
   plan.jefes.find((j) => j.recompensas.some((r) => r.tipo === 'mision' && r.id === id));
 ---
-<ol class="misiones">
+<ol class="misiones" data-lista-misiones>
   {misiones.map((m) => {
     const jefe = jefeQueDesbloquea(m.id);
     const bloqueada = jefe ? jefe.estado !== 'vencido' : false;
@@ -94,7 +94,30 @@ const jefeQueDesbloquea = (id: string) =>
 <script>
   import { montarPasos } from '../../interactions/pasos';
   import { adaptador } from '../../interactions/adaptador';
+  import { suscribirEstado } from '../../interactions/estado-demo';
+  import { plan } from '../../data/roadmap';
+  import { siguienteAccion } from '../../domain/progreso';
+
   document.querySelectorAll<HTMLElement>('[data-isla="pasos"]').forEach((el) => montarPasos(el, adaptador));
+  const filas = document.querySelectorAll<HTMLElement>('[data-lista-misiones] > li');
+  if (filas.length) {
+    let inicial = true;
+    suscribirEstado((estado) => {
+      const siguiente = siguienteAccion(plan, estado);
+      const actualId = 'mision' in siguiente ? siguiente.mision.id : undefined;
+      const destino = inicial ? document.getElementById(location.hash.slice(1)) : null;
+      for (const fila of filas) {
+        const actual = fila.id === actualId;
+        const eraActual = fila.classList.contains('mision--actual');
+        fila.classList.toggle('mision--actual', actual);
+        const detalles = fila.querySelector('details');
+        if (!detalles) continue;
+        if (inicial) detalles.open = actual || fila.contains(destino);
+        else if (actual && !eraActual) detalles.open = true;
+      }
+      inicial = false;
+    });
+  }
 </script>
 
 <style>

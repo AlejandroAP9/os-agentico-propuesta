@@ -10,9 +10,9 @@ import { expect, test } from 'vitest';
 const rutas = ['/', '/demo/hoy/', '/demo/buscar/', '/demo/roadmap/plan/r1/semana/2/'];
 const limite = 300_000;
 const origen = 'https://presupuesto.test';
-const compilacion = ['.vercel/output/static/', 'dist/client/']
-  .map((carpeta) => new URL(`../../${carpeta}`, import.meta.url))
-  .find((carpeta) => existsSync(new URL('index.html', carpeta)));
+const compilacion = new URL('../../.vercel/output/static/', import.meta.url);
+const compilada = existsSync(new URL('index.html', compilacion));
+const obligatoria = process.env['OS_AGENTICO_EXIGIR_PRESUPUESTO'] === '1';
 
 interface NodoHtml {
   openingElement?: {
@@ -105,11 +105,11 @@ function medir(ruta: string, carpeta: URL) {
   return [...recursos.values()].reduce((total, bytes) => total + bytes, 0);
 }
 
-const medirCompilacion = compilacion ? test : test.skip;
-medirCompilacion('Cada ruta inicial pesa hasta 300 KB con gzip', () => {
+test.skipIf(!compilada && !obligatoria)('Cada ruta inicial pesa hasta 300 KB con gzip', () => {
+  if (!compilada) throw new Error('Falta la compilación de Vercel. Ejecuta npm run build antes de medir.');
   const excedidas: string[] = [];
   for (const ruta of rutas) {
-    const bytes = medir(ruta, compilacion!);
+    const bytes = medir(ruta, compilacion);
     const resultado = `${ruta} ${(bytes / 1000).toFixed(2)} KB gzip (${bytes} bytes)`;
     console.info(resultado);
     if (bytes > limite) excedidas.push(resultado);
@@ -117,4 +117,4 @@ medirCompilacion('Cada ruta inicial pesa hasta 300 KB con gzip', () => {
   expect(excedidas, 'Rutas que superan los 300 KB gzip').toEqual([]);
 });
 
-if (!compilacion) console.info('Presupuesto omitido: no hay compilación. Usa npm run presupuesto para medirla.');
+if (!compilada && !obligatoria) console.info('Presupuesto omitido: no hay compilación. Usa npm run presupuesto para medirla.');

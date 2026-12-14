@@ -220,4 +220,17 @@ const arte = arteDeClase(plan.clase);
   @media (min-width: 1100px) and (max-height: 720px) {
     .mision__banner { max-height: 8.5rem; }
   }
+  @media (max-width: 599px) {
+    .mision :global(.tarjeta__cuerpo) { gap: var(--e-3); }
+    .mision__banner { aspect-ratio: 16 / 4; margin-bottom: calc(-1 * var(--e-6)); }
+    .mision__titulo { font-size: var(--texto-2xl); }
+    .mision__paso { padding: var(--e-3); gap: var(--e-2); }
+    .mision__siguiente { font-size: var(--texto-md); }
+    .mision__marca { width: 18px; }
+    /* El tiempo del paso ya está arriba; aquí quedan la recompensa y el único botón, en una fila. */
+    .mision__pie { flex-wrap: nowrap; }
+    .mision__datos { flex: none; }
+    .mision__datos > :global(:first-child) { display: none; }
+    .mision__pie :global(.hoy__continuar) { flex: 1 1 auto; }
+  }
 </style>
